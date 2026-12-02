@@ -2912,10 +2912,11 @@
     }
     const monTile = target.closest('[data-monitor-idx]');
     if (monTile) {
-      playTouchBeep();
       const idx = Number(monTile.dataset.monitorIdx);
       const cur = state.system.monitors[idx];
-      const next = cur === 'on' ? 'off' : cur === 'off' ? 'disabled' : 'on';
+      if (cur === 'disabled') return;
+      playTouchBeep();
+      const next = cur === 'on' ? 'off' : 'on';
       state.system.monitors[idx] = next;
       addLog(`头顶屏幕 #${idx + 1} 切换为 ${next.toUpperCase()}`);
       render();
