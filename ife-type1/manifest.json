@@ -1,0 +1,10 @@
+{
+  "name": "飞机娱乐系统（种类一）Panasonic eX3 1:1 数字仿真",
+  "short_name": "IFE Type 1",
+  "description": "中国东方航空 A330 客舱娱乐控制终端（Panasonic eX3 CMT）1:1 纯矢量数字仿真教学面板",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111317",
+  "theme_color": "#111317"
+}

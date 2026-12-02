@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IFE Type 1" />
+  <meta name="theme-color" content="#111317" />
+  <link rel="manifest" href="manifest.json" />
+  <title>飞机娱乐系统（种类一）1:1 数字仿真教学系统</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部极简控制条（不遮挡面板本体） -->
+    <div class="floating-controls">
+      <a href="../" class="pill-btn" style="text-decoration:none">← 返回总览</a>
+      <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
+        <span class="pill-dot active"></span> 音效: 开
+      </button>
+    </div>
+
+    <!-- 主面板舞台：1:1 纯矢量复刻 Panasonic eX3 CMT 黑色面板框与屏幕 -->
+    <main class="stage">
+      <div id="ife-unit" class="ife-unit" aria-label="In-Flight Entertainment Cabin Management Terminal">
+        <!-- 内嵌 16:9 LCD 液晶显示屏 -->
+        <div id="lcd-screen" class="lcd-screen"></div>
+
+        <!-- 黑色外框底部红外微点与蓝色环形指示灯 -->
+        <div class="bezel-sensor-row" aria-hidden="true">
+          <span class="bezel-ir-dot"></span>
+          <span id="bezel-blue-led" class="bezel-blue-led lit"></span>
+          <span class="bezel-ir-dot"></span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
