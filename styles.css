@@ -556,15 +556,30 @@ body {
   gap: 12px;
 }
 
-.aircraft-svg {
-  width: 54px;
-  height: 24px;
+.aircraft-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  color: #94a3b8;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #93c5fd;
 }
 
-.card-online .aircraft-svg {
+.card-online .aircraft-badge {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.42);
   color: var(--emerald);
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.15);
+}
+
+.aircraft-svg {
+  width: 34px;
+  height: 34px;
+  display: block;
 }
 
 .item-title-row h2,
@@ -616,8 +631,8 @@ body {
 }
 
 .btn-primary,
-.btn-copy,
-.btn-upcoming {
+.btn-upcoming,
+.btn-cancel {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -636,17 +651,21 @@ body {
   border: 1px solid #3b82f6;
 }
 
+.card-actions .btn-primary {
+  width: 100%;
+}
+
 .btn-primary:hover {
   opacity: 0.92;
 }
 
-.btn-copy {
+.btn-cancel {
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.btn-copy:hover {
+.btn-cancel:hover {
   background: rgba(255, 255, 255, 0.12);
 }
 
@@ -661,6 +680,143 @@ body {
   background: rgba(148, 163, 184, 0.14);
   color: #cbd5e1;
   border-color: rgba(148, 163, 184, 0.42);
+}
+
+/* ==================== 密码验证弹窗 ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(5, 9, 15, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.auth-dialog {
+  width: 100%;
+  max-width: 400px;
+  background: linear-gradient(165deg, #162030, #0d1420);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-dialog.shake {
+  animation: authShake 0.32s ease;
+}
+
+@keyframes authShake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-7px); }
+  45% { transform: translateX(7px); }
+  68% { transform: translateX(-5px); }
+  88% { transform: translateX(4px); }
+}
+
+.auth-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-lock-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.auth-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.auth-target {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-wrap input {
+  width: 100%;
+  padding: 11px 64px 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: #080d16;
+  color: #f8fafc;
+  font-size: 15px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.auth-input-wrap input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.auth-vis-btn {
+  position: absolute;
+  right: 8px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.auth-vis-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.auth-error {
+  min-height: 18px;
+  font-size: 12.5px;
+  color: #f87171;
+}
+
+.auth-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.auth-actions .btn-cancel {
+  flex: 1;
+}
+
+.auth-actions .auth-submit {
+  flex: 1.4;
 }
 
 /* ==================== 底部栏 & Toast ==================== */

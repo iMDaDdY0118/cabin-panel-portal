@@ -83,33 +83,110 @@
     });
   });
 
-  // 复制子面板独立 URL
-  document.querySelectorAll('[data-copy-path]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const relPath = btn.getAttribute('data-copy-path');
-      if (!relPath) return;
-      const cleanBase = new URL('./', window.location.href);
-      const fullUrl = new URL(relPath, cleanBase).href;
+  // 密码验证弹窗逻辑
+  const authModal = document.getElementById('auth-modal');
+  const authDialog = document.getElementById('auth-dialog');
+  const authForm = document.getElementById('auth-form');
+  const authInput = document.getElementById('auth-password-input');
+  const authToggleVis = document.getElementById('auth-toggle-vis');
+  const authError = document.getElementById('auth-error');
+  const authTargetLabel = document.getElementById('auth-target-label');
+  const authCancel = document.getElementById('auth-cancel');
+  let pendingUrl = '';
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullUrl).then(
-          () => showToast('已复制子链接：' + fullUrl),
-          () => showToast('子链接：' + fullUrl)
-        );
-      } else {
-        showToast('子链接：' + fullUrl);
-      }
+  function openAuthModal(targetName, href) {
+    if (!authModal) return;
+    pendingUrl = href || '';
+    if (authTargetLabel) {
+      authTargetLabel.textContent = `即将进入：${targetName || '模拟操作面板'}`;
+    }
+    if (authError) authError.textContent = '';
+    if (authInput) {
+      authInput.type = 'password';
+      authInput.value = '';
+    }
+    if (authToggleVis) authToggleVis.textContent = '显示';
+    authModal.classList.remove('hidden');
+    setTimeout(() => {
+      if (authInput) authInput.focus();
+    }, 30);
+  }
+
+  function closeAuthModal() {
+    if (!authModal) return;
+    authModal.classList.add('hidden');
+    pendingUrl = '';
+  }
+
+  function triggerAuthShake() {
+    if (!authDialog) return;
+    authDialog.classList.remove('shake');
+    void authDialog.offsetWidth;
+    authDialog.classList.add('shake');
+  }
+
+  document.querySelectorAll('[data-sim-entry]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetName = link.getAttribute('data-sim-entry');
+      const href = link.getAttribute('href');
+      openAuthModal(targetName, href);
     });
   });
+
+  if (authToggleVis && authInput) {
+    authToggleVis.addEventListener('click', () => {
+      const show = authInput.type === 'password';
+      authInput.type = show ? 'text' : 'password';
+      authToggleVis.textContent = show ? '隐藏' : '显示';
+    });
+  }
+
+  if (authCancel) {
+    authCancel.addEventListener('click', closeAuthModal);
+  }
+
+  if (authModal) {
+    authModal.addEventListener('click', (e) => {
+      if (e.target === authModal) closeAuthModal();
+    });
+  }
+
+  if (authForm) {
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = authInput ? authInput.value : '';
+      const ok = window.CabinPortalAuth && window.CabinPortalAuth.verifyPassword(val);
+      if (ok && pendingUrl) {
+        const dest = pendingUrl;
+        closeAuthModal();
+        window.location.href = dest;
+        return;
+      }
+      if (authError) {
+        authError.textContent = '密码错误，请重新输入';
+      }
+      triggerAuthShake();
+      if (authInput) {
+        authInput.focus();
+        authInput.select();
+      }
+    });
+  }
 
   // 浏览器前进 / 后退响应
   window.addEventListener('hashchange', () => {
     setView(getRouteFromHash(), false);
   });
 
-  // 二级页面按 Escape 返回封面
+  // Escape：优先关闭弹窗，否则从二级页面返回封面
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && getRouteFromHash() !== 'home') {
+    if (e.key !== 'Escape') return;
+    if (authModal && !authModal.classList.contains('hidden')) {
+      closeAuthModal();
+      return;
+    }
+    if (getRouteFromHash() !== 'home') {
       setView('home', true);
     }
   });
