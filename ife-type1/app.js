@@ -501,6 +501,43 @@
     return `${mm}:${ss}`;
   }
 
+  function formatMSS(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const m = Math.floor(s / 60);
+    const ss = String(s % 60).padStart(2, '0');
+    return `${m}:${ss}`;
+  }
+
+  function formatHHMMSS(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function getVideoPaMeta(title) {
+    const hasPreviewImg = title.startsWith('MU_A330_VA');
+    const totalSec = hasPreviewImg || title.includes('MU_A330_VA') ? 395 : 180;
+    const langMap = [
+      ['French', 'French'],
+      ['German', 'German'],
+      ['Japanese', 'Japanese'],
+      ['Russian', 'Russian'],
+      ['Spanish', 'Spanish'],
+      ['Uygur', 'Uyghur'],
+      ['Zho&Eng', 'English'],
+      ['Korean', 'Korean'],
+      ['English', 'English'],
+    ];
+    const matched = langMap.find(([key]) => title.includes(key));
+    return {
+      hasPreviewImg,
+      totalSec,
+      lang: matched ? matched[1] : 'English',
+    };
+  }
+
   function nowHHMM() {
     const d = new Date();
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -677,13 +714,16 @@
     const isPlayingMedia = Boolean(state.pa.bgmPlaying || state.pa.audioPlaying || state.pa.videoPlaying);
     const activeTitle = state.pa.bgmPlaying
       || (state.pa.audioPlaying && state.pa.audioPlaying.title)
-      || state.pa.videoPlaying
+      || (state.pa.videoPlaying && state.pa.videoPlaying.title)
       || '';
+    const mediaIcon = state.pa.videoPlaying
+      ? '<svg viewBox="0 0 24 24" style="width:1.45cqw;height:1.45cqw;display:block;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M7 4v16M17 4v16M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4"/></svg>'
+      : '<span>♫</span>';
 
     const leftPart = isPlayingMedia
       ? `
         <div class="mini-player">
-          <div class="mini-player-title"><span>♫</span><span>${escHtml(activeTitle)}</span></div>
+          <div class="mini-player-title">${mediaIcon}<span>${escHtml(activeTitle)}</span></div>
           <div class="mini-player-controls">
             <div class="mini-vol-pair">
               <button class="mini-btn mini-vol-btn" type="button" data-action="mini-vol-down" aria-label="Volume down">${svgSpeaker(false)}</button>
@@ -1130,9 +1170,10 @@
     }
 
     if (sub === 'video') {
+      const vp = state.pa.videoPlaying;
       const libRows = VIDEO_PA_LIST.map((title) => {
         const isSel = state.pa.videoSelected === title;
-        const isPlay = state.pa.videoPlaying === title;
+        const isPlay = Boolean(vp && vp.title === title);
         return `
           <div class="ex-row ${isSel || isPlay ? 'selected' : ''}" data-videopa-select="${escHtml(title)}">
             <span class="ex-row-title">${escHtml(title)}</span>
@@ -1143,10 +1184,30 @@
         `;
       }).join('');
 
-      const npHtml = state.pa.videoPlaying
-        ? `<div class="ex-row selected">
-             <span class="ex-row-title">${escHtml(state.pa.videoPlaying)}</span>
-             <button class="ex-btn btn-grey" style="height:4.2cqh;" type="button" data-action="videopa-stop">STOP</button>
+      const vpPct = vp && vp.totalSec > 0
+        ? Math.min(100, Math.round(((vp.totalSec - vp.remainingSec) / vp.totalSec) * 100))
+        : 0;
+      const npHtml = vp
+        ? `<div class="ex-row selected video-np-row">
+             <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
+               <span class="ex-row-title">${escHtml(vp.title)}</span>
+               <span class="ex-row-sub">BC, EC : ${escHtml(vp.lang)} : ${formatHHMMSS(vp.totalSec)}</span>
+             </div>
+             <div class="video-np-actions">
+               <div class="video-countdown-box">
+                 <div class="video-countdown-fill" style="width:${vpPct}%;"></div>
+                 <span class="video-countdown-text">${formatMSS(vp.remainingSec)}</span>
+               </div>
+               <button class="ex-btn btn-grey" style="height:4.3cqh;" type="button" data-action="videopa-stop">STOP</button>
+             </div>
+           </div>`
+        : '';
+
+      const previewHtml = vp
+        ? `<div class="video-preview-frame">
+             ${vp.hasPreviewImg
+               ? '<img class="video-preview-img" src="./assets/video-pa-preview.jpg" alt="Video PA Preview" draggable="false" />'
+               : '<div class="video-preview-black" aria-label="Black Screen Preview"></div>'}
            </div>`
         : '';
 
@@ -1180,11 +1241,11 @@
             ${spkBar}
           </div>
           <div class="col-45">
-            <div class="ex-card" style="height:12.6cqh;flex-shrink:0;">
+            <div class="ex-card" style="height:14.2cqh;flex-shrink:0;">
               <div class="ex-card-header"><span>NOW PLAYING</span></div>
-              <div style="flex:1;background:#fafafa;">${npHtml}</div>
+              <div style="flex:1;min-height:0;background:#fafafa;display:flex;flex-direction:column;">${npHtml}</div>
             </div>
-            <div class="ex-card" style="flex:1;background:#f5f5f6;"></div>
+            <div class="ex-card video-preview-card">${previewHtml}</div>
             ${renderVolumeBar('video', state.pa.videoVol, `CABIN VOLUME (${state.pa.videoVol}%)`)}
           </div>
         </div>
@@ -3512,12 +3573,22 @@
       case 'toggle-speaker-expand':
         state.pa.videoSpeakerExpanded = !state.pa.videoSpeakerExpanded;
         break;
-      case 'videopa-play':
+      case 'videopa-play': {
+        const title = state.pa.videoSelected;
+        if (!title) break;
+        const meta = getVideoPaMeta(title);
         stopAllMedia();
-        state.pa.videoPlaying = state.pa.videoSelected;
+        state.pa.videoPlaying = {
+          title,
+          lang: meta.lang,
+          totalSec: meta.totalSec,
+          remainingSec: meta.totalSec,
+          hasPreviewImg: meta.hasPreviewImg,
+        };
         state.pa.videoSelected = null;
-        addLog(`播放 Video PA：${state.pa.videoPlaying}`);
+        addLog(`播放 Video PA：${title}`);
         break;
+      }
       case 'videopa-stop':
         state.pa.videoPlaying = null;
         break;
@@ -3774,6 +3845,21 @@
         changed = true;
       } else if (state.mode === 'main' && state.mainTab === 'pa' && state.subTab.pa === 'audio') {
         changed = true;
+      }
+    }
+
+    if (state.pa.videoPlaying) {
+      state.pa.videoPlaying.remainingSec -= 1;
+      if (state.pa.videoPlaying.remainingSec <= 0) {
+        state.pa.videoPlaying = null;
+        changed = true;
+      } else if (!changed && state.mode === 'main' && state.mainTab === 'pa' && state.subTab.pa === 'video') {
+        const vp = state.pa.videoPlaying;
+        const pct = vp.totalSec > 0 ? Math.min(100, Math.round(((vp.totalSec - vp.remainingSec) / vp.totalSec) * 100)) : 0;
+        const fill = el.lcdScreen.querySelector('.video-countdown-fill');
+        const txt = el.lcdScreen.querySelector('.video-countdown-text');
+        if (fill) fill.style.width = `${pct}%`;
+        if (txt) txt.textContent = formatMSS(vp.remainingSec);
       }
     }
 
