@@ -843,6 +843,7 @@ html, body {
   font-size: 1.4cqw;
   outline: none;
 }
+.ex-input[readonly] { cursor: pointer; }
 .ex-input.focused {
   border-color: #2c76df;
   box-shadow: 0 0 0 1px rgba(44, 118, 223, 0.35);
@@ -979,6 +980,14 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+.monitor-btn-tile.selected {
+  outline: 2px solid #1b5cd6;
+  outline-offset: 1px;
+  border-radius: 0.25cqw;
+}
+.monitor-popover {
+  z-index: 20;
 }
 
 /* PED POWER 座位网格 */

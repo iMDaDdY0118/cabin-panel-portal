@@ -335,6 +335,7 @@
       monitorsExpanded: false,
       monitorsScrollPage: 0, // 0: forward, 1: aft
       monitors: ['on', 'on', 'on', 'on', 'on', 'on'],
+      monitorSelectedIdx: null,
       servicesSelected: 'cashier',
       services: {
         cashier: { on: true, zones: ['BC', 'EC'] },
@@ -1256,6 +1257,26 @@
         `;
 
       const page = sys.monitorsScrollPage;
+      const renderMonitorTile = (idx) => {
+        const st = sys.monitors[idx];
+        const isSel = sys.monitorSelectedIdx === idx;
+        const alignLeft = (idx % 3) === 2;
+        const popHtml = isSel ? `
+          <div class="ped-popover monitor-popover ${alignLeft ? 'align-left' : ''}">
+            <button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 0.85cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:on">ENABLE</button>
+            <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 0.85cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:off">DISABLE</button>
+            <button class="btn-sq-icon" style="width:2.9cqw;height:3.9cqh;" type="button" data-action="monitor-close-pop">✕</button>
+          </div>
+        ` : '';
+        return `
+          <div class="seat-tile-wrap">
+            <button class="monitor-btn-tile ${isSel ? 'selected' : ''}" type="button" data-monitor-idx="${idx}" title="Monitor ${idx + 1} (${st.toUpperCase()})">
+              ${svgMonitorState(st)}
+            </button>
+            ${popHtml}
+          </div>
+        `;
+      };
       const forwardSvg = `
         <div class="monitor-diagram-box">
           <div style="display:grid;grid-template-columns:3.2cqw 1fr 3.2cqw;height:100%;align-items:stretch;">
@@ -1276,18 +1297,10 @@
                 `).join('')}
                 <!-- 2排×3列可点击头顶屏幕 -->
                 <div style="position:absolute;left:18%;right:18%;top:10%;display:flex;justify-content:space-between;">
-                  ${[0, 1, 2].map((idx) => `
-                    <button class="monitor-btn-tile" type="button" data-monitor-idx="${idx}" title="Monitor ${idx + 1} (${sys.monitors[idx].toUpperCase()})">
-                      ${svgMonitorState(sys.monitors[idx])}
-                    </button>
-                  `).join('')}
+                  ${[0, 1, 2].map(renderMonitorTile).join('')}
                 </div>
                 <div style="position:absolute;left:18%;right:18%;bottom:2%;display:flex;justify-content:space-between;">
-                  ${[3, 4, 5].map((idx) => `
-                    <button class="monitor-btn-tile" type="button" data-monitor-idx="${idx}" title="Monitor ${idx + 1} (${sys.monitors[idx].toUpperCase()})">
-                      ${svgMonitorState(sys.monitors[idx])}
-                    </button>
-                  `).join('')}
+                  ${[3, 4, 5].map(renderMonitorTile).join('')}
                 </div>
               </div>
               <!-- 中舱经济舱 2-4-2 -->
@@ -1586,7 +1599,7 @@
           <div style="display:flex;flex-direction:column;gap:0.75cqh;padding-top:0.4cqh;">
             <span class="field-caption">ENTER SEAT NUMBER(S):</span>
             <div class="seat-input-row">
-              <input class="ex-input" type="text" value="${escHtml(m.seatInput)}" placeholder="" data-seat-text="messages" />
+              <input class="ex-input" type="text" readonly value="${escHtml(m.seatInput)}" placeholder="" data-seat-text="messages" data-open-kbd="seat:messages" />
               <button class="fuselage-btn" type="button" data-open-seat-picker="messages" title="Select Seats">${svgFuselage()}</button>
             </div>
           </div>
@@ -1699,7 +1712,7 @@
           <div class="col-28" style="gap:0.85cqh;">
             <span class="field-caption">ENTER SEAT NUMBER(S):</span>
             <div class="seat-input-row">
-              <input class="ex-input" type="text" value="${escHtml(s.resetInput)}" data-seat-text="reset" />
+              <input class="ex-input" type="text" readonly value="${escHtml(s.resetInput)}" data-seat-text="reset" data-open-kbd="seat:reset" />
               <button class="fuselage-btn" type="button" data-open-seat-picker="reset">${svgFuselage()}</button>
             </div>
             <button class="ex-btn btn-blue ${canReset ? '' : 'disabled'}" style="width:100%;margin-top:0.4cqh;" type="button" data-action="seat-reset-trigger">RESET</button>
@@ -1753,7 +1766,7 @@
           `)}</div>`
         : `<span class="field-caption">ENTER SEAT NUMBER(S):</span>
            <div class="seat-input-row">
-             <input class="ex-input" type="text" value="${escHtml(s.sendMediaSeat)}" data-seat-text="sendMedia" />
+             <input class="ex-input" type="text" readonly value="${escHtml(s.sendMediaSeat)}" data-seat-text="sendMedia" data-open-kbd="seat:sendMedia" />
              <button class="fuselage-btn" type="button" data-open-seat-picker="sendMedia">${svgFuselage()}</button>
            </div>`;
 
@@ -1779,7 +1792,7 @@
             <div style="display:flex;flex-direction:column;gap:0.85cqh;">
               <span class="field-caption">ENTER TITLE</span>
               <div style="display:flex;height:4.8cqh;border:1px solid #b5b8be;background:#fff;border-radius:0.2cqw;overflow:hidden;">
-                <input class="ex-input" style="border:0;" type="text" value="${escHtml(s.sendMediaTitle)}" placeholder="Enter movie/audio title..." data-sm-title="1" />
+                <input class="ex-input" style="border:0;" type="text" readonly value="${escHtml(s.sendMediaTitle)}" placeholder="" data-sm-title="1" data-open-kbd="smTitle" />
                 <button class="btn-grey ${hasTitle ? '' : 'disabled'}" style="width:3.2cqw;border:0;border-left:1px solid #d0d2d7;" type="button" data-action="sm-clear-title">✕</button>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75cqw;">
@@ -1812,7 +1825,7 @@
           `)}</div>`
         : `<span class="field-caption">ENTER SEAT NUMBER(S):</span>
            <div class="seat-input-row">
-             <input class="ex-input" type="text" value="${escHtml(s.parentalSeat)}" data-seat-text="parental" />
+             <input class="ex-input" type="text" readonly value="${escHtml(s.parentalSeat)}" data-seat-text="parental" data-open-kbd="seat:parental" />
              <button class="fuselage-btn" type="button" data-open-seat-picker="parental">${svgFuselage()}</button>
            </div>`;
 
@@ -1855,7 +1868,7 @@
                 </div>
               ` : `
                 <span class="field-caption">ENTER TITLE</span>
-                <input class="ex-input" style="height:4.8cqh;" type="text" value="${escHtml(s.parentalTitle)}" placeholder="Enter blocked title..." data-pb-title="1" />
+                <input class="ex-input" style="height:4.8cqh;" type="text" readonly value="${escHtml(s.parentalTitle)}" placeholder="" data-pb-title="1" data-open-kbd="pbTitle" />
               `}
               <button class="ex-btn btn-blue ${canBlock ? '' : 'disabled'}" style="width:100%;" type="button" data-action="pb-block">BLOCK MEDIA</button>
             </div>
@@ -1882,7 +1895,7 @@
         <div style="display:flex;flex-direction:column;gap:0.85cqh;">
           <span class="field-caption">ENTER SEAT NUMBER(S):</span>
           <div class="seat-input-row">
-            <input class="ex-input" type="text" value="${escHtml(s.controlsSeat)}" data-seat-text="controls" />
+            <input class="ex-input" type="text" readonly value="${escHtml(s.controlsSeat)}" data-seat-text="controls" data-open-kbd="seat:controls" />
             <button class="fuselage-btn" type="button" data-open-seat-picker="controls">${svgFuselage()}</button>
           </div>
           <button class="ex-btn btn-blue ${s.controlsSeat.trim() ? '' : 'disabled'}" style="width:100%;margin-top:0.4cqh;" type="button" data-action="seat-swap">SEAT SWAP</button>
@@ -2132,7 +2145,7 @@
           <div class="dash-seat-panel">
             <span class="field-caption">SEAT CONTROLS</span>
             <div class="seat-input-row">
-              <input class="ex-input" type="text" value="${escHtml(d.seatInput)}" data-seat-text="dashboard" />
+              <input class="ex-input" type="text" readonly value="${escHtml(d.seatInput)}" data-seat-text="dashboard" data-open-kbd="seat:dashboard" />
               <button class="fuselage-btn" type="button" data-open-seat-picker="dashboard">${svgFuselage()}</button>
             </div>
             <div class="dash-tiles-row">
@@ -2372,6 +2385,29 @@
       `;
     }
 
+    if (m.type === 'kbdInput') {
+      return `
+        <div class="ex-modal-overlay" style="flex-direction:column;justify-content:space-between;padding-top:6cqh;">
+          <div class="ex-modal" style="width:46cqw;">
+            <div class="ex-modal-header">${escHtml(m.title)}</div>
+            <div class="ex-modal-body" style="padding:2.0cqh 2.2cqw;gap:2.0cqh;">
+              <div style="display:flex;align-items:stretch;height:5.4cqh;border:1px solid #aeb1b7;background:#ffffff;">
+                <div style="flex:1;display:flex;align-items:center;padding:0 1.0cqw;font-size:1.55cqw;color:#333;overflow:hidden;white-space:nowrap;">
+                  <span>${escHtml(m.text)}</span><span style="display:inline-block;width:1.5px;height:2.4cqh;background:#444;margin-left:1px;flex-shrink:0;"></span>
+                </div>
+                <button class="btn-grey ${m.text ? '' : 'disabled'}" style="width:3.4cqw;height:100%;border-radius:0;border:0;border-left:1px solid #c5c8cd;" type="button" data-action="kbd-clear">✕</button>
+              </div>
+              <div style="display:flex;justify-content:center;gap:1.6cqw;">
+                <button class="ex-btn btn-grey" type="button" data-action="modal-close">CANCEL</button>
+                <button class="ex-btn btn-blue" type="button" data-action="kbd-ok">OK</button>
+              </div>
+            </div>
+          </div>
+          ${renderKeyboard(m.uppercase, !m.isSeat, true)}
+        </div>
+      `;
+    }
+
     if (m.type === 'openFlightProgress') {
       return `
         <div class="ex-modal-overlay">
@@ -2567,13 +2603,44 @@
     return null;
   }
 
+  function commitKbdModal() {
+    const m = state.modal;
+    if (!m || m.type !== 'kbdInput') return;
+    const val = m.text.trim();
+    if (m.targetKey === 'smTitle') {
+      state.seats.sendMediaTitle = val;
+    } else if (m.targetKey === 'pbTitle') {
+      state.seats.parentalTitle = val;
+    } else if (m.targetKey.startsWith('seat:')) {
+      setSeatTargetValue(m.targetKey.slice(5), val.toUpperCase());
+    }
+    state.modal = null;
+  }
+
   function handleVirtualKey(key) {
     if (key === 'SHIFT') {
-      state.preflight.capsLock = !state.preflight.capsLock;
+      if (state.modal && state.modal.type === 'kbdInput') {
+        state.modal.uppercase = !state.modal.uppercase;
+      } else {
+        state.preflight.capsLock = !state.preflight.capsLock;
+      }
       render();
       return;
     }
     if (key === 'ALT' || key === 'GLOBE') {
+      return;
+    }
+
+    // 0. 通用屏幕键盘输入弹窗（座位号 / 标题）
+    if (state.modal && state.modal.type === 'kbdInput') {
+      if (key === 'BACKSPACE') {
+        state.modal.text = state.modal.text.slice(0, -1);
+      } else if (key === 'ENTER') {
+        commitKbdModal();
+      } else {
+        state.modal.text += state.modal.isSeat ? key.toUpperCase() : key;
+      }
+      render();
       return;
     }
 
@@ -2713,7 +2780,10 @@
         }
       } else if (state.mainTab === 'system') {
         const sub = state.subTab.system;
-        if (sub === 'monitor') clr(state.system, 'monitorsExpanded', false);
+        if (sub === 'monitor') {
+          clr(state.system, 'monitorsExpanded', false);
+          clr(state.system, 'monitorSelectedIdx', null);
+        }
         else if (sub === 'service') {
           clr(state.system, 'servicesSelected', null);
           clr(state.system, 'ifeAvodExpanded', false);
@@ -2906,19 +2976,30 @@
       state.system.monitorsMaster = on;
       state.system.monitors = state.system.monitors.map((m) => (m === 'disabled' ? 'disabled' : (on ? 'on' : 'off')));
       state.system.monitorsExpanded = false;
+      state.system.monitorSelectedIdx = null;
       addLog(`全舱头顶屏幕总开关设为 ${on ? 'ON' : 'OFF'}`);
+      render();
+      return;
+    }
+    const monSet = target.closest('[data-monitor-set]');
+    if (monSet) {
+      playTouchBeep();
+      const [idxStr, val] = monSet.dataset.monitorSet.split(':');
+      const idx = Number(idxStr);
+      if (state.system.monitors[idx] !== 'disabled') {
+        state.system.monitors[idx] = val === 'on' ? 'on' : 'off';
+        addLog(`头顶屏幕 #${idx + 1} 设为 ${val === 'on' ? 'ENABLE (ON)' : 'DISABLE (OFF)'}`);
+      }
+      state.system.monitorSelectedIdx = null;
       render();
       return;
     }
     const monTile = target.closest('[data-monitor-idx]');
     if (monTile) {
       const idx = Number(monTile.dataset.monitorIdx);
-      const cur = state.system.monitors[idx];
-      if (cur === 'disabled') return;
+      if (state.system.monitors[idx] === 'disabled') return;
       playTouchBeep();
-      const next = cur === 'on' ? 'off' : 'on';
-      state.system.monitors[idx] = next;
-      addLog(`头顶屏幕 #${idx + 1} 切换为 ${next.toUpperCase()}`);
+      state.system.monitorSelectedIdx = state.system.monitorSelectedIdx === idx ? null : idx;
       render();
       return;
     }
@@ -2926,6 +3007,7 @@
     if (monPage) {
       playTouchBeep();
       state.system.monitorsScrollPage = Number(monPage.dataset.monPage);
+      state.system.monitorSelectedIdx = null;
       render();
       return;
     }
@@ -3061,6 +3143,21 @@
     }
 
     // 通用选座弹窗触发
+    const openKbd = target.closest('[data-open-kbd]');
+    if (openKbd) {
+      playTouchBeep();
+      const targetKey = openKbd.dataset.openKbd;
+      if (targetKey === 'smTitle') {
+        state.modal = { type: 'kbdInput', title: 'ENTER TITLE', targetKey, text: state.seats.sendMediaTitle, uppercase: false, isSeat: false };
+      } else if (targetKey === 'pbTitle') {
+        state.modal = { type: 'kbdInput', title: 'ENTER TITLE', targetKey, text: state.seats.parentalTitle, uppercase: false, isSeat: false };
+      } else if (targetKey.startsWith('seat:')) {
+        const seatKey = targetKey.slice(5);
+        state.modal = { type: 'kbdInput', title: 'ENTER SEAT NUMBER(S)', targetKey, text: getSeatTargetValue(seatKey), uppercase: true, isSeat: true };
+      }
+      render();
+      return;
+    }
     const openPicker = target.closest('[data-open-seat-picker]');
     if (openPicker) {
       playTouchBeep();
@@ -3422,6 +3519,9 @@
       case 'toggle-monitors-expand':
         state.system.monitorsExpanded = !state.system.monitorsExpanded;
         break;
+      case 'monitor-close-pop':
+        state.system.monitorSelectedIdx = null;
+        break;
       case 'toggle-avod-expand':
         state.system.ifeAvodExpanded = !state.system.ifeAvodExpanded;
         break;
@@ -3455,6 +3555,12 @@
       }
       case 'crew-new':
         state.modal = { type: 'newCrewLog', text: '' };
+        break;
+      case 'kbd-clear':
+        if (state.modal && state.modal.type === 'kbdInput') state.modal.text = '';
+        break;
+      case 'kbd-ok':
+        commitKbdModal();
         break;
       case 'text-modal-done':
         if (state.modal.type === 'editCustomMsg') {
@@ -3613,20 +3719,6 @@
     render();
   });
 
-  // 文本框输入同步（键盘直输也支持）
-  el.lcdScreen.addEventListener('input', (e) => {
-    const t = e.target;
-    if (t.matches('[data-seat-text]')) {
-      setSeatTargetValue(t.dataset.seatText, t.value);
-      const btnScope = t.closest('.col-28, .dash-seat-panel');
-      if (btnScope) render();
-    } else if (t.matches('[data-sm-title]')) {
-      state.seats.sendMediaTitle = t.value;
-    } else if (t.matches('[data-pb-title]')) {
-      state.seats.parentalTitle = t.value;
-    }
-  });
-
   // 1秒周期定时更新：Seat Reset 倒计时 + Audio PA 播放计时
   setInterval(() => {
     let changed = false;
@@ -3778,6 +3870,7 @@
       state.system.printerFault = true;
       state.system.blockedServiceSeats = [];
       state.system.pedSelectedSeat = null;
+      state.system.monitorSelectedIdx = null;
       state.connectivity.comLinkConnected = true;
       state.connectivity.wifiOn = true;
       state.connectivity.paxAccessOn = true;
@@ -3800,25 +3893,6 @@
       renderDrawer();
     });
   }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    const txtModal = getActiveTextModalTarget();
-    if (state.mode !== 'login' && state.mode !== 'preflight' && !txtModal) return;
-    if (e.key === 'Backspace') {
-      e.preventDefault();
-      playTouchBeep();
-      handleVirtualKey('BACKSPACE');
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      playTouchBeep();
-      handleVirtualKey('ENTER');
-    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      e.preventDefault();
-      playTouchBeep();
-      handleVirtualKey(e.key);
-    }
-  });
 
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 
