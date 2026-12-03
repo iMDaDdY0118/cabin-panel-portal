@@ -831,28 +831,28 @@
   }
 
   // ==================== 共享密码键盘生成器 ====================
+  const KEYPAD_MAX_LEN = 3;
+
   function buildKeypadCard({ pageKey, titleLines, footerText = '', cardStyle }) {
     const kp = state.keypad[pageKey];
-    if (kp.unlocked) {
-      return `
-        <div class="unlocked-banner" style="${cardStyle}">
-          <div class="unlocked-status-pill">ACCESS GRANTED</div>
-          <div class="unlocked-info">ACCESS CODE VERIFIED<br/>CONFIG MODE UNLOCKED</div>
-          <button class="fap-btn" style="width:52%;height:6.4cqh;" data-keypad-lock="${pageKey}" type="button">Lock</button>
-        </div>
-      `;
-    }
-    const displayText = kp.error ? 'INVALID CODE' : '*'.repeat(kp.code.length);
+    const len = kp.code.length;
+    const digitsDisabled = len >= KEYPAD_MAX_LEN;
+    const enterDisabled = len === 0;
+    const displayText = '*'.repeat(len);
     const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const headerHtml = kp.error
+      ? `<div class="keypad-header is-error"><div class="keypad-err-red">ACCESS CODE INCORRECT</div><div class="keypad-err-white">ENTER ACCESS CODE AGAIN</div></div>`
+      : `<div class="keypad-header"><div class="keypad-title">${titleLines.join('<br/>')}</div></div>`;
+
     return `
       <div class="keypad-card" style="${cardStyle}">
-        <div class="keypad-title">${titleLines.join('<br/>')}</div>
-        <div class="keypad-display ${kp.error ? 'error-flash' : ''}">${displayText}</div>
+        ${headerHtml}
+        <div class="keypad-display">${displayText}</div>
         <div class="keypad-grid">
-          ${digits.map((d) => `<button class="fap-btn keypad-key" data-keypad-page="${pageKey}" data-keypad-key="${d}" type="button">${d}</button>`).join('')}
+          ${digits.map((d) => `<button class="fap-btn keypad-key ${digitsDisabled ? 'disabled-key' : ''}" data-keypad-page="${pageKey}" data-keypad-key="${d}" ${digitsDisabled ? 'disabled' : ''} type="button">${d}</button>`).join('')}
           <button class="fap-btn keypad-key-word" data-keypad-page="${pageKey}" data-keypad-key="clear" type="button">Clear</button>
-          <button class="fap-btn keypad-key" data-keypad-page="${pageKey}" data-keypad-key="0" type="button">0</button>
-          <button class="fap-btn keypad-key-word" data-keypad-page="${pageKey}" data-keypad-key="enter" type="button">Enter</button>
+          <button class="fap-btn keypad-key ${digitsDisabled ? 'disabled-key' : ''}" data-keypad-page="${pageKey}" data-keypad-key="0" ${digitsDisabled ? 'disabled' : ''} type="button">0</button>
+          <button class="fap-btn keypad-key-word ${enterDisabled ? 'disabled-key' : ''}" data-keypad-page="${pageKey}" data-keypad-key="enter" ${enterDisabled ? 'disabled' : ''} type="button">Enter</button>
         </div>
         ${footerText ? `<div class="keypad-footer">${footerText}</div>` : ''}
       </div>
@@ -1477,26 +1477,27 @@
     // Access Code Keypads (Dock Page 2)
     el.lcdContent.querySelectorAll('[data-keypad-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (btn.disabled || btn.classList.contains('disabled-key')) return;
         const p = btn.dataset.keypadPage;
         const k = btn.dataset.keypadKey;
         const kp = state.keypad[p];
         if (!kp) return;
-        playTouchBeep();
-        kp.error = false;
         if (k === 'clear') {
           kp.code = '';
+          kp.error = false;
+          playTouchBeep();
+          logAction(`${PAGE_LABELS[p]} 密码键盘按下 Clear`);
         } else if (k === 'enter') {
-          if (kp.code === '1234' || kp.code === '0000') {
-            kp.unlocked = true;
-            kp.code = '';
-            logAction(`${PAGE_LABELS[p]} 访问密码校验通过`);
-          } else {
-            kp.error = true;
-            kp.code = '';
-            logAction(`${PAGE_LABELS[p]} 访问密码错误（演示口令: 1234）`);
-          }
-        } else if (kp.code.length < 6) {
+          if (kp.code.length === 0) return;
+          kp.error = true;
+          kp.code = '';
+          playTouchBeep();
+          logAction(`${PAGE_LABELS[p]} 访问密码错误 (ACCESS CODE INCORRECT)`);
+        } else {
+          if (kp.code.length >= KEYPAD_MAX_LEN) return;
+          kp.error = false;
           kp.code += k;
+          playTouchBeep();
         }
         render();
       });
@@ -1766,6 +1767,10 @@
   function goToPage(page) {
     if (state.page === 'swload' && page !== 'swload') {
       clearSwLoadTimer();
+    }
+    if (state.keypad[page]) {
+      state.keypad[page].code = '';
+      state.keypad[page].error = false;
     }
     state.page = page;
     if (DOCK1_PAGES.includes(page)) state.dockPage = 1;
