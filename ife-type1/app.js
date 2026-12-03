@@ -360,6 +360,7 @@
       seatInput: '',
       innerTab: 'messages', // 'messages' | 'history'
       selectedIdx: null,
+      historySelectedIdx: null,
       customBody: '',
       history: [],
       crewLogs: [],
@@ -1606,20 +1607,22 @@
         `;
 
       const hasTarget = isZone ? (m.zones.BC || m.zones.EC) : Boolean(m.seatInput.trim());
-      const selTpl = m.selectedIdx !== null ? PASSENGER_MESSAGES[m.selectedIdx] : null;
-      const bodyText = selTpl ? (selTpl.custom ? m.customBody : selTpl.body) : '';
+      const isMsgTab = m.innerTab === 'messages';
+      const selTpl = isMsgTab && m.selectedIdx !== null ? PASSENGER_MESSAGES[m.selectedIdx] : null;
+      const selHist = !isMsgTab && m.historySelectedIdx !== null ? m.history[m.historySelectedIdx] : null;
+      const bodyText = selTpl ? (selTpl.custom ? m.customBody : selTpl.body) : (selHist ? selHist.body : '');
       const canEdit = Boolean(selTpl && selTpl.custom);
       const canSend = Boolean(hasTarget && selTpl && bodyText.trim());
 
-      const listBody = m.innerTab === 'messages'
+      const listBody = isMsgTab
         ? PASSENGER_MESSAGES.map((tpl, idx) => `
             <div class="ex-row ${m.selectedIdx === idx ? 'selected' : ''}" data-msg-select="${idx}">
               <span class="ex-row-title">${escHtml(tpl.title)}</span>
             </div>
           `).join('')
         : (m.history.length
-          ? m.history.map((h) => `
-              <div class="ex-row" style="cursor:default;">
+          ? m.history.map((h, idx) => `
+              <div class="ex-row ${m.historySelectedIdx === idx ? 'selected' : ''}" data-msg-hist-select="${idx}">
                 <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
                   <span class="ex-row-title">${escHtml(h.title)} → ${escHtml(h.target)}</span>
                   <span class="ex-row-sub">${escHtml(h.time)} · ${escHtml(h.body)}</span>
@@ -2793,6 +2796,7 @@
       } else if (state.mainTab === 'messages') {
         if (state.subTab.messages === 'passenger') {
           clr(state.messages, 'selectedIdx', null);
+          clr(state.messages, 'historySelectedIdx', null);
         }
       } else if (state.mainTab === 'seats') {
         const sub = state.subTab.seats;
@@ -3124,6 +3128,8 @@
     if (msgInner) {
       playTouchBeep();
       state.messages.innerTab = msgInner.dataset.msgInnertab;
+      state.messages.selectedIdx = null;
+      state.messages.historySelectedIdx = null;
       render();
       return;
     }
@@ -3131,6 +3137,13 @@
     if (msgSel) {
       playTouchBeep();
       state.messages.selectedIdx = Number(msgSel.dataset.msgSelect);
+      render();
+      return;
+    }
+    const msgHistSel = target.closest('[data-msg-hist-select]');
+    if (msgHistSel) {
+      playTouchBeep();
+      state.messages.historySelectedIdx = Number(msgHistSel.dataset.msgHistSelect);
       render();
       return;
     }
@@ -3539,7 +3552,8 @@
         state.modal = { type: 'editCustomMsg', text: state.messages.customBody };
         break;
       case 'msg-send': {
-        const tpl = PASSENGER_MESSAGES[state.messages.selectedIdx];
+        const tpl = state.messages.selectedIdx !== null ? PASSENGER_MESSAGES[state.messages.selectedIdx] : null;
+        if (!tpl) break;
         const targetStr = state.messages.targetMode === 'zone'
           ? [state.messages.zones.BC && 'BC', state.messages.zones.EC && 'EC'].filter(Boolean).join(',')
           : state.messages.seatInput.trim();
@@ -3550,6 +3564,8 @@
           body,
           time: nowHHMM(),
         });
+        state.messages.selectedIdx = null;
+        if (tpl.custom) state.messages.customBody = '';
         addLog(`发送客舱消息 [${tpl.title}] -> ${targetStr}`);
         break;
       }
