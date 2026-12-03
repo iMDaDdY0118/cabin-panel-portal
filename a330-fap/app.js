@@ -31,7 +31,10 @@
     { id: '4R', side: 'R', y: 594, h: 28, x: 84.25, tilt: 6.1 },
   ];
 
-  const PAGE_ORDER = ['lights', 'doors', 'temp', 'water', 'smoke', 'seat', 'sysinfo'];
+  const DOCK1_PAGES = ['lights', 'doors', 'temp', 'water', 'smoke', 'seat', 'sysinfo'];
+  const DOCK2_PAGES = ['prog', 'layout', 'level', 'mcdu', 'swload', 'setup'];
+  const PAGE_ORDER = [...DOCK1_PAGES, ...DOCK2_PAGES];
+
   const PAGE_LABELS = {
     status: 'CABIN STATUS',
     lights: 'CABIN LIGHTING',
@@ -41,10 +44,52 @@
     smoke: 'SMOKE DETECTION',
     seat: 'SEAT SETTINGS',
     sysinfo: 'SYSTEM INFO',
+    prog: 'CABIN PROGRAMMING',
+    layout: 'LAYOUT SELECTION',
+    level: 'LEVEL ADJUSTMENT',
+    mcdu: 'CIDS MCDU MENU',
+    swload: 'SOFTWARE LOADING',
+    setup: 'FAP SET-UP',
+  };
+
+  const PAGE_SUBTITLES = {
+    prog: 'ACTIVE LAYOUT: 1 MODIFIED - COUNT 002',
+    level: 'ACTIVE LAYOUT: 1 MODIFIED - COUNT 002',
+    swload: 'CIDS SOFTWARE CONFIGURATION',
+  };
+
+  const DOCK_SLOTS = {
+    1: [
+      { type: 'arrow', action: 'prev' },
+      { type: 'blank' },
+      { type: 'page', page: 'lights', lines: ['Lights'] },
+      { type: 'page', page: 'doors', lines: ['Doors/', 'Slides'] },
+      { type: 'page', page: 'temp', lines: ['Temp.'] },
+      { type: 'page', page: 'water', lines: ['Water/', 'Waste'] },
+      { type: 'page', page: 'smoke', lines: ['Smoke', 'Detect.'] },
+      { type: 'page', page: 'seat', lines: ['Seat', 'Setting'] },
+      { type: 'blank' },
+      { type: 'page', page: 'sysinfo', lines: ['System', 'Info'] },
+      { type: 'arrow', action: 'next' },
+    ],
+    2: [
+      { type: 'arrow', action: 'prev' },
+      { type: 'page', page: 'prog', lines: ['Cabin', 'Prog.'] },
+      { type: 'page', page: 'layout', lines: ['Layout', 'Select'] },
+      { type: 'page', page: 'level', lines: ['Level', 'Adjust'] },
+      { type: 'blank' },
+      { type: 'blank' },
+      { type: 'blank' },
+      { type: 'page', page: 'mcdu', lines: ['CIDS', 'MCDU'] },
+      { type: 'page', page: 'swload', lines: ['SW', 'Load.'] },
+      { type: 'page', page: 'setup', lines: ['FAP', 'Set-up'] },
+      { type: 'arrow', action: 'next' },
+    ],
   };
 
   const state = {
     page: 'status',
+    dockPage: 1,
     screenOff: false,
     lockSeconds: 0,
     coverOpen: false,
@@ -57,7 +102,7 @@
       mainOn: true,
       aisle: true,
       wdo: true,
-      rl: null, // 'on' | 'off' | null
+      rlOn: false,
       entry1: 'BRT',
       entry2: 'DIM 1',
       entry4: 'DIM 1',
@@ -79,14 +124,42 @@
       wasteLPct: 8,
       wasteRPct: 8,
       preSelectPct: 100,
-      preSelectActive: false,
     },
     seat: {
       paxCall: false,
       readingLight: false,
       chimeInhibit: false,
     },
+    momentary: {
+      waterPreSelect: false,
+      rlOff: false,
+      callReset: false,
+      setupDefault: false,
+      setupSave: false,
+      swLoadBtn: false,
+      camRemove: false,
+      obrmRemove: false,
+    },
     sysInfoTab: 'cids',
+    layoutView: 'CIDS',
+    swLoading: {
+      stage: 'ready',
+      progress: 0,
+    },
+    setup: {
+      brightness: 0,
+      loudspeaker: 30,
+      headphone: 30,
+      touchClick: true,
+      camInSlot: 'Z054H6045370',
+      obrmInSlot: 'Z064H000034D',
+    },
+    keypad: {
+      prog: { code: '', unlocked: false, error: false },
+      layout: { code: '', unlocked: false, error: false },
+      level: { code: '', unlocked: false, error: false },
+      mcdu: { code: '', unlocked: false, error: false },
+    },
     hardkeys: {
       emer: false,
       pedPower: true,
@@ -101,7 +174,9 @@
 
   // ==================== DOM 引用 ====================
   const el = {
+    lcdSurface: document.getElementById('lcd-surface'),
     lcdTitle: document.getElementById('lcd-title'),
+    lcdSubtitle: document.getElementById('lcd-subtitle'),
     lcdContent: document.getElementById('lcd-content'),
     btnCaut: document.getElementById('btn-caut'),
     btnScreenOff: document.getElementById('btn-screen-off'),
@@ -141,12 +216,24 @@
   let alarmInterval = null;
   let toastTimer = null;
   let lockInterval = null;
+  let swLoadTimer = null;
   let evacRawBytes = null;
   let evacAudioBuffer = null;
   let evacSourceNode = null;
   let evacHasCustomAudio = false;
   let evacAudioLabel = '内置空客高频蜂鸣音';
   let evacLoadToken = 0;
+
+  function volumeScale() {
+    return Math.max(0.25, state.setup.loudspeaker / 30);
+  }
+
+  function applyLcdBrightness() {
+    const b = 1 + (state.setup.brightness / 100) * 0.22;
+    if (el.lcdSurface) {
+      el.lcdSurface.style.setProperty('--lcd-brightness', b.toFixed(3));
+    }
+  }
 
   function updateEvacAudioUI() {
     if (el.evacAudioName) el.evacAudioName.textContent = evacAudioLabel;
@@ -244,7 +331,7 @@
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(Math.min(0.3, gainVal * volumeScale()), now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -252,7 +339,10 @@
     osc.stop(now + duration + 0.02);
   }
 
-  function playTouchBeep() { playTone(960, 0.045, 'sine', 0.06); }
+  function playTouchBeep() {
+    if (!state.setup.touchClick) return;
+    playTone(960, 0.045, 'sine', 0.06);
+  }
   function playHardkeyClick() {
     playTone(210, 0.055, 'triangle', 0.12);
     playTone(110, 0.045, 'sine', 0.09, 0.015);
@@ -359,20 +449,48 @@
     }, ms);
   }
 
+  const MOMENTARY_FLASH_MS = 220;
+  const momentaryTimers = {};
+
+  function clearMomentaryFlash(key) {
+    if (momentaryTimers[key]) {
+      clearTimeout(momentaryTimers[key]);
+      delete momentaryTimers[key];
+    }
+    state.momentary[key] = false;
+    const btn = el.lcdContent.querySelector(`[data-momentary="${key}"]`);
+    if (btn) btn.classList.remove('active-green');
+  }
+
+  function triggerMomentaryFlash(key, ms = MOMENTARY_FLASH_MS) {
+    if (momentaryTimers[key]) {
+      clearTimeout(momentaryTimers[key]);
+    }
+    state.momentary[key] = true;
+    const btn = el.lcdContent.querySelector(`[data-momentary="${key}"]`);
+    if (btn) btn.classList.add('active-green');
+    momentaryTimers[key] = setTimeout(() => {
+      delete momentaryTimers[key];
+      state.momentary[key] = false;
+      const curBtn = el.lcdContent.querySelector(`[data-momentary="${key}"]`);
+      if (curBtn) curBtn.classList.remove('active-green');
+    }, ms);
+  }
+
   // ==================== SVG 矢量图形生成器（1:1 复刻 A330 机身/温度计/水箱） ====================
   function lightColor(level) {
-    if (!state.lights.mainOn) return '#7c8694';
+    if (!state.lights.mainOn || !level) return '#6c7582';
     switch (level) {
-      case 'BRT': return '#f4ee00';
-      case 'DIM 1': return '#e6de00';
-      case 'DIM 2': return '#9ea022';
-      case 'Night': return '#223b6b';
-      default: return '#e6de00';
+      case 'BRT': return '#fff619';
+      case 'DIM 1': return '#dfd608';
+      case 'DIM 2': return '#b3ac28';
+      case 'Night': return '#8a842e';
+      default: return '#6c7582';
     }
   }
 
-  function lightTextColor(level) {
-    return state.lights.mainOn && level === 'Night' ? '#b8d0ff' : '#1b2028';
+  function lightTextColor() {
+    return '#1b2028';
   }
 
   function buildFuselageSvg({ mode, showDoorLabels = false }) {
@@ -414,7 +532,7 @@
     } else if (mode === 'temp') {
       const ys = [96, 180, 264, 348, 432, 516];
       overlay = TEMP_ZONES.map((z, idx) => {
-        const val = state.actualTemps[z.id].toFixed(1);
+        const val = formatHalfTemp(state.actualTemps[z.id]);
         const selected = state.page === 'temp' && state.selectedTempZone === z.id;
         return `
           <rect x="${ox + 36}" y="${ys[idx]}" width="48" height="69" fill="#54e0ff" stroke="${selected ? '#79ee00' : '#3a8ea6'}" stroke-width="${selected ? '2.4' : '1'}"/>
@@ -440,6 +558,18 @@
           <text x="${ox + 60}" y="587" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">SMOKE</text>
         `;
       }
+    } else if (mode === 'prog') {
+      const divs = [152, 232, 312, 410, 492];
+      overlay = `
+        <rect x="${ox + 36}" y="106" width="48" height="476" fill="#cdeaf8" stroke="#45657a" stroke-width="1.2"/>
+        ${divs.map((dy) => `<line x1="${ox + 36}" y1="${dy}" x2="${ox + 84}" y2="${dy}" stroke="#45657a" stroke-width="1"/>`).join('')}
+        <text x="${ox + 60}" y="135" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 6</text>
+        <text x="${ox + 60}" y="198" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 11</text>
+        <text x="${ox + 60}" y="278" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 26</text>
+        <text x="${ox + 60}" y="366" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 37</text>
+        <text x="${ox + 60}" y="456" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 61</text>
+        <text x="${ox + 60}" y="544" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 78</text>
+      `;
     }
 
     return `
@@ -486,12 +616,14 @@
 
   // Scale 15°C (bottom y=292) to 31.5°C (top y=46)
   const tempToY = (t) => 292 - ((t - 15) / 16.5) * 246;
+  const formatHalfTemp = (t) => (Math.round(t * 2) / 2).toFixed(1);
   const tempDelayTimers = {};
   const tempRampTimers = {};
 
   function syncLiveTempDom(zoneId) {
     const actual = state.actualTemps[zoneId];
     const actualTop = tempToY(actual);
+    const displayTemp = formatHalfTemp(actual);
 
     if (state.page === 'temp' && state.selectedTempZone === zoneId) {
       const blueCol = document.getElementById('thermo-blue-col');
@@ -501,12 +633,12 @@
       }
       const bulbVal = document.getElementById('thermo-bulb-val');
       if (bulbVal) {
-        bulbVal.textContent = `${actual.toFixed(1)}°C`;
+        bulbVal.textContent = `${displayTemp}°C`;
       }
     }
 
     el.lcdContent.querySelectorAll(`[data-fuselage-temp="${zoneId}"]`).forEach((node) => {
-      node.textContent = actual.toFixed(1);
+      node.textContent = displayTemp;
     });
   }
 
@@ -598,7 +730,7 @@
         <rect id="thermo-blue-col" x="92" y="${actualTop.toFixed(2)}" width="14" height="${(310 - actualTop).toFixed(2)}" fill="url(#blueCol)"/>
         <!-- 底部蓝色球泡 -->
         <circle cx="99" cy="334" r="32" fill="url(#blueBulb)" stroke="#9fb4d4" stroke-width="2"/>
-        <text id="thermo-bulb-val" x="99" y="339" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">${actualVal.toFixed(1)}°C</text>
+        <text id="thermo-bulb-val" x="99" y="339" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">${formatHalfTemp(actualVal)}°C</text>
       </svg>
     `;
   }
@@ -657,7 +789,7 @@
         ${drawRuler(290, true)}
 
         <!-- 绿色 Pre-Select 游标 -->
-        <polygon points="292,${preY} 280,${preY - 7} 280,${preY + 7}" fill="#77e800" stroke="#1e4400" stroke-width="1.2"/>
+        <polygon id="water-preselect-arrow" points="297,${preY} 284,${preY - 6} 284,${preY + 6}" fill="#77e800" stroke="#1e4400" stroke-width="1.2"/>
 
         <rect x="298" y="50" width="136" height="182" fill="url(#cylGlass)" stroke="#a8b4c4" stroke-width="1.4"/>
         <ellipse cx="366" cy="50" rx="68" ry="8" fill="#dbe3ec" stroke="#b2becd"/>
@@ -701,8 +833,8 @@
         <button class="fap-btn lights-top-btn ${state.lights.mainOn ? 'active-green' : ''}" style="left:0%" data-light-toggle="mainOn" type="button"><span>Main</span><span>On/Off</span></button>
         <button class="fap-btn lights-top-btn ${state.lights.aisle ? 'active-green' : ''}" style="left:22.4%" data-light-toggle="aisle" type="button">AISLE</button>
         <button class="fap-btn lights-top-btn ${state.lights.wdo ? 'active-green' : ''}" style="left:33.8%" data-light-toggle="wdo" type="button">WDO</button>
-        <button class="fap-btn lights-top-btn ${state.lights.rl === 'on' ? 'active-green' : ''}" style="left:77.2%" data-light-rl="on" type="button"><span>R/L</span><span>On</span></button>
-        <button class="fap-btn lights-top-btn ${state.lights.rl === 'off' ? 'active-green' : ''}" style="left:88.6%" data-light-rl="off" type="button"><span>R/L</span><span>Off</span></button>
+        <button class="fap-btn lights-top-btn ${state.lights.rlOn ? 'active-green' : ''}" style="left:77.2%" data-light-rl="on" type="button"><span>R/L</span><span>On</span></button>
+        <button class="fap-btn lights-top-btn ${state.momentary.rlOff ? 'active-green' : ''}" style="left:88.6%" data-light-rl="off" data-momentary="rlOff" type="button"><span>R/L</span><span>Off</span></button>
       </div>
 
       <div class="lights-fuselage-wrap">${buildFuselageSvg({ mode: 'lights' })}</div>
@@ -813,7 +945,7 @@
   function renderWaterPage() {
     return `
       <div class="water-tanks-area">${buildWaterTanksSvg()}</div>
-      <button class="fap-btn water-preselect-btn ${state.water.preSelectActive ? 'active-green' : ''}" id="btn-water-preselect" type="button">
+      <button class="fap-btn water-preselect-btn ${state.momentary.waterPreSelect ? 'active-green' : ''}" id="btn-water-preselect" data-momentary="waterPreSelect" type="button">
         <span>Pre-</span><span>Select</span>
       </button>
       <div class="water-fuselage-wrap">${buildFuselageSvg({ mode: 'water' })}</div>
@@ -839,7 +971,7 @@
       <div class="fap-card seat-cabin-card">
         <div class="fap-card-header">CABIN SETTINGS</div>
         <div class="seat-cabin-row">
-          <button class="fap-btn" id="btn-call-reset" type="button"><span>Call</span><span>Reset</span></button>
+          <button class="fap-btn ${state.momentary.callReset ? 'active-green' : ''}" id="btn-call-reset" data-momentary="callReset" type="button"><span>Call</span><span>Reset</span></button>
           <button class="fap-btn ${state.seat.chimeInhibit ? 'active-green' : ''}" data-seat-toggle="chimeInhibit" type="button"><span>Chime</span><span>Inhibit</span></button>
         </div>
       </div>
@@ -882,13 +1014,363 @@
     `;
   }
 
+  // ==================== 共享密码键盘 & Dock 第 2 页（6 个工程与系统配置页面） ====================
+  function buildKeypadCard({ pageKey, titleLines, footerText = '', cardStyle }) {
+    const kp = state.keypad[pageKey];
+    if (kp.unlocked) {
+      return `
+        <div class="unlocked-banner" style="${cardStyle}">
+          <div class="unlocked-status-pill">ACCESS GRANTED</div>
+          <div class="unlocked-info">ACCESS CODE VERIFIED<br/>CONFIG MODE UNLOCKED</div>
+          <button class="fap-btn" style="width:52%;height:6.4cqh;" data-keypad-lock="${pageKey}" type="button">Lock</button>
+        </div>
+      `;
+    }
+    const displayText = kp.error ? 'INVALID CODE' : '*'.repeat(kp.code.length);
+    const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    return `
+      <div class="keypad-card" style="${cardStyle}">
+        <div class="keypad-title">${titleLines.join('<br/>')}</div>
+        <div class="keypad-display ${kp.error ? 'error-flash' : ''}">${displayText}</div>
+        <div class="keypad-grid">
+          ${digits.map((d) => `<button class="fap-btn keypad-key" data-keypad-page="${pageKey}" data-keypad-key="${d}" type="button">${d}</button>`).join('')}
+          <button class="fap-btn keypad-key-word" data-keypad-page="${pageKey}" data-keypad-key="clear" type="button">Clear</button>
+          <button class="fap-btn keypad-key" data-keypad-page="${pageKey}" data-keypad-key="0" type="button">0</button>
+          <button class="fap-btn keypad-key-word" data-keypad-page="${pageKey}" data-keypad-key="enter" type="button">Enter</button>
+        </div>
+        ${footerText ? `<div class="keypad-footer">${footerText}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderProgPage() {
+    const unlocked = state.keypad.prog.unlocked;
+    const disCls = unlocked ? '' : 'disabled-key';
+    return `
+      ${buildKeypadCard({
+        pageKey: 'prog',
+        titleLines: ['ENTER ACCESS CODE', 'FOR CABIN PROGRAMMING'],
+        footerText: 'ACTIVE LAYOUT: 1 MODIFIED',
+        cardStyle: 'left:33.5%; top:24.0%; width:23.8%; height:46.5%;',
+      })}
+
+      <div class="prog-er-tag">ER</div>
+      <div class="prog-fuselage-wrap">${buildFuselageSvg({ mode: 'prog' })}</div>
+
+      <button class="fap-btn prog-zones-btn ${disCls}" data-prog-action="Cabin Zones" type="button">
+        <span>Cabin</span><span>Zones</span>
+      </button>
+
+      <div class="fap-card prog-smoke-card" style="top:14.2%;">
+        <div class="fap-card-header">FWD CABIN</div>
+        <button class="fap-btn prog-smoke-btn ${disCls}" data-prog-action="FWD Smoke Prog." type="button"><span>Smoke</span><span>Prog.</span></button>
+      </div>
+
+      <div class="fap-card prog-smoke-card" style="top:28.8%;">
+        <div class="fap-card-header">AFT CABIN</div>
+        <button class="fap-btn prog-smoke-btn ${disCls}" data-prog-action="AFT Smoke Prog." type="button"><span>Smoke</span><span>Prog.</span></button>
+      </div>
+
+      <button class="fap-btn prog-save-btn ${disCls}" data-prog-action="Save" type="button">Save</button>
+    `;
+  }
+
+  function renderLayoutPage() {
+    const unlocked = state.keypad.layout.unlocked;
+    const arrowFill = unlocked ? '#1b222a' : '#98a2af';
+    return `
+      <div class="fap-card layout-main-card">
+        <div class="layout-top-bar">
+          <div class="layout-cam-box">
+            <span>CAM IN SLOT</span>
+            <div class="layout-cam-id">${state.setup.camInSlot}</div>
+          </div>
+          <div class="layout-date-hdr">PRODUCTION/<br/>CHANGE DATE</div>
+        </div>
+
+        <div class="layout-body">
+          <div class="layout-table-box">
+            <div class="layout-row">
+              <div>
+                <strong>LAYOUT 1</strong><br/>
+                CHINA EASTERN<br/>
+                TestCAM Z054H604537A<br/>
+                A330-200/300
+              </div>
+              <div class="layout-row-meta">
+                <span>09.10.2025</span>
+              </div>
+            </div>
+            <div class="layout-row">
+              <div>
+                <strong>LAYOUT 1 MODIFIED</strong><br/>
+                AUDIO LEVEL MODIFIED
+              </div>
+              <div class="layout-row-meta">
+                <span>11.12.2025</span>
+                <span class="layout-active-tag">ACTIVE</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="layout-side-col">
+            <div class="layout-side-group">
+              <button class="fap-btn ${unlocked ? '' : 'disabled-key'}" type="button" aria-label="Scroll Up">
+                <svg viewBox="0 0 24 24" class="layout-arrow-svg"><polygon points="12,5 4,18 20,18" fill="${arrowFill}"/></svg>
+              </button>
+              <button class="fap-btn ${unlocked ? '' : 'disabled-key'}" type="button" aria-label="Scroll Down">
+                <svg viewBox="0 0 24 24" class="layout-arrow-svg"><polygon points="4,6 20,6 12,19" fill="${arrowFill}"/></svg>
+              </button>
+              <div class="layout-view-lbl">View<br/>Selection:</div>
+              <button class="fap-btn ${state.layoutView === 'CIDS' ? 'active-green' : ''} ${unlocked ? '' : 'disabled-key'}" data-layout-view="CIDS" type="button">CIDS</button>
+              <button class="fap-btn ${state.layoutView === 'SDF' ? 'active-green' : ''} ${unlocked ? '' : 'disabled-key'}" data-layout-view="SDF" type="button">SDF</button>
+            </div>
+            <div class="layout-side-group">
+              <button class="fap-btn ${unlocked ? '' : 'disabled-key'}" data-layout-load="true" type="button">Load</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${buildKeypadCard({
+        pageKey: 'layout',
+        titleLines: ['ENTER ACCESS CODE'],
+        footerText: 'ACTIVE LAYOUT: 1 MODIFIED',
+        cardStyle: 'left:37.5%; top:22.0%; width:23.8%; height:46.5%;',
+      })}
+    `;
+  }
+
+  function renderLevelPage() {
+    const unlocked = state.keypad.level.unlocked;
+    const disCls = unlocked ? '' : 'disabled-key';
+    return `
+      ${buildKeypadCard({
+        pageKey: 'level',
+        titleLines: ['ENTER ACCESS CODE'],
+        footerText: 'ACTIVE LAYOUT: 1 MODIFIED',
+        cardStyle: 'left:37.5%; top:21.5%; width:24.2%; height:46.5%;',
+      })}
+
+      <div class="fap-card level-card" style="top:13.8%;">
+        <div class="fap-card-header">CABIN ZONES</div>
+        <button class="fap-btn level-adjust-btn ${disCls}" data-level-action="CABIN ZONES" type="button">Adjust</button>
+      </div>
+      <div class="fap-card level-card" style="top:28.4%;">
+        <div class="fap-card-header">ATTENDANT AREAS</div>
+        <button class="fap-btn level-adjust-btn ${disCls}" data-level-action="ATTENDANT AREAS" type="button">Adjust</button>
+      </div>
+      <div class="fap-card level-card" style="top:43.0%;">
+        <div class="fap-card-header">LAVATORIES</div>
+        <button class="fap-btn level-adjust-btn ${disCls}" data-level-action="LAVATORIES" type="button">Adjust</button>
+      </div>
+    `;
+  }
+
+  function renderMcduPage() {
+    const unlocked = state.keypad.mcdu.unlocked;
+    return `
+      <div class="fap-card mcdu-chassis">
+        <div class="mcdu-header-lbl">MCDU</div>
+        <div class="mcdu-main-row">
+          <div class="mcdu-lsk-col">
+            ${Array.from({ length: 6 }, () => `<button class="fap-btn mcdu-lsk-btn ${unlocked ? '' : 'disabled-key'}" type="button"></button>`).join('')}
+          </div>
+          <div class="mcdu-crt">
+            <div>&lt;CIDS</div>
+            <div>${unlocked ? 'MCDU INTERFACE READY<br/>SYSTEM NORMAL' : ''}</div>
+            <div style="font-size:1.2cqw;color:#8aa2bc;">${unlocked ? '&lt;RETURN' : ''}</div>
+          </div>
+          <div class="mcdu-lsk-col">
+            ${Array.from({ length: 6 }, () => `<button class="fap-btn mcdu-lsk-btn ${unlocked ? '' : 'disabled-key'}" type="button"></button>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      ${buildKeypadCard({
+        pageKey: 'mcdu',
+        titleLines: ['ENTER ACCESS CODE', 'FOR MCDU'],
+        cardStyle: 'left:37.5%; top:21.5%; width:24.2%; height:44.5%;',
+      })}
+
+      <div class="fap-card mcdu-page-box">
+        <button class="fap-btn disabled-key" type="button"><span>Prev.</span><span>Page</span></button>
+        <button class="fap-btn disabled-key" type="button"><span>Next</span><span>Page</span></button>
+      </div>
+    `;
+  }
+
+  function renderSwLoadPage() {
+    if (state.swLoading.stage === 'loading') {
+      return `
+        <div class="swload-wait-panel">
+          <div class="swload-wait-text">
+            WAIT UNTIL ALL CIDS COMPONENTS<br/>HAVE SENT THEIR CONFIGURATION
+          </div>
+          <div class="swload-progress-bar">
+            <div class="swload-progress-fill" style="width:${state.swLoading.progress}%;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="swload-panel">
+        <div class="swload-top-meta">
+          <div class="swload-comp-title">CIDS COMPONENTS</div>
+          <div class="swload-obrm-head">
+            <span>OBRM</span>
+            <div class="swload-obrm-cols">
+              <div>ACTIVE<div class="swload-obrm-val">${state.setup.obrmInSlot}</div></div>
+              <div>IN SLOT<div class="swload-obrm-val">${state.setup.obrmInSlot}</div></div>
+            </div>
+          </div>
+          <div></div>
+        </div>
+
+        <div class="swload-table-wrap">
+          <div class="swload-table">
+            <div class="swload-row">
+              <div class="swload-cell">DIRECTOR 1 (ACT.)<br/>PNR: Z014H000333B<br/>SER: 014H00014346<br/>FIN: 101RH</div>
+              <div class="swload-cell swload-cell-green">MAINBOARD<br/>DIB<br/>SDF(ACT)</div>
+              <div class="swload-cell swload-cell-green">KID0A-DMB3-343<br/>KID0E-DIB1-341<br/>KID18-SDF8-340</div>
+              <div class="swload-cell swload-cell-green">KID0A-DMB3-343<br/>KID0E-DIB1-341<br/>KID18-SDF8-340</div>
+            </div>
+            <div class="swload-row">
+              <div class="swload-cell">DIRECTOR 2 (PAS.)<br/>PNR: Z014H000333B<br/>SER: 014H00008432<br/>FIN: 102RH</div>
+              <div class="swload-cell swload-cell-green">MAINBOARD<br/>DIB<br/>SDF(PAS)</div>
+              <div class="swload-cell swload-cell-green">KID0A-DMB3-343<br/>KID0E-DIB1-341<br/>KID18-SDF8-340</div>
+              <div class="swload-cell swload-cell-green">KID0A-DMB3-343<br/>KID0E-DIB1-341<br/>KID18-SDF8-340</div>
+            </div>
+            <div class="swload-row" style="flex:1;">
+              <div class="swload-cell">FAP-01<br/>PNR: Z145H0053120<br/>SER: 145H00003144<br/>FIN: 120RH</div>
+              <div class="swload-cell swload-cell-green">MAINBOARD</div>
+              <div class="swload-cell swload-cell-green">ADX04-MPF5-340</div>
+              <div class="swload-cell swload-cell-yellow">ADX04-MPF5-340</div>
+            </div>
+          </div>
+
+          <div class="sysinfo-scrollbar"><div class="sysinfo-scroll-thumb"></div></div>
+
+          <div class="swload-side">
+            <div class="swload-side-group">
+              <button class="fap-btn disabled-key" type="button"><span>Prev.</span><span>Page</span></button>
+              <button class="fap-btn disabled-key" type="button"><span>Next</span><span>Page</span></button>
+            </div>
+            <div class="swload-side-group">
+              <button class="fap-btn ${state.momentary.swLoadBtn ? 'active-green' : ''}" id="btn-swload-run" data-momentary="swLoadBtn" type="button"><span>Load</span><span>SW</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildSetupArrowSvg(isUp) {
+    if (isUp) {
+      return `
+        <svg viewBox="0 0 24 24" class="setup-step-svg" aria-hidden="true">
+          <polygon points="12,3 3,20 21,20" fill="#1b222a"/>
+          <line x1="9" y1="14" x2="15" y2="14" stroke="#f0f4f8" stroke-width="2" stroke-linecap="round"/>
+          <line x1="12" y1="11" x2="12" y2="17" stroke="#f0f4f8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+    return `
+      <svg viewBox="0 0 24 24" class="setup-step-svg" aria-hidden="true">
+        <polygon points="3,4 21,4 12,21" fill="#1b222a"/>
+        <line x1="9" y1="10" x2="15" y2="10" stroke="#f0f4f8" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
+  function renderSetupPage() {
+    const s = state.setup;
+    const upSvg = buildSetupArrowSvg(true);
+    const downSvg = buildSetupArrowSvg(false);
+    return `
+      <div class="fap-card setup-main-card">
+        <div class="setup-col">
+          <div class="setup-col-title">DISPLAY</div>
+          <div class="setup-ctrl-unit">
+            <div class="setup-sub-lbl">BRIGHTNESS</div>
+            <div class="setup-readout">${s.brightness} %</div>
+            <div class="setup-slider-pair">
+              <div class="setup-vtrack"><div class="setup-vfill" style="height:${s.brightness}%;"></div></div>
+              <div class="setup-step-col">
+                <button class="fap-btn setup-step-btn" data-setup-step="brightness:10" type="button" aria-label="Increase Brightness">${upSvg}</button>
+                <button class="fap-btn setup-step-btn" data-setup-step="brightness:-10" type="button" aria-label="Decrease Brightness">${downSvg}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-col">
+          <div class="setup-col-title">VOLUME</div>
+          <div class="setup-sub-row">
+            <div class="setup-ctrl-unit">
+              <div class="setup-sub-lbl">LOUDSPEAKER</div>
+              <div class="setup-readout">${s.loudspeaker} %</div>
+              <div class="setup-slider-pair">
+                <div class="setup-vtrack"><div class="setup-vfill" style="height:${s.loudspeaker}%;"></div></div>
+                <div class="setup-step-col">
+                  <button class="fap-btn setup-step-btn" data-setup-step="loudspeaker:10" type="button" aria-label="Increase Loudspeaker">${upSvg}</button>
+                  <button class="fap-btn setup-step-btn" data-setup-step="loudspeaker:-10" type="button" aria-label="Decrease Loudspeaker">${downSvg}</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setup-ctrl-unit">
+              <div class="setup-sub-lbl">HEADPHONE</div>
+              <div class="setup-readout">${s.headphone} %</div>
+              <div class="setup-slider-pair">
+                <div class="setup-vtrack"><div class="setup-vfill" style="height:${s.headphone}%;"></div></div>
+                <div class="setup-step-col">
+                  <button class="fap-btn setup-step-btn" data-setup-step="headphone:10" type="button" aria-label="Increase Headphone">${upSvg}</button>
+                  <button class="fap-btn setup-step-btn" data-setup-step="headphone:-10" type="button" aria-label="Decrease Headphone">${downSvg}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-touch-click">
+            <div class="setup-sub-lbl">TOUCHSCREEN<br/>CLICK</div>
+            <button class="fap-btn setup-touch-btn ${s.touchClick ? 'active-green' : ''}" id="btn-setup-touchclick" type="button">
+              <span>ON/</span><span>OFF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button class="fap-btn setup-side-btn ${state.momentary.setupDefault ? 'active-green' : ''}" style="left:79.4%;" id="btn-setup-default" data-momentary="setupDefault" type="button">Default</button>
+      <button class="fap-btn setup-side-btn ${state.momentary.setupSave ? 'active-green' : ''}" style="left:90.6%;" id="btn-setup-save" data-momentary="setupSave" type="button">Save</button>
+
+      <div class="fap-card setup-slot-card" style="left:45.8%;">
+        <div class="setup-sub-lbl">IN SLOT</div>
+        <div class="setup-slot-id">${s.camInSlot}</div>
+        <div class="setup-slot-badge">CAM</div>
+        <button class="fap-btn setup-remove-btn ${state.momentary.camRemove ? 'active-green' : ''}" data-slot-remove="camRemove" data-momentary="camRemove" type="button">Remove</button>
+      </div>
+
+      <div class="fap-card setup-slot-card" style="left:62.8%;">
+        <div class="setup-sub-lbl">IN SLOT</div>
+        <div class="setup-slot-id">${s.obrmInSlot}</div>
+        <div class="setup-slot-badge">OBRM</div>
+        <button class="fap-btn setup-remove-btn ${state.momentary.obrmRemove ? 'active-green' : ''}" data-slot-remove="obrmRemove" data-momentary="obrmRemove" type="button">Remove</button>
+      </div>
+    `;
+  }
+
   function bindContentEvents() {
     // Cabin Lighting
     el.lcdContent.querySelectorAll('[data-light-group]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.lights[btn.dataset.lightGroup] = btn.dataset.lightVal;
+        const group = btn.dataset.lightGroup;
+        const val = btn.dataset.lightVal;
+        const turningOff = state.lights[group] === val;
+        state.lights[group] = turningOff ? null : val;
         playTouchBeep();
-        logAction(`调节灯光 ${btn.dataset.lightGroup.toUpperCase()} → ${btn.dataset.lightVal}`);
+        logAction(`调节灯光 ${group.toUpperCase()} → ${turningOff ? 'OFF' : val}`);
         render();
       });
     });
@@ -905,7 +1387,13 @@
     el.lcdContent.querySelectorAll('[data-light-rl]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = btn.dataset.lightRl;
-        state.lights.rl = state.lights.rl === val ? null : val;
+        if (val === 'on') {
+          clearMomentaryFlash('rlOff');
+          state.lights.rlOn = true;
+        } else {
+          state.lights.rlOn = false;
+          triggerMomentaryFlash('rlOff');
+        }
         playTouchBeep();
         logAction(`阅读灯总控 R/L ${val.toUpperCase()}`);
         render();
@@ -951,16 +1439,12 @@
     const preBtn = document.getElementById('btn-water-preselect');
     if (preBtn) {
       preBtn.addEventListener('click', () => {
-        const steps = [100, 75, 50, 25];
-        if (!state.water.preSelectActive) {
-          state.water.preSelectActive = true;
-        } else {
-          const idx = steps.indexOf(state.water.preSelectPct);
-          state.water.preSelectPct = steps[(idx + 1) % steps.length];
-        }
+        const steps = [25, 50, 75, 100, 0];
+        const idx = steps.indexOf(state.water.preSelectPct);
+        state.water.preSelectPct = steps[(idx + 1) % steps.length];
+        triggerMomentaryFlash('waterPreSelect');
         playTouchBeep();
         logAction(`水箱 Pre-Select → ${state.water.preSelectPct}%`);
-        showToast(`清水加注预选设定：${state.water.preSelectPct}%`);
         render();
       });
     }
@@ -978,9 +1462,9 @@
     const callResetBtn = document.getElementById('btn-call-reset');
     if (callResetBtn) {
       callResetBtn.addEventListener('click', () => {
+        triggerMomentaryFlash('callReset');
         playTouchBeep();
         logAction('按下 Call Reset（清除全部旅客呼叫铃）');
-        showToast('已复位所有旅客呼唤铃 (ALL CALLS RESET)');
       });
     }
 
@@ -993,20 +1477,170 @@
         render();
       });
     });
+
+    // Access Code Keypads (Dock Page 2)
+    el.lcdContent.querySelectorAll('[data-keypad-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.keypadPage;
+        const k = btn.dataset.keypadKey;
+        const kp = state.keypad[p];
+        if (!kp) return;
+        playTouchBeep();
+        kp.error = false;
+        if (k === 'clear') {
+          kp.code = '';
+        } else if (k === 'enter') {
+          if (kp.code === '1234' || kp.code === '0000') {
+            kp.unlocked = true;
+            kp.code = '';
+            logAction(`${PAGE_LABELS[p]} 访问密码校验通过`);
+          } else {
+            kp.error = true;
+            kp.code = '';
+            logAction(`${PAGE_LABELS[p]} 访问密码错误（演示口令: 1234）`);
+          }
+        } else if (kp.code.length < 6) {
+          kp.code += k;
+        }
+        render();
+      });
+    });
+
+    el.lcdContent.querySelectorAll('[data-keypad-lock]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.keypadLock;
+        if (state.keypad[p]) {
+          state.keypad[p].unlocked = false;
+          state.keypad[p].code = '';
+          state.keypad[p].error = false;
+          if (p === 'layout') state.layoutView = 'CIDS';
+          playTouchBeep();
+          logAction(`${PAGE_LABELS[p]} 已重新锁定`);
+          render();
+        }
+      });
+    });
+
+    // Layout Selection view toggle (locked until access code verified)
+    el.lcdContent.querySelectorAll('[data-layout-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!state.keypad.layout.unlocked) return;
+        state.layoutView = btn.dataset.layoutView;
+        playTouchBeep();
+        logAction(`Layout Selection View → ${state.layoutView}`);
+        render();
+      });
+    });
+
+    // Software Loading replay
+    const swLoadRun = document.getElementById('btn-swload-run');
+    if (swLoadRun) {
+      swLoadRun.addEventListener('click', () => {
+        triggerMomentaryFlash('swLoadBtn');
+        playTouchBeep();
+        logAction('触发 Load SW 配置自检刷新');
+        startSwLoadSequence();
+      });
+    }
+
+    // FAP Set-up
+    el.lcdContent.querySelectorAll('[data-setup-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [field, deltaStr] = btn.dataset.setupStep.split(':');
+        const delta = parseInt(deltaStr, 10);
+        state.setup[field] = Math.max(0, Math.min(100, state.setup[field] + delta));
+        if (field === 'brightness') applyLcdBrightness();
+        playTouchBeep();
+        logAction(`FAP Set-up ${field} → ${state.setup[field]}%`);
+        render();
+      });
+    });
+
+    const touchClickBtn = document.getElementById('btn-setup-touchclick');
+    if (touchClickBtn) {
+      touchClickBtn.addEventListener('click', () => {
+        state.setup.touchClick = !state.setup.touchClick;
+        if (state.setup.touchClick) playTouchBeep();
+        logAction(`FAP Set-up Touchscreen Click → ${state.setup.touchClick ? 'ON' : 'OFF'}`);
+        render();
+      });
+    }
+
+    const setupDefault = document.getElementById('btn-setup-default');
+    if (setupDefault) {
+      setupDefault.addEventListener('click', () => {
+        state.setup.brightness = 0;
+        state.setup.loudspeaker = 30;
+        state.setup.headphone = 30;
+        state.setup.touchClick = true;
+        applyLcdBrightness();
+        triggerMomentaryFlash('setupDefault');
+        playTouchBeep();
+        logAction('FAP Set-up 恢复出厂默认 (0% / 30% / 30% / ON)');
+        render();
+      });
+    }
+
+    const setupSave = document.getElementById('btn-setup-save');
+    if (setupSave) {
+      setupSave.addEventListener('click', () => {
+        triggerMomentaryFlash('setupSave');
+        playTouchBeep();
+        logAction('FAP Set-up 参数已保存');
+      });
+    }
+
+    el.lcdContent.querySelectorAll('[data-slot-remove]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.slotRemove;
+        triggerMomentaryFlash(key);
+        playTouchBeep();
+        logAction(`FAP Set-up 请求移除插槽模块 (${key === 'camRemove' ? 'CAM' : 'OBRM'})`);
+      });
+    });
+  }
+
+  function renderDockButtons() {
+    const slots = DOCK_SLOTS[state.dockPage];
+    el.dockButtons.innerHTML = slots.map((slot) => {
+      if (slot.type === 'blank') {
+        return `<button class="fap-btn dock-btn dock-blank" type="button" tabindex="-1" aria-hidden="true"></button>`;
+      }
+      if (slot.type === 'arrow') {
+        const isPrev = slot.action === 'prev';
+        const isActive = (isPrev && state.dockPage === 2) || (!isPrev && state.dockPage === 1);
+        const pts = isPrev ? '17,4 6,12 17,20' : '7,4 18,12 7,20';
+        const label = isPrev ? 'Previous' : 'Next';
+        return `
+          <button class="fap-btn dock-btn dock-arrow ${isActive ? 'active-arrow' : ''}" data-action="${slot.action}" type="button" aria-label="${label}">
+            <svg viewBox="0 0 24 24" class="arrow-svg"><polygon points="${pts}" /></svg>
+          </button>
+        `;
+      }
+      const isCurrent = state.page === slot.page;
+      return `
+        <button class="fap-btn dock-btn ${isCurrent ? 'active-green' : ''}" data-page="${slot.page}" type="button">
+          ${slot.lines.map((l) => `<span>${l}</span>`).join('')}
+        </button>
+      `;
+    }).join('');
   }
 
   function renderDockAndChrome() {
     el.lcdTitle.textContent = PAGE_LABELS[state.page];
+    if (el.lcdSubtitle) {
+      const sub = PAGE_SUBTITLES[state.page] || '';
+      el.lcdSubtitle.textContent = sub;
+      el.lcdSubtitle.classList.toggle('hidden', !sub);
+    }
     el.btnCaut.classList.toggle('active-amber', hasAnyFault());
     el.btnCabinReady.classList.toggle('hidden', state.page !== 'status');
     el.btnCabinReady.classList.toggle('active-green', state.cabinReady);
     el.btnCabinStatus.classList.toggle('active-green', state.page === 'status');
 
-    // Dock 高亮与滚动条位置
-    el.dockButtons.querySelectorAll('[data-page]').forEach((btn) => {
-      btn.classList.toggle('active-green', btn.dataset.page === state.page);
-    });
-    el.dockProgressFill.style.transform = state.page === 'sysinfo' ? 'translateX(92%)' : 'translateX(0%)';
+    // Dock 动态页与滚动条位置
+    renderDockButtons();
+    el.dockProgressFill.style.transform = state.dockPage === 2 ? 'translateX(92%)' : 'translateX(0%)';
 
     // 告警横幅（纯英文显示）
     if (state.faults.evac) {
@@ -1090,6 +1724,12 @@
       case 'smoke': html = renderSmokePage(); break;
       case 'seat': html = renderSeatPage(); break;
       case 'sysinfo': html = renderSysInfoPage(); break;
+      case 'prog': html = renderProgPage(); break;
+      case 'layout': html = renderLayoutPage(); break;
+      case 'level': html = renderLevelPage(); break;
+      case 'mcdu': html = renderMcduPage(); break;
+      case 'swload': html = renderSwLoadPage(); break;
+      case 'setup': html = renderSetupPage(); break;
     }
     el.lcdContent.innerHTML = html;
     bindContentEvents();
@@ -1100,21 +1740,56 @@
   }
 
   // ==================== 导航与物理按键事件 ====================
+  function clearSwLoadTimer() {
+    if (swLoadTimer) {
+      clearInterval(swLoadTimer);
+      swLoadTimer = null;
+    }
+  }
+
+  function startSwLoadSequence() {
+    clearSwLoadTimer();
+    state.swLoading.stage = 'loading';
+    state.swLoading.progress = 18;
+    render();
+    swLoadTimer = setInterval(() => {
+      state.swLoading.progress += 14;
+      if (state.swLoading.progress >= 100) {
+        clearSwLoadTimer();
+        state.swLoading.progress = 100;
+        state.swLoading.stage = 'ready';
+        render();
+        return;
+      }
+      const fill = el.lcdContent.querySelector('.swload-progress-fill');
+      if (fill) fill.style.width = `${state.swLoading.progress}%`;
+    }, 180);
+  }
+
   function goToPage(page) {
+    if (state.page === 'swload' && page !== 'swload') {
+      clearSwLoadTimer();
+    }
     state.page = page;
+    if (DOCK1_PAGES.includes(page)) state.dockPage = 1;
+    else if (DOCK2_PAGES.includes(page)) state.dockPage = 2;
+
     playTouchBeep();
     logAction(`切换页面 → ${PAGE_LABELS[page]}`);
+
+    if (page === 'swload') {
+      startSwLoadSequence();
+      return;
+    }
     render();
   }
 
-  function stepPage(delta) {
-    if (state.page === 'status') {
-      goToPage(delta > 0 ? PAGE_ORDER[0] : PAGE_ORDER[PAGE_ORDER.length - 1]);
-      return;
-    }
-    const idx = PAGE_ORDER.indexOf(state.page);
-    const next = (idx + delta + PAGE_ORDER.length) % PAGE_ORDER.length;
-    goToPage(PAGE_ORDER[next]);
+  function switchDockPage(nextDockPage) {
+    if (state.dockPage === nextDockPage) return;
+    state.dockPage = nextDockPage;
+    playTouchBeep();
+    logAction(`切换底部导航栏 → 第 ${nextDockPage} 页`);
+    renderDockAndChrome();
   }
 
   function startScreenLock30s() {
@@ -1243,8 +1918,8 @@
       const btn = e.target.closest('button');
       if (!btn) return;
       if (btn.dataset.page) goToPage(btn.dataset.page);
-      else if (btn.dataset.action === 'prev') stepPage(-1);
-      else if (btn.dataset.action === 'next') stepPage(1);
+      else if (btn.dataset.action === 'prev') switchDockPage(1);
+      else if (btn.dataset.action === 'next') switchDockPage(2);
     });
 
     el.coverClosedTrigger.addEventListener('click', () => {
@@ -1361,6 +2036,7 @@
 
   initQuickNav();
   bindGlobalEvents();
+  applyLcdBrightness();
   updateEvacAudioUI();
   probeDefaultEvacAudio();
   logAction('A330 FAP 1:1 数字仿真系统已就绪');

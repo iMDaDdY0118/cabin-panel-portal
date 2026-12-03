@@ -1,0 +1,10 @@
+{
+  "name": "A320 FAP 乘务员面板 1:1 数字仿真",
+  "short_name": "A320 FAP",
+  "description": "空客 A320neo 乘务员面板（FAP）1:1 数字仿真学员体验版",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111317",
+  "theme_color": "#111317"
+}

@@ -1,6 +1,7 @@
 :root {
   --bg-dark: #101216;
   --drawer-bg: rgba(20, 24, 31, 0.96);
+  --lcd-brightness: 1;
 }
 
 * {
@@ -138,6 +139,8 @@ html, body {
     linear-gradient(180deg, #1b2028 0%, #3d4551 24%, #6a7482 54%, #9aa3af 86%, #b2bac4 100%);
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.35);
   overflow: hidden;
+  filter: brightness(var(--lcd-brightness, 1));
+  transition: filter 0.15s ease;
 }
 
 /* 公共页面标题 */
@@ -152,6 +155,20 @@ html, body {
   font-weight: 500;
   letter-spacing: 0.04em;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+.lcd-subtitle {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 6.8%;
+  text-align: center;
+  color: #e6ecf5;
+  font-size: 1.12cqw;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
   pointer-events: none;
 }
 
@@ -213,6 +230,14 @@ html, body {
 .fap-btn.disabled-key:active {
   transform: none;
   filter: none;
+}
+.fap-btn.active-green.disabled-key {
+  background: linear-gradient(180deg, #bed89a 0%, #a5c678 55%, #93b566 100%);
+  border-color: #6f8656;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: #5b6d49;
+  font-weight: 600;
+  cursor: default;
 }
 
 /* CAUT 按钮 */
@@ -769,6 +794,706 @@ html, body {
 
 .sysinfo-side-group .fap-btn {
   height: 7.4cqh;
+}
+
+/* ==================== 共享 Access Code 数字密码键盘卡片 ==================== */
+.keypad-card {
+  position: absolute;
+  z-index: 8;
+  border-radius: 0.35cqw;
+  border: 1.5px solid #2e3743;
+  background: linear-gradient(180deg, #98a4b6 0%, #7d899d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 6px 16px rgba(0, 0, 0, 0.45);
+  padding: 1.1cqh 1.2cqw 0.9cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85cqh;
+}
+
+.keypad-title {
+  color: #ffffff;
+  font-size: 1.25cqw;
+  font-weight: 500;
+  line-height: 1.18;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.keypad-display {
+  width: 100%;
+  height: 3.6cqh;
+  background: #cdebf9;
+  border: 1.5px solid #485f70;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+  color: #10202e;
+  font-size: 1.45cqw;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.keypad-display.error-flash {
+  background: #ffd6d6;
+  color: #a30000;
+  letter-spacing: 0.04em;
+  font-size: 1.1cqw;
+}
+
+.keypad-grid {
+  width: 82%;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 0.55cqw;
+}
+
+.keypad-key {
+  font-size: 1.32cqw;
+  font-weight: 500;
+}
+
+.keypad-key-word {
+  font-size: 1.15cqw;
+  font-weight: 500;
+}
+
+.keypad-footer {
+  color: #ffffff;
+  font-size: 1.08cqw;
+  font-weight: 500;
+  text-align: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+/* 解除密码后的已授权操作浮窗 */
+.unlocked-banner {
+  position: absolute;
+  z-index: 8;
+  border-radius: 0.35cqw;
+  border: 1.5px solid #2d5900;
+  background: linear-gradient(180deg, rgba(168, 179, 194, 0.94) 0%, rgba(135, 146, 162, 0.94) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+  padding: 1.4cqh 1.2cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.unlocked-status-pill {
+  padding: 0.4cqh 1cqw;
+  border-radius: 999px;
+  background: #77e600;
+  color: #102400;
+  font-size: 1.15cqw;
+  font-weight: 700;
+  border: 1px solid #285200;
+}
+
+.unlocked-info {
+  color: #ffffff;
+  font-size: 1.2cqw;
+  line-height: 1.35;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* ==================== 9. CABIN PROGRAMMING ==================== */
+.prog-fuselage-wrap {
+  position: absolute;
+  left: 60.5%;
+  top: 12.2%;
+  width: 9.6%;
+  height: 73.2%;
+}
+
+.prog-er-tag {
+  position: absolute;
+  left: 56.2%;
+  top: 38.6%;
+  color: #11161d;
+  font-size: 1.35cqw;
+  font-weight: 600;
+}
+
+.prog-zones-btn {
+  position: absolute;
+  left: 71.2%;
+  top: 23.6%;
+  width: 5.8%;
+  height: 7.4%;
+  font-size: 1.24cqw;
+}
+
+.prog-smoke-card {
+  left: 78.2%;
+  width: 17.5%;
+  height: 12.5%;
+  padding: 0.4cqw 0.8cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prog-smoke-btn {
+  width: 34%;
+  height: 62%;
+  margin-bottom: 0.4cqh;
+  font-size: 1.22cqw;
+}
+
+.prog-save-btn {
+  position: absolute;
+  left: 52.8%;
+  top: 73.4%;
+  width: 5.6%;
+  height: 7.4%;
+  font-size: 1.26cqw;
+}
+
+/* ==================== 10. LAYOUT SELECTION ==================== */
+.layout-main-card {
+  left: 16%;
+  right: 16%;
+  top: 11.4%;
+  height: 73.6%;
+  padding: 1.2cqh 1.2cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9cqh;
+}
+
+.layout-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 13%;
+}
+
+.layout-cam-box {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  color: #ffffff;
+  font-size: 1.18cqw;
+  font-weight: 500;
+}
+
+.layout-cam-id {
+  padding: 0.35cqh 1.4cqw;
+  background: #cdebf9;
+  border: 1.5px solid #485f70;
+  color: #10202e;
+  font-size: 1.24cqw;
+  font-weight: 600;
+}
+
+.layout-date-hdr {
+  color: #ffffff;
+  font-size: 1.12cqw;
+  text-align: center;
+  line-height: 1.15;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+.layout-body {
+  flex: 1;
+  display: flex;
+  gap: 1.2cqw;
+  min-height: 0;
+}
+
+.layout-table-box {
+  flex: 1;
+  background: #d3ebfa;
+  border: 1.5px solid #485e70;
+  display: flex;
+  flex-direction: column;
+  color: #112130;
+  font-size: 1.08cqw;
+  overflow: hidden;
+}
+
+.layout-row {
+  display: grid;
+  grid-template-columns: 1fr 22%;
+  border-bottom: 1.5px solid #7e97aa;
+  padding: 0.7cqh 0.9cqw;
+  gap: 0.6cqw;
+}
+
+.layout-row-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-weight: 600;
+}
+
+.layout-active-tag {
+  font-weight: 700;
+  color: #0e1b26;
+}
+
+.layout-side-col {
+  width: 11%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.layout-side-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7cqh;
+}
+
+.layout-side-group .fap-btn {
+  width: 92%;
+  height: 7.4cqh;
+  font-size: 1.22cqw;
+}
+
+.layout-arrow-svg {
+  width: 56%;
+  height: 56%;
+  display: block;
+}
+
+.layout-view-lbl {
+  color: #ffffff;
+  font-size: 1.16cqw;
+  line-height: 1.15;
+  text-align: center;
+  margin-top: 0.8cqh;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+/* ==================== 11. LEVEL ADJUSTMENT ==================== */
+.level-card {
+  right: 3.2%;
+  width: 21.4%;
+  height: 12.2%;
+  padding: 0.45cqw 0.8cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.level-adjust-btn {
+  width: 28%;
+  height: 60%;
+  margin-bottom: 0.4cqh;
+  font-size: 1.24cqw;
+}
+
+/* ==================== 12. CIDS MCDU MENU ==================== */
+.mcdu-chassis {
+  left: 14%;
+  right: 14%;
+  top: 10.6%;
+  height: 74.8%;
+  padding: 0.8cqh 1.2cqw 1.4cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mcdu-header-lbl {
+  color: #6b7687;
+  font-size: 2.35cqw;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  margin-bottom: 0.5cqh;
+}
+
+.mcdu-main-row {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  gap: 1.1cqw;
+  min-height: 0;
+}
+
+.mcdu-lsk-col {
+  width: 8.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.6cqh 0;
+}
+
+.mcdu-lsk-btn {
+  width: 100%;
+  height: 7.1cqh;
+}
+
+.mcdu-crt {
+  flex: 1;
+  background: linear-gradient(180deg, #1b222a 0%, #11161c 100%);
+  border: 2px solid #2b333d;
+  border-radius: 0.35cqw;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+  padding: 1.8cqh 1.2cqw;
+  color: #e6f2ff;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 1.65cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mcdu-page-box {
+  right: 1.7%;
+  bottom: 13.8%;
+  width: 8.6%;
+  height: 18%;
+  padding: 0.55cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mcdu-page-box .fap-btn {
+  width: 82%;
+  height: 46%;
+  font-size: 1.22cqw;
+}
+
+/* ==================== 13. SOFTWARE LOADING ==================== */
+.swload-wait-panel {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 12.6%;
+  height: 71.5%;
+  background: #4d5bc2;
+  border: 1.5px solid #232a5c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 12px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4.5cqh;
+  padding: 0 4cqw;
+}
+
+.swload-wait-text {
+  color: #ffffff;
+  font-size: 1.85cqw;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.swload-progress-bar {
+  width: 58%;
+  height: 4.2cqh;
+  border: 2px solid #222a40;
+  background: #cce6f4;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+  padding: 2px;
+}
+
+.swload-progress-fill {
+  height: 100%;
+  background: linear-gradient(180deg, #4b61e8 0%, #2a3bbd 100%);
+  transition: width 0.12s linear;
+}
+
+.swload-panel {
+  position: absolute;
+  left: 14.5%;
+  right: 14.5%;
+  top: 11.4%;
+  height: 73.6%;
+  border-radius: 0.35cqw;
+  border: 1.5px solid #3c4652;
+  background: linear-gradient(180deg, #b8c1cd 0%, #98a3b2 100%);
+  padding: 0.7cqw 0.9cqw;
+  display: flex;
+  flex-direction: column;
+}
+
+.swload-top-meta {
+  display: grid;
+  grid-template-columns: 1fr 30% 8.5%;
+  align-items: end;
+  gap: 0.8cqw;
+  padding-bottom: 0.4cqh;
+}
+
+.swload-comp-title {
+  color: #161c24;
+  font-size: 1.28cqw;
+  font-weight: 600;
+}
+
+.swload-obrm-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25cqh;
+  color: #161c24;
+  font-size: 1.05cqw;
+  font-weight: 600;
+}
+
+.swload-obrm-cols {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6cqw;
+  text-align: center;
+}
+
+.swload-obrm-val {
+  background: #cdebf9;
+  border: 1.5px solid #485f70;
+  padding: 0.15cqh 0.3cqw;
+  font-size: 0.98cqw;
+  color: #10202e;
+}
+
+.swload-table-wrap {
+  flex: 1;
+  display: flex;
+  gap: 0.8cqw;
+  min-height: 0;
+}
+
+.swload-table {
+  flex: 1;
+  background: #cdebf9;
+  border: 1.5px solid #485f70;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 0.95cqw;
+  color: #10202e;
+}
+
+.swload-row {
+  display: grid;
+  grid-template-columns: 28% 18% 27% 27%;
+  border-bottom: 1.5px solid #6b8194;
+}
+
+.swload-cell {
+  padding: 0.45cqh 0.45cqw;
+  line-height: 1.25;
+}
+
+.swload-cell-green {
+  background: #84cf12;
+  color: #112200;
+  font-weight: 600;
+  border-left: 1px solid #598512;
+}
+
+.swload-cell-yellow {
+  background: linear-gradient(90deg, #84cf12 0%, #b5e61d 55%, #f2f244 100%);
+  color: #112200;
+  font-weight: 600;
+  border-left: 1px solid #598512;
+}
+
+.swload-side {
+  width: 8.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.swload-side-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqh;
+}
+
+.swload-side-group .fap-btn {
+  height: 7.4cqh;
+  font-size: 1.22cqw;
+}
+
+/* ==================== 14. FAP SET-UP ==================== */
+.setup-main-card {
+  left: 24.5%;
+  top: 11.4%;
+  width: 48.5%;
+  height: 51%;
+  padding: 1.1cqh 1.8cqw;
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: 2.2cqw;
+}
+
+.setup-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.setup-col-title {
+  color: #ffffff;
+  font-size: 1.38cqw;
+  font-weight: 500;
+  margin-bottom: 0.6cqh;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.setup-sub-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  gap: 1.2cqw;
+}
+
+.setup-ctrl-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8cqh;
+}
+
+.setup-sub-lbl {
+  color: #ffffff;
+  font-size: 1.12cqw;
+  text-align: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+.setup-readout {
+  width: 5.8cqw;
+  height: 3.6cqh;
+  background: #cdebf9;
+  border: 1.5px solid #485f70;
+  color: #10202e;
+  font-size: 1.25cqw;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.setup-slider-pair {
+  display: flex;
+  align-items: stretch;
+  gap: 0.55cqw;
+  height: 15.2cqh;
+}
+
+.setup-vtrack {
+  width: 1.1cqw;
+  height: 100%;
+  background: #cfeaf9;
+  border: 1.5px solid #445869;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.setup-vfill {
+  width: 100%;
+  background: #1a2fb8;
+  transition: height 0.12s ease;
+}
+
+.setup-step-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55cqh;
+}
+
+.setup-step-btn {
+  width: 4.5cqw;
+  height: 7.4cqh;
+  font-size: 1.65cqw;
+  font-weight: 500;
+}
+
+.setup-step-svg {
+  width: 56%;
+  height: 56%;
+  display: block;
+}
+
+.setup-touch-click {
+  margin-top: 1.4cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7cqh;
+}
+
+.setup-touch-btn {
+  width: 4.8cqw;
+  height: 7.4cqh;
+  font-size: 1.22cqw;
+}
+
+.setup-side-btn {
+  position: absolute;
+  top: 47%;
+  width: 5.8%;
+  height: 7.4%;
+  font-size: 1.24cqw;
+}
+
+.setup-slot-card {
+  top: 66.4%;
+  width: 14.8%;
+  height: 19.6%;
+  padding: 0.8cqh 0.9cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.setup-slot-id {
+  width: 100%;
+  height: 3.2cqh;
+  background: #cdebf9;
+  border: 1.5px solid #485f70;
+  color: #10202e;
+  font-size: 1.05cqw;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.setup-slot-badge {
+  padding: 0.15cqh 0.7cqw;
+  background: #33a3ff;
+  border: 1px solid #1b5e99;
+  color: #10202e;
+  font-size: 1.08cqw;
+  font-weight: 600;
+}
+
+.setup-remove-btn {
+  width: 54%;
+  height: 6.4cqh;
+  font-size: 1.22cqw;
 }
 
 /* ==================== 告警横幅、轻提示与遮罩 ==================== */
