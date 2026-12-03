@@ -214,6 +214,7 @@
   let evacHasCustomAudio = false;
   let evacAudioLabel = '内置空客高频蜂鸣音';
   let evacLoadToken = 0;
+  let evacStarting = false;
 
   function volumeScale() {
     return Math.max(0.15, state.setup.loudspeaker / 100);
@@ -225,6 +226,7 @@
   }
 
   function stopCustomEvacAudio() {
+    evacStarting = false;
     if (evacSourceNode) {
       try {
         evacSourceNode.stop();
@@ -235,25 +237,37 @@
   }
 
   async function startCustomEvacAudio() {
-    if (!evacHasCustomAudio || !state.faults.evac || !state.soundEnabled) return;
+    if (!evacHasCustomAudio || !state.faults.evac || !state.soundEnabled || evacSourceNode || evacStarting) return;
     const ctx = ensureAudio();
     if (!ctx) return;
     const token = evacLoadToken;
-    if (!evacAudioBuffer && evacRawBytes) {
-      try {
-        evacAudioBuffer = await ctx.decodeAudioData(evacRawBytes.slice(0));
-      } catch (_) {
-        return;
+    evacStarting = true;
+    try {
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
       }
+      if (!evacAudioBuffer && evacRawBytes) {
+        try {
+          evacAudioBuffer = await ctx.decodeAudioData(evacRawBytes.slice(0));
+        } catch (_) {
+          return;
+        }
+      }
+      if (token !== evacLoadToken || !evacAudioBuffer || !state.faults.evac || !state.soundEnabled || evacSourceNode) return;
+      const src = ctx.createBufferSource();
+      src.buffer = evacAudioBuffer;
+      src.loop = true;
+      src.loopStart = 0;
+      src.loopEnd = evacAudioBuffer.duration;
+      src.onended = () => {
+        if (evacSourceNode === src) evacSourceNode = null;
+      };
+      src.connect(ctx.destination);
+      src.start(0);
+      evacSourceNode = src;
+    } finally {
+      evacStarting = false;
     }
-    if (token !== evacLoadToken || !evacAudioBuffer || !state.faults.evac || !state.soundEnabled) return;
-    stopCustomEvacAudio();
-    const src = ctx.createBufferSource();
-    src.buffer = evacAudioBuffer;
-    src.loop = true;
-    src.connect(ctx.destination);
-    src.start(0);
-    evacSourceNode = src;
   }
 
   function setCustomEvacBytes(arrayBuffer, label) {
@@ -2025,6 +2039,17 @@
     }
 
     document.addEventListener('gesturestart', (e) => e.preventDefault());
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.faults.evac && state.soundEnabled) {
+        const ctx = ensureAudio();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        if (evacHasCustomAudio && !evacSourceNode && !evacStarting) {
+          startCustomEvacAudio();
+        }
+      }
+    });
   }
 
   initQuickNav();
