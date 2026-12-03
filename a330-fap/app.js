@@ -1035,7 +1035,7 @@
     const kp = state.keypad[pageKey];
     const len = kp.code.length;
     const digitsDisabled = len >= KEYPAD_MAX_LEN;
-    const enterDisabled = len === 0;
+    const enterDisabled = len < KEYPAD_MAX_LEN;
     const displayText = '*'.repeat(len);
     const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
     const headerHtml = kp.error
@@ -1506,7 +1506,7 @@
           playTouchBeep();
           logAction(`${PAGE_LABELS[p]} 密码键盘按下 Clear`);
         } else if (k === 'enter') {
-          if (kp.code.length === 0) return;
+          if (kp.code.length < KEYPAD_MAX_LEN) return;
           kp.error = true;
           kp.code = '';
           playTouchBeep();
