@@ -102,14 +102,14 @@
       aftCabin: 'BRT',
     },
     doors: {
-      '1L': 'armed',
-      '1R': 'armed',
+      '1L': 'open',
+      '1R': 'disarmed',
       'EMER_FWD_L': 'armed',
       'EMER_AFT_L': 'armed',
       'EMER_FWD_R': 'armed',
       'EMER_AFT_R': 'armed',
-      '4L': 'armed',
-      '4R': 'armed',
+      '4L': 'disarmed',
+      '4R': 'disarmed',
     },
     water: {
       potablePct: 60,
@@ -419,7 +419,7 @@
   }
 
   function hasAnyFault() {
-    return state.faults.smoke || state.faults.evac || hasAnyDoorOpen();
+    return state.faults.smoke || state.faults.evac;
   }
 
   function logAction(msg) {
@@ -1009,14 +1009,6 @@
   function renderSysInfoPage() {
     const activeFaultLines = [];
     if (state.faults.smoke) activeFaultLines.push('WARN: AFT LAVATORY SMOKE DETECTOR ACTIVE');
-    if (hasAnyDoorOpen()) {
-      const openList = Object.keys(state.doors).filter((d) => state.doors[d] === 'open').join(', ');
-      activeFaultLines.push(`CAUT: DOOR NOT CLOSED (${openList})`);
-    }
-    if (hasAnySlideDisarmed()) {
-      const disList = Object.keys(state.doors).filter((d) => state.doors[d] === 'disarmed').join(', ');
-      activeFaultLines.push(`INFO: SLIDE DISARMED (${disList})`);
-    }
     if (state.faults.evac) activeFaultLines.push('EMER: EVACUATION COMMAND ACTIVE');
 
     const cidsText = activeFaultLines.length > 0
@@ -1626,9 +1618,6 @@
       el.lcdAlertBanner.classList.remove('hidden');
     } else if (state.faults.smoke && state.page === 'smoke') {
       el.lcdAlertBanner.textContent = 'AFT LAVATORY SMOKE DETECTED';
-      el.lcdAlertBanner.classList.remove('hidden');
-    } else if (state.doors['1L'] === 'open' && state.page === 'doors') {
-      el.lcdAlertBanner.textContent = 'DOOR 1L OPEN';
       el.lcdAlertBanner.classList.remove('hidden');
     } else {
       el.lcdAlertBanner.classList.add('hidden');
