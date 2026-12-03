@@ -156,7 +156,7 @@
     authForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const val = authInput ? authInput.value : '';
-      const ok = window.CabinPortalAuth && window.CabinPortalAuth.verifyPassword(val);
+      const ok = window.CabinPortalAuth && window.CabinPortalAuth.verifyPassword(val, pendingUrl);
       if (ok && pendingUrl) {
         const dest = pendingUrl;
         closeAuthModal();
