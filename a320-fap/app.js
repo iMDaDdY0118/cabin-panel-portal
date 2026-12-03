@@ -527,7 +527,7 @@
             const anchor = d.side === 'L' ? 'end' : 'start';
             labelHtml = `<text x="${lx}" y="${d.y + d.h / 2 + 4.5}" text-anchor="${anchor}" font-size="12.5" font-weight="600" fill="#ffffff">${d.label}</text>`;
           } else {
-            const lx = d.side === 'L' ? ox + 10 : ox + 110;
+            const lx = d.side === 'L' ? ox + 4 : ox + 116;
             const anchor = d.side === 'L' ? 'end' : 'start';
             labelHtml = `<text x="${lx}" y="${d.y + d.h / 2 + 4.5}" text-anchor="${anchor}" font-size="13.5" font-weight="600" fill="#ffffff">${d.label}</text>`;
             if (dState === 'disarmed') {
@@ -536,9 +536,18 @@
             }
           }
         }
+        let doorSvg = `<rect x="${ox + d.x}" y="${d.y}" width="6.5" height="${d.h}" rx="1" fill="${fill}" stroke="${stroke}" stroke-width="1.2"${transform}/>`;
+        if (dState === 'open') {
+          const openX = d.side === 'L' ? ox + d.x - 6.5 : ox + d.x + 6.5;
+          const openY = d.y - d.h + 2;
+          doorSvg = `
+            <rect x="${ox + d.x}" y="${d.y}" width="6.5" height="${d.h}" rx="1" fill="#ffffff" stroke="#3a4654" stroke-width="1.2"${transform}/>
+            <rect x="${openX}" y="${openY}" width="6.5" height="${d.h - 2}" rx="1" fill="#ff2317" stroke="#6b0000" stroke-width="1.2"/>
+          `;
+        }
         return `
           <g>
-            <rect x="${ox + d.x}" y="${d.y}" width="6.5" height="${d.h}" rx="1" fill="${fill}" stroke="${stroke}" stroke-width="1.2"${transform}/>
+            ${doorSvg}
             ${labelHtml}
           </g>
         `;
