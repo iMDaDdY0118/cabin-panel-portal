@@ -348,6 +348,47 @@
     playTone(110, 0.045, 'sine', 0.1, 0.015);
   }
 
+  function playMechanicalSnap(ctx, startTime, freq, q, duration, gainPeak) {
+    const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      const env = Math.pow(1 - i / sampleCount, 2.6);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freq, startTime);
+    filter.Q.setValueAtTime(q, startTime);
+
+    const gain = ctx.createGain();
+    const scaled = gainPeak * (typeof volumeScale === 'function' ? volumeScale() : 1);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(scaled, startTime + 0.0015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(startTime);
+    src.stop(startTime + duration + 0.005);
+  }
+
+  function playEmerMechanicalClick() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // “卡”——物理按键压下微动弹片触发瞬态声
+    playMechanicalSnap(ctx, now, 2200, 1.2, 0.016, 0.42);
+    playMechanicalSnap(ctx, now, 480, 1.5, 0.022, 0.28);
+    // “塔”——约 38ms 后机械锁扣落位/回弹瞬态声
+    playMechanicalSnap(ctx, now + 0.038, 3100, 1.4, 0.014, 0.34);
+    playMechanicalSnap(ctx, now + 0.038, 680, 1.6, 0.018, 0.22);
+  }
+
   function playCoverFlip() {
     playTone(340, 0.05, 'triangle', 0.1);
     playTone(520, 0.04, 'sine', 0.06, 0.03);
@@ -1828,11 +1869,14 @@
   }
 
   function handleHardkey(id) {
-    playHardkeyClick();
+    if (id === 'emer') {
+      playEmerMechanicalClick();
+    } else {
+      playHardkeyClick();
+    }
     switch (id) {
       case 'emer':
         state.hardkeys.emer = !state.hardkeys.emer;
-        if (state.hardkeys.emer) playCabinChime();
         logAction(`硬按键 EMER → ${state.hardkeys.emer ? '接通应急呼叫' : '复位'}`);
         break;
       case 'pedPower':

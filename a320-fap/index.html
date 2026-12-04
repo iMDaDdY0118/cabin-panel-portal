@@ -95,22 +95,31 @@
           </div>
         </div>
 
-        <!-- 屏幕下方居中 Airbus 经典双半圆同心旋涡球体徽标 -->
+        <!-- 屏幕下方居中 Airbus 经典双半圆同心旋涡微微突起立体徽标 -->
         <div class="fap-emblem" aria-hidden="true">
           <svg viewBox="0 0 64 64" class="emblem-svg">
             <defs>
-              <linearGradient id="emblemBg" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
-                <stop offset="0%" stop-color="#e3e8ef"/>
-                <stop offset="45%" stop-color="#c9d1dc"/>
-                <stop offset="100%" stop-color="#9aa4b2"/>
+              <radialGradient id="emblemBg" cx="34%" cy="26%" r="74%">
+                <stop offset="0%" stop-color="#8b8579"/>
+                <stop offset="42%" stop-color="#696359"/>
+                <stop offset="82%" stop-color="#565047"/>
+                <stop offset="100%" stop-color="#413c35"/>
+              </radialGradient>
+              <linearGradient id="emblemBezel" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+                <stop offset="0%" stop-color="#9e988c"/>
+                <stop offset="45%" stop-color="#686258"/>
+                <stop offset="100%" stop-color="#332f29"/>
               </linearGradient>
-              <linearGradient id="emblemBezel" x1="0" y1="0" x2="0.9" y2="1">
-                <stop offset="0%" stop-color="#4e4b45"/>
-                <stop offset="48%" stop-color="#76736d"/>
-                <stop offset="100%" stop-color="#c8c5be"/>
-              </linearGradient>
+              <radialGradient id="emblemGloss" cx="36%" cy="22%" r="58%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+                <stop offset="55%" stop-color="rgba(255,255,255,0.06)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+              </radialGradient>
+              <filter id="emblemShadow" x="-20%" y="-20%" width="140%" height="145%">
+                <feDropShadow dx="0.6" dy="1.8" stdDeviation="1.4" flood-color="#171512" flood-opacity="0.62"/>
+              </filter>
               <clipPath id="emblemClipCircle">
-                <circle cx="32" cy="32" r="25.2"/>
+                <circle cx="32" cy="32" r="24.6"/>
               </clipPath>
               <clipPath id="emblemClipTop">
                 <rect x="0" y="0" width="64" height="32.2"/>
@@ -120,29 +129,36 @@
               </clipPath>
             </defs>
 
-            <!-- 凹陷外圈座环 -->
-            <circle cx="32" cy="32" r="30" fill="url(#emblemBezel)"/>
-            <!-- 金属银白圆形徽章底盘 -->
-            <circle cx="32" cy="32" r="26.4" fill="url(#emblemBg)" stroke="#1b3554" stroke-width="2.2"/>
+            <!-- 面板表面微凹底座缝线 -->
+            <circle cx="32" cy="32" r="30.2" fill="none" stroke="rgba(22,20,17,0.55)" stroke-width="1.2"/>
 
-            <!-- 180°对称同心深蓝涡轮弧线（上半圆偏右心、下半圆偏左心） -->
-            <g clip-path="url(#emblemClipCircle)">
-              <g clip-path="url(#emblemClipTop)" fill="none" stroke="#183556" stroke-linecap="butt">
-                <circle cx="42" cy="32" r="12.0" stroke-width="3.4"/>
-                <circle cx="42" cy="32" r="18.6" stroke-width="3.6"/>
-                <circle cx="42" cy="32" r="25.2" stroke-width="3.8"/>
-                <circle cx="42" cy="32" r="31.8" stroke-width="3.8"/>
+            <!-- 微微突起的立体徽标主体 -->
+            <g filter="url(#emblemShadow)">
+              <!-- 立体倒角外圈 -->
+              <circle cx="32" cy="32" r="28.6" fill="url(#emblemBezel)"/>
+              <!-- 微微凸起的同色系灰色穹顶底盘 -->
+              <circle cx="32" cy="32" r="25.8" fill="url(#emblemBg)" stroke="#142e4c" stroke-width="2.1"/>
+
+              <!-- 180°对称同心深蓝涡轮弧线（上半圆偏右心、下半圆偏左心） -->
+              <g clip-path="url(#emblemClipCircle)">
+                <g clip-path="url(#emblemClipTop)" fill="none" stroke="#142e4c" stroke-linecap="butt">
+                  <circle cx="41.5" cy="32" r="11.6" stroke-width="3.3"/>
+                  <circle cx="41.5" cy="32" r="18.0" stroke-width="3.5"/>
+                  <circle cx="41.5" cy="32" r="24.4" stroke-width="3.7"/>
+                  <circle cx="41.5" cy="32" r="30.8" stroke-width="3.7"/>
+                </g>
+                <g clip-path="url(#emblemClipBot)" fill="none" stroke="#142e4c" stroke-linecap="butt">
+                  <circle cx="22.5" cy="32" r="11.6" stroke-width="3.3"/>
+                  <circle cx="22.5" cy="32" r="18.0" stroke-width="3.5"/>
+                  <circle cx="22.5" cy="32" r="24.4" stroke-width="3.7"/>
+                  <circle cx="22.5" cy="32" r="30.8" stroke-width="3.7"/>
+                </g>
               </g>
-              <g clip-path="url(#emblemClipBot)" fill="none" stroke="#183556" stroke-linecap="butt">
-                <circle cx="22" cy="32" r="12.0" stroke-width="3.4"/>
-                <circle cx="22" cy="32" r="18.6" stroke-width="3.6"/>
-                <circle cx="22" cy="32" r="25.2" stroke-width="3.8"/>
-                <circle cx="22" cy="32" r="31.8" stroke-width="3.8"/>
-              </g>
+
+              <!-- 穹顶左上方光泽高光与倒角微高光环 -->
+              <circle cx="32" cy="32" r="25.6" fill="url(#emblemGloss)"/>
+              <circle cx="32" cy="32" r="27.2" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
             </g>
-
-            <!-- 细微玻璃/金属反光高光 -->
-            <circle cx="32" cy="32" r="26.2" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
           </svg>
         </div>
 
@@ -207,6 +223,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=9595c136"></script>
+  <script src="app.js?v=6046b6c8"></script>
 </body>
 </html>
