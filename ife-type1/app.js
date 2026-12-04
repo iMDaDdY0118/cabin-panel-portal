@@ -983,6 +983,7 @@
 
   function renderPreflightScreen() {
     const pf = state.preflight;
+    const isOpeningFlight = Boolean(state.modal && state.modal.type === 'openFlightProgress');
     const isOpenTab = pf.tab === 'open';
     const fVal = pf.flightNo === '-------' ? '' : pf.flightNo.trim();
     const oVal = pf.origin.trim();
@@ -1031,7 +1032,7 @@
               <div style="width:13.2cqw;display:flex;flex-direction:column;">
                 <button class="ex-btn btn-blue ${canOpen ? '' : 'disabled'}" style="width:100%;height:5.1cqh;justify-content:center;gap:0.6cqw;" type="button" data-action="pf-open">
                   <span>OPEN FLIGHT</span>
-                  ${state.modal && state.modal.type === 'openFlightProgress' ? '<span class="ex-spinner"></span>' : ''}
+                  ${isOpeningFlight ? '<span class="ex-spinner"></span>' : ''}
                 </button>
               </div>
             </div>
@@ -1042,7 +1043,7 @@
             </div>
           `}
         </div>
-        ${renderKeyboard(pf.capsLock, false, false)}
+        ${isOpeningFlight ? '' : renderKeyboard(pf.capsLock, false, false)}
       </div>
     `;
   }
