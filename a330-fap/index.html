@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>A330 FAP 乘务员面板 1:1 数字仿真</title>
-  <link rel="stylesheet" href="styles.css?v=7112bbc0" />
+  <link rel="stylesheet" href="styles.css?v=c8b1ea55" />
   <script src="../auth-guard.js"></script>
 </head>
 <body>
@@ -93,9 +93,20 @@
 
           <!-- SCREEN 30 sec. LOCK 30秒锁屏遮罩 -->
           <div id="screen-lock-mask" class="screen-lock-mask hidden">
-            <div class="lock-badge">
-              <div class="lock-title">SCREEN LOCKED (CLEANING)</div>
-              <div class="lock-timer"><span id="lock-seconds">30</span> s</div>
+            <div class="lock-screen-inner">
+              <div class="lock-header-block">
+                <div class="lock-title">CLEAN FUNCTION</div>
+                <div class="lock-subtitle">SCREEN 30 SEC. LOCK</div>
+              </div>
+              <div class="lock-center-block">
+                <div class="lock-caption">REMAINING TIME<br/>TO CLEAN THE<br/>TOUCHSCREEN</div>
+                <div class="lock-timer"><span id="lock-seconds">30</span> SEC.</div>
+                <div class="lock-progress-frame">
+                  <div class="lock-progress-track">
+                    <div id="lock-progress-fill" class="lock-progress-fill"></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -172,6 +183,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=51dfaff6"></script>
+  <script src="app.js?v=4888932a"></script>
 </body>
 </html>

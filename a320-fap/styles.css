@@ -1561,34 +1561,94 @@ html, body {
   position: absolute;
   inset: 0;
   z-index: 24;
-  background: rgba(8, 12, 18, 0.52);
-  backdrop-filter: blur(1.5px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: radial-gradient(circle at 50% 28%, #161b23 0%, #090c10 78%, #050709 100%);
+  pointer-events: auto;
 }
 
-.lock-badge {
-  padding: 14px 24px;
-  border-radius: 10px;
-  background: rgba(16, 20, 28, 0.92);
-  border: 2px solid #ff8c00;
+.lock-screen-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.lock-header-block {
+  margin-top: 7.5cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65cqh;
 }
 
 .lock-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: #ffb84d;
+  font-size: 2.55cqw;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #dbe2eb;
+}
+
+.lock-subtitle {
+  font-size: 1.25cqw;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #c2cbd6;
+}
+
+.lock-center-block {
+  margin-top: 9.5cqh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lock-caption {
+  font-size: 1.08cqw;
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: 0.03em;
+  color: #bec7d2;
 }
 
 .lock-timer {
-  margin-top: 4px;
-  font-size: 28px;
-  font-weight: 800;
-  color: #ffffff;
+  margin-top: 1.8cqh;
+  font-size: 2.05cqw;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #e6edf5;
   font-variant-numeric: tabular-nums;
+}
+
+.lock-progress-frame {
+  margin-top: 4.2cqh;
+  width: 44%;
+  height: 3.9cqh;
+  padding: 0.25cqw;
+  background: linear-gradient(180deg, #98a4b4 0%, #6d7989 100%);
+  border: 1.5px solid #2b3340;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(18, 24, 34, 0.65),
+    0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.lock-progress-track {
+  width: 100%;
+  height: 100%;
+  background: #9ac0de;
+  border: 1px solid #1d2635;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.lock-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(180deg, #3c4db0 0%, #2c388c 100%);
+  transition: width 0.25s linear;
 }
 
 /* ==================== 屏幕下方 CIDS 徽标 ==================== */

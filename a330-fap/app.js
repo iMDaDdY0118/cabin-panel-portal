@@ -189,6 +189,7 @@
     screenOffMask: document.getElementById('screen-off-mask'),
     screenLockMask: document.getElementById('screen-lock-mask'),
     lockSeconds: document.getElementById('lock-seconds'),
+    lockProgressFill: document.getElementById('lock-progress-fill'),
     coverClosedTrigger: document.getElementById('cover-closed-trigger'),
     coverCloseBar: document.getElementById('cover-close-bar'),
     hardkeyBay: document.getElementById('hardkey-bay'),
@@ -1694,7 +1695,13 @@
     el.screenOffMask.classList.toggle('hidden', !state.screenOff);
     const locked = !state.screenOff && state.lockSeconds > 0;
     el.screenLockMask.classList.toggle('hidden', !locked);
-    if (locked) el.lockSeconds.textContent = String(state.lockSeconds);
+    if (locked) {
+      el.lockSeconds.textContent = String(state.lockSeconds);
+      if (el.lockProgressFill) {
+        const pct = Math.max(0, Math.min(100, ((30 - state.lockSeconds) / 30) * 100));
+        el.lockProgressFill.style.width = `${pct.toFixed(2)}%`;
+      }
+    }
   }
 
   function renderInstructorUI() {
