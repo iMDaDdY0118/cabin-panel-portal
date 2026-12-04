@@ -277,7 +277,7 @@
   // ==================== 全局应用状态 ====================
   const state = {
     soundEnabled: true,
-    mode: 'main', // 'login' | 'preflight' | 'main' | 'dashboard'
+    mode: 'login', // 'login' | 'preflight' | 'main' | 'dashboard'
     mainTab: 'pa', // 'pa' | 'system' | 'messages' | 'seats' | 'connectivity'
     subTab: {
       pa: 'boarding', // 'boarding' | 'audio' | 'video' | 'overhead'
@@ -299,6 +299,7 @@
     // 登录 & 开航状态
     login: {
       password: '',
+      error: '',
     },
     preflight: {
       tab: 'open', // 'open' | 'upload'
@@ -960,13 +961,14 @@
           <div class="ex-modal-overlay with-keyboard" style="background:rgba(0,0,0,0.08);">
             <div class="ex-modal" style="width:27.5cqw;">
               <div class="ex-modal-header">ENTER PASSWORD</div>
-              <div class="ex-modal-body" style="padding:2.2cqh 2.6cqw;gap:2.2cqh;">
+              <div class="ex-modal-body" style="padding:2.2cqh 2.6cqw;gap:1.4cqh;">
                 <div style="display:flex;align-items:stretch;height:5.4cqh;border:1px solid #aeb1b7;background:#ffffff;">
                   <div style="flex:1;display:flex;align-items:center;padding:0 0.9cqw;font-size:1.7cqw;color:#333;">
                     <span>${escHtml(masked)}</span><span style="display:inline-block;width:1.5px;height:2.4cqh;background:#444;margin-left:1px;"></span>
                   </div>
                   <button class="btn-grey ${pwd ? '' : 'disabled'}" style="width:3.2cqw;height:100%;border-radius:0;border:0;border-left:1px solid #c5c8cd;" type="button" data-action="login-clear">✕</button>
                 </div>
+                <div data-login-error style="min-height:1.8cqh;text-align:center;font-size:1.15cqw;font-weight:600;letter-spacing:0.04em;color:#d63329;">${escHtml(state.login.error || '')}</div>
                 <div style="display:flex;justify-content:center;gap:1.4cqw;">
                   <button class="ex-btn btn-grey" type="button" data-action="login-cancel">CANCEL</button>
                   <button class="ex-btn btn-blue ${pwd ? '' : 'disabled'}" type="button" data-action="login-submit">LOGIN</button>
@@ -2681,6 +2683,18 @@
     state.modal = null;
   }
 
+  function submitLoginPassword() {
+    const ok = state.login.password.trim().toLowerCase() === 'cea330';
+    state.login.password = '';
+    if (ok) {
+      state.login.error = '';
+      state.mode = 'preflight';
+      addLog('密码验证通过，进入 OPEN FLIGHT');
+      return;
+    }
+    state.login.error = 'INCORRECT PASSWORD';
+  }
+
   function handleVirtualKey(key) {
     if (key === 'SHIFT') {
       if (state.modal && state.modal.type === 'kbdInput') {
@@ -2708,12 +2722,11 @@
       return;
     }
 
-    // 1. 登录框输入
+    // 1. 登录框输入（仅屏幕虚拟键盘，不接电脑物理键盘）
     if (state.mode === 'login') {
       if (key === 'ENTER') {
         if (state.login.password.length > 0) {
-          state.mode = 'preflight';
-          addLog('登录 CMT 成功，进入开航准备界面');
+          submitLoginPassword();
           render();
         }
         return;
@@ -2721,6 +2734,7 @@
       if (key === 'BACKSPACE') {
         state.login.password = state.login.password.slice(0, -1);
       } else {
+        state.login.error = '';
         state.login.password += key;
       }
       render();
@@ -2871,6 +2885,13 @@
   // 全局点击事件委托（屏幕内所有可交互按钮）
   el.lcdScreen.addEventListener('click', (e) => {
     const target = e.target;
+
+    // 登录页只保留虚拟键盘与 LOGIN / CANCEL / 清除，避免顶栏、Help、Quick Dashboard 绕过口令
+    if (state.mode === 'login') {
+      const kb = target.closest('[data-kb-key]');
+      const loginAct = target.closest('[data-action="login-clear"], [data-action="login-cancel"], [data-action="login-submit"]');
+      if (!kb && !loginAct) return;
+    }
 
     // 滚动箭头
     const scrollBtn = target.closest('[data-scroll-dir]');
@@ -3448,15 +3469,18 @@
     playTouchBeep();
     switch (act) {
       case 'open-maint':
+        if (state.mode === 'login') break;
         state.modal = { type: 'maint' };
         break;
       case 'lock-screen':
         state.login.password = '';
+        state.login.error = '';
         state.modal = null;
         state.mode = 'login';
         addLog('面板已锁定（ENTER PASSWORD）');
         break;
       case 'open-help': {
+        if (state.mode === 'login') break;
         const topic = state.mode === 'preflight' ? 'preflight'
           : state.mainTab === 'connectivity' ? 'wifi'
           : state.mainTab;
@@ -3464,6 +3488,7 @@
         break;
       }
       case 'toggle-dashboard':
+        if (state.mode === 'login') break;
         state.mode = state.mode === 'dashboard' ? 'main' : 'dashboard';
         state.dashboard.avodExpanded = false;
         state.dashboard.wifiExpanded = false;
@@ -3475,11 +3500,11 @@
         state.login.password = '';
         break;
       case 'login-cancel':
-        state.mode = 'main';
+        state.login.password = '';
+        state.login.error = '';
         break;
       case 'login-submit':
-        state.mode = 'preflight';
-        addLog('密码验证通过，进入 OPEN FLIGHT');
+        submitLoginPassword();
         break;
       case 'pf-clear':
         state.preflight.flightNo = '';
@@ -3897,6 +3922,7 @@
       if (!btn) return;
       playTouchBeep();
       const key = btn.dataset.qnav;
+      if (state.mode === 'login' && key !== 'login') return;
       state.modal = null;
       if (key.startsWith('main:')) {
         state.mode = 'main';
@@ -3914,7 +3940,7 @@
       const r = PRESET_ROUTES[3];
       state.flight = { number: r.flight, origin: r.origin, dest: r.dest, depTime: r.depTime, arrTime: r.arrTime, alt: r.alt, rem: r.rem, progressPct: 98 };
       state.connectivity.paxPeds = r.paxPeds;
-      if (state.mode === 'login' || state.mode === 'preflight') state.mode = 'main';
+      if (state.mode === 'preflight') state.mode = 'main';
       addLog('教员切换航段：MU515 (PVG → KIX 地面 3ft)');
       render();
     });
@@ -3926,7 +3952,7 @@
       const r = PRESET_ROUTES[4];
       state.flight = { number: r.flight, origin: r.origin, dest: r.dest, depTime: r.depTime, arrTime: r.arrTime, alt: r.alt, rem: r.rem, progressPct: 58 };
       state.connectivity.paxPeds = r.paxPeds;
-      if (state.mode === 'login' || state.mode === 'preflight') state.mode = 'main';
+      if (state.mode === 'preflight') state.mode = 'main';
       addLog('教员切换航段：MU516 (KIX → PVG 巡航 40001ft)');
       render();
     });
@@ -3980,7 +4006,9 @@
       state.seats.pssCalls = [];
       state.seats.resetList = [];
       state.modal = null;
-      state.mode = 'main';
+      state.login.password = '';
+      state.login.error = '';
+      state.mode = 'login';
       state.mainTab = 'pa';
       state.subTab.pa = 'boarding';
       addLog('教员一键恢复初始教学状态');
