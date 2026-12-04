@@ -862,13 +862,10 @@
     el.emerHousing.classList.toggle('guard-open', f.emerGuardOpen);
     el.emerHousing.dataset.emer = f.emerPos;
 
-    // 4. AIR COM. CON. 三位垂直拨动开关
+    // 4. AIR COM. CON. 三位垂直拨动开关（GSE/SENSOR/MANUAL 为静态印刷丝印字，不随档位变色）
     el.btnAircomToggle.classList.toggle('is-gse', f.aircomMode === 'GSE');
     el.btnAircomToggle.classList.toggle('is-sensor', f.aircomMode === 'SENSOR');
     el.btnAircomToggle.classList.toggle('is-manual', f.aircomMode === 'MANUAL');
-    document.querySelectorAll('[data-aircom-mode]').forEach((lbl) => {
-      lbl.classList.toggle('active-tick', lbl.dataset.aircomMode === f.aircomMode);
-    });
 
     // 5. WATER / WASTE STATUS LED 柱与测试键
     const litCount = f.waterPct === 0 ? 0 : Math.min(8, Math.max(1, Math.round((f.waterPct / 100) * 8)));

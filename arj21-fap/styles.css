@@ -1540,7 +1540,7 @@ html, body {
   border: 0.18cqw solid rgba(130, 134, 138, 0.42);
   border-radius: 0.7cqw;
   background: rgba(255, 255, 255, 0.28);
-  padding: 1.2cqw 1cqw;
+  padding: 0.9cqw 0.8cqw 0.7cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1556,11 +1556,11 @@ html, body {
 
 .metal-toggle-btn {
   position: absolute;
-  left: 6%;
-  top: 50%;
-  width: 6.2cqw;
-  height: 6.2cqw;
-  margin-top: -3.1cqw;
+  left: 43%;
+  top: 52%;
+  width: 5.6cqw;
+  height: 5.6cqw;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   border: none;
   background: radial-gradient(circle at 38% 35%, #d6d9dc 0%, #8a8e94 60%, #4d5156 100%);
@@ -1588,11 +1588,11 @@ html, body {
   transition: top 0.16s ease, height 0.16s ease, width 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
-/* 上位：拨杆笔直向上扳（12 点钟方向，伸出底座上沿） */
+/* 上位：拨杆笔直向上扳（12 点钟方向） */
 .metal-toggle-btn.is-gse .metal-bat {
-  top: -12%;
+  top: -8%;
   width: 28%;
-  height: 76%;
+  height: 70%;
   transform: translate(-50%, 0);
   background: linear-gradient(90deg, #8b9097 0%, #f5f7fa 42%, #b8bdc4 72%, #595d63 100%);
   box-shadow: 0 0.55cqw 0.9cqw rgba(0, 0, 0, 0.5), inset 0 0.25cqw 0.35cqw rgba(255, 255, 255, 0.9);
@@ -1608,11 +1608,11 @@ html, body {
   box-shadow: 0 0.35cqw 0.7cqw rgba(0, 0, 0, 0.55), inset 0 0.15cqw 0.25cqw rgba(255, 255, 255, 0.85);
 }
 
-/* 下位：拨杆笔直向下扳（6 点钟方向，伸出底座下沿） */
+/* 下位：拨杆笔直向下扳（6 点钟方向） */
 .metal-toggle-btn.is-manual .metal-bat {
-  top: 36%;
+  top: 38%;
   width: 28%;
-  height: 76%;
+  height: 70%;
   transform: translate(-50%, 0);
   background: linear-gradient(90deg, #8b9097 0%, #f5f7fa 42%, #b8bdc4 72%, #595d63 100%);
   box-shadow: 0 -0.25cqw 0.6cqw rgba(0, 0, 0, 0.35), 0 0.55cqw 0.9cqw rgba(0, 0, 0, 0.52), inset 0 -0.25cqw 0.35cqw rgba(255, 255, 255, 0.7);
@@ -1620,29 +1620,40 @@ html, body {
 
 .aircom-pos {
   position: absolute;
-  right: 0;
-  width: 48%;
   margin: 0;
   padding: 0;
   border: none;
   background: none;
   font: inherit;
-  font-size: 1.4cqw;
+  font-size: 1.38cqw;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.02em;
   color: #7b7e82;
-  text-align: center;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.aircom-pos-gse { top: 6%; }
-.aircom-pos-sensor { top: 50%; transform: translateY(-50%); }
-.aircom-pos-manual { bottom: 6%; }
+/* 对齐实机：GSE 在开关正上方，SENSOR 在开关正右侧，MANUAL 在开关正下方 */
+.aircom-pos-gse {
+  left: 43%;
+  top: 2%;
+  transform: translateX(-50%);
+  text-align: center;
+}
 
-.aircom-pos.active-tick {
-  color: #4b4e52;
+.aircom-pos-sensor {
+  left: 62%;
+  top: 52%;
+  transform: translateY(-50%);
+  text-align: left;
+}
+
+.aircom-pos-manual {
+  left: 43%;
+  bottom: 0%;
+  transform: translateX(-50%);
+  text-align: center;
 }
 
 /* ---------- 中下：WATER / WASTE STATUS 拉丝金属模块 ---------- */
