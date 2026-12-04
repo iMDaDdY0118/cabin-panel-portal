@@ -1,0 +1,10 @@
+{
+  "name": "ARJ21 (C909) 乘务员面板 1:1 数字仿真（开发中）",
+  "short_name": "ARJ21 FAP",
+  "description": "中国商飞 ARJ21 / C909 前乘务员 PRAM 广播面板与 FAP 客舱控制面板 1:1 数字仿真（开发中体验版）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111317",
+  "theme_color": "#111317"
+}

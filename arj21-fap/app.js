@@ -1,0 +1,1160 @@
+(() => {
+  'use strict';
+
+  /* ==================== 实机 50 条 ANNC 预录广播（逐字对照实拍 515–525） ==================== */
+  const ANNC_ITEMS = [
+    { idx: 1, code: '01', name: 'Boarding', duration: 38 },
+    { idx: 2, code: '02', name: 'Cabin Closing(Safety Instruction)', duration: 45 },
+    { idx: 3, code: '03', name: 'Safety Demonstration', duration: 120 },
+    { idx: 4, code: '04', name: 'Safety Check', duration: 32 },
+    { idx: 5, code: '05', name: 'Cabin Safety', duration: 40 },
+    { idx: 6, code: '06', name: 'Exercises', duration: 55 },
+    { idx: 7, code: '07', name: 'Duty Free Sale', duration: 42 },
+    { idx: 8, code: '08', name: 'Upgrade', duration: 35 },
+    { idx: 9, code: '09', name: 'Sky Mall Sale', duration: 40 },
+    { idx: 10, code: '10', name: 'Descending', duration: 44 },
+    { idx: 11, code: '11', name: 'After Landing', duration: 36 },
+    { idx: 12, code: '12', name: 'Taxiing after landing', duration: 30 },
+    { idx: 13, code: '13', name: 'De-aircraft After Waiting', duration: 34 },
+    { idx: 14, code: '14', name: 'Transit in Australia', duration: 42 },
+    { idx: 15, code: '15', name: 'Reminders In some Airport', duration: 38 },
+    { idx: 16, code: '16', name: 'Spray', duration: 30 },
+    { idx: 17, code: '17', name: 'America Quarantine', duration: 48 },
+    { idx: 18, code: '18', name: 'Australia Quarantine', duration: 48 },
+    { idx: 19, code: '19', name: 'Japan Quarantine', duration: 44 },
+    { idx: 20, code: '20', name: 'Korea Quarantine', duration: 44 },
+    { idx: 21, code: '21', name: 'Turbulence', duration: 28 },
+    { idx: 22, code: '22', name: 'Turbulence', duration: 28 },
+    { idx: 23, code: '23', name: 'Waiting for passengers', duration: 32 },
+    { idx: 24, code: '24', name: 'Waiting for Landing Documents', duration: 34 },
+    { idx: 25, code: '25', name: 'Pax Count', duration: 25 },
+    { idx: 26, code: '26', name: 'Refuelling (With Pax Onboard)', duration: 46 },
+    { idx: 27, code: '27', name: 'Passports Checking', duration: 30 },
+    { idx: 28, code: '28', name: 'Medical Assistance', duration: 36 },
+    { idx: 29, code: '29', name: 'Taxiing Waiting', duration: 30 },
+    { idx: 30, code: '30', name: 'Cabin Fire', duration: 35 },
+    { idx: 31, code: '31', name: 'Cruising after Fire', duration: 32 },
+    { idx: 32, code: '32', name: 'Smoke In Cabin', duration: 34 },
+    { idx: 33, code: '33', name: 'Cabin Depressurization', duration: 42 },
+    { idx: 34, code: '34', name: 'After Depressurization', duration: 36 },
+    { idx: 35, code: '35', name: 'Emergency Descent', duration: 40 },
+    { idx: 36, code: '36', name: 'Emergency Landing ANN by Cabin Crew', duration: 50 },
+    { idx: 37, code: '37', name: 'Evacuation', duration: 30 },
+    { idx: 38, code: '41', name: 'Boarding', duration: 38 },
+    { idx: 39, code: '42', name: 'Cabin Closing(Safety Instruction)', duration: 45 },
+    { idx: 40, code: '43', name: 'Safety Demonstration', duration: 120 },
+    { idx: 41, code: '44', name: 'Safety Check', duration: 32 },
+    { idx: 42, code: '46', name: 'Exercises', duration: 55 },
+    { idx: 43, code: '47', name: 'Duty Free Sale', duration: 42 },
+    { idx: 44, code: '48', name: 'Upgrade', duration: 35 },
+    { idx: 45, code: '49', name: 'Sky Mall Sale', duration: 40 },
+    { idx: 46, code: '50', name: 'Descending', duration: 44 },
+    { idx: 47, code: '51', name: 'After Landing', duration: 36 },
+    { idx: 48, code: '52', name: 'Taxiing after landing', duration: 30 },
+    { idx: 49, code: '53', name: 'De-aircraft After Waiting', duration: 34 },
+    { idx: 50, code: '55', name: 'Reminders In some Airport', duration: 38 },
+  ];
+
+  const MUSIC_ITEMS = [
+    { idx: 1, name: 'Boarding Music', duration: 240 },
+    { idx: 2, name: 'Delay Music', duration: 210 },
+    { idx: 3, name: 'Landing Music', duration: 195 },
+  ];
+
+  const DEMO_FLIGHTS = [
+    { idx: 1, name: 'MU9001  SHA → PEK  (C909)', duration: 40 },
+    { idx: 2, name: 'MU9002  PEK → SHA  (C909)', duration: 40 },
+    { idx: 3, name: 'MU9015  PVG → CKG  (C909)', duration: 40 },
+  ];
+
+  const ROTARY_LABELS = ['OFF', 'DIM 1', 'DIM 2', 'BRT'];
+  const ROTARY_ANGLES = [-12, 30, 74, 126]; // 精确指向 OFF / DIM 1 / DIM 2 / BRT 四个实机角度
+  const PAGE_SIZE = 5;
+
+  /* ==================== 全局状态 ==================== */
+  function createInitialState() {
+    return {
+      soundOn: true,
+      view: 'all', // 'all' | 'pram' | 'fap'
+      pram: {
+        page: 'home', // 'home' | 'annc' | 'music' | 'flight' | 'settings' | 'system'
+        volume: 60,
+        brightness: 0, // -20 .. +20
+        touchBeep: true,
+        anncSelected: 4, // 0-based index (默认第 5 项，与照片 515 一致)
+        anncOffset: 0,
+        musicSelected: 0, // 0 = 播放全部, 1..3 = 曲目
+        flightSelected: 0,
+        flightDemoEnabled: false,
+        numBuffer: '',
+        playing: null, // { type: 'annc'|'music'|'flight', label: string, remaining: number, total: number, playAll?: boolean, trackIdx?: number }
+      },
+      fap: {
+        ceilingPos: 3, // 0:OFF, 1:DIM 1, 2:DIM 2, 3:BRT
+        sidewallPos: 3,
+        entrance: 'OFF', // 'DIM' | 'OFF' | 'BRT'
+        galley: 'OFF',
+        emerGuardOpen: false,
+        emerPos: 'ARM', // 'ON' | 'ARM' | 'NORMAL'
+        aircomMode: 'MANUAL', // 'MANUAL' | 'SENSOR'
+        attLts: false,
+        passPwr: true,
+        readingTestActive: false,
+        waterPct: 100,
+        wasteFullFault: false,
+        wasteTestState: 'idle', // 'idle' | 'ok' | 'fault'
+      },
+      logs: [],
+    };
+  }
+
+  let state = createInitialState();
+  let playTimer = null;
+  let toastTimer = null;
+  let numClearTimer = null;
+  let wasteTestTimer = null;
+  let readingTestTimer = null;
+
+  /* ==================== DOM 引用（教员节点允许为空） ==================== */
+  const el = {
+    stage: document.getElementById('stage'),
+    pramLcd: document.getElementById('pram-lcd'),
+    pramPlayingPill: document.getElementById('pram-playing-pill'),
+    hwModeAnnc: document.getElementById('hw-mode-annc'),
+    hwModeMusic: document.getElementById('hw-mode-music'),
+    hwModeFlight: document.getElementById('hw-mode-flight'),
+    hwVolUp: document.getElementById('hw-vol-up'),
+    hwVolDown: document.getElementById('hw-vol-down'),
+    hwDpadUp: document.getElementById('hw-dpad-up'),
+    hwDpadDown: document.getElementById('hw-dpad-down'),
+    hwDpadLeft: document.getElementById('hw-dpad-left'),
+    hwDpadRight: document.getElementById('hw-dpad-right'),
+    hwStart: document.getElementById('hw-start'),
+    hwStop: document.getElementById('hw-stop'),
+
+    rotaryCeiling: document.getElementById('rotary-ceiling'),
+    rotarySidewall: document.getElementById('rotary-sidewall'),
+    knobCeiling: document.getElementById('knob-ceiling'),
+    knobSidewall: document.getElementById('knob-sidewall'),
+    rockerEntrance: document.getElementById('rocker-entrance'),
+    rockerGalley: document.getElementById('rocker-galley'),
+    emerHousing: document.getElementById('emer-housing'),
+    emerRedGuard: document.getElementById('emer-red-guard'),
+    btnAircomToggle: document.getElementById('btn-aircom-toggle'),
+    btnWasteTest: document.getElementById('btn-waste-test'),
+    wasteBtnLamp: document.getElementById('waste-btn-lamp'),
+    waterLedBar: document.getElementById('water-led-bar'),
+
+    pbNouse1: document.getElementById('pb-nouse1'),
+    pbNouse2: document.getElementById('pb-nouse2'),
+    pbAttLts: document.getElementById('pb-attlts'),
+    pbPassPwr: document.getElementById('pb-passpwr'),
+    pbReadingTest: document.getElementById('pb-readingtest'),
+
+    panelToast: document.getElementById('panel-toast'),
+    btnSound: document.getElementById('btn-sound'),
+    btnInstructor: document.getElementById('btn-instructor'),
+    instructorDrawer: document.getElementById('instructor-drawer'),
+    btnCloseDrawer: document.getElementById('btn-close-drawer'),
+    instructorStatusGrid: document.getElementById('instructor-status-grid'),
+    inputWaterPct: document.getElementById('input-water-pct'),
+    valWaterPct: document.getElementById('val-water-pct'),
+    faultWasteFull: document.getElementById('fault-waste-full'),
+    optFlightDemo: document.getElementById('opt-flight-demo'),
+    btnResetAll: document.getElementById('btn-reset-all'),
+    actionLog: document.getElementById('action-log'),
+  };
+
+  /* ==================== Web Audio 合成引擎 ==================== */
+  let audioCtx = null;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = 'sine', gainPeak = 0.06, delay = 0) {
+    if (!state.soundOn) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  }
+
+  function playTouchBeep() {
+    if (!state.pram.touchBeep) return;
+    const scale = Math.max(0.25, state.pram.volume / 60);
+    playTone(980, 0.045, 'sine', 0.05 * scale);
+  }
+
+  function playHardkeyClick() {
+    playTone(230, 0.04, 'triangle', 0.11);
+    playTone(120, 0.035, 'sine', 0.08, 0.014);
+  }
+
+  function playRotaryDetent() {
+    playTone(320, 0.03, 'triangle', 0.12);
+    playTone(170, 0.03, 'square', 0.05, 0.012);
+  }
+
+  function playRockerClick() {
+    playTone(280, 0.035, 'triangle', 0.11);
+    playTone(150, 0.035, 'sine', 0.08, 0.015);
+  }
+
+  function playGuardFlip() {
+    playTone(360, 0.055, 'triangle', 0.1);
+    playTone(540, 0.06, 'sine', 0.07, 0.03);
+  }
+
+  function playPaChime() {
+    const scale = Math.max(0.25, state.pram.volume / 60);
+    playTone(880, 0.22, 'sine', 0.07 * scale, 0);
+    playTone(659.25, 0.34, 'sine', 0.065 * scale, 0.2);
+  }
+
+  /* ==================== 日志与提示 ==================== */
+  function addLog(msg) {
+    const time = new Date().toTimeString().slice(0, 8);
+    state.logs.unshift({ time, msg });
+    if (state.logs.length > 60) state.logs.pop();
+    renderInstructor();
+  }
+
+  function showToast(msg, ms = 2000) {
+    if (!el.panelToast) return;
+    el.panelToast.textContent = msg;
+    el.panelToast.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.panelToast.classList.add('hidden');
+    }, ms);
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const r = String(s % 60).padStart(2, '0');
+    return `${m}:${r}`;
+  }
+
+  /* ==================== PRAM 播放引擎 ==================== */
+  function stopPlayback(silent = false) {
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
+    if (state.pram.playing) {
+      const prev = state.pram.playing.label;
+      state.pram.playing = null;
+      if (!silent) {
+        addLog(`PRAM 停止播放: ${prev}`);
+        showToast('PRAM 已停止播放');
+      }
+    }
+    renderPram();
+    renderInstructor();
+  }
+
+  function startPlayback() {
+    const p = state.pram;
+    if (p.page === 'annc') {
+      const item = ANNC_ITEMS[p.anncSelected] || ANNC_ITEMS[0];
+      const label = `${item.code} ${item.name}`;
+      beginTrack({ type: 'annc', label, remaining: item.duration, total: item.duration });
+      return;
+    }
+    if (p.page === 'music') {
+      if (p.musicSelected === 0) {
+        const first = MUSIC_ITEMS[0];
+        beginTrack({
+          type: 'music',
+          label: `ALL · ${first.name}`,
+          remaining: first.duration,
+          total: first.duration,
+          playAll: true,
+          trackIdx: 0,
+        });
+      } else {
+        const item = MUSIC_ITEMS[p.musicSelected - 1] || MUSIC_ITEMS[0];
+        beginTrack({ type: 'music', label: item.name, remaining: item.duration, total: item.duration });
+      }
+      return;
+    }
+    if (p.page === 'flight') {
+      if (!p.flightDemoEnabled) {
+        showToast('Flight 列表为空');
+        return;
+      }
+      const item = DEMO_FLIGHTS[p.flightSelected] || DEMO_FLIGHTS[0];
+      beginTrack({ type: 'flight', label: item.name, remaining: item.duration, total: item.duration });
+      return;
+    }
+    showToast('请先进入 ANNC / Music 选择播报内容');
+  }
+
+  function beginTrack(track) {
+    stopPlayback(true);
+    state.pram.playing = track;
+    playPaChime();
+    addLog(`PRAM 开始播放 [${track.type.toUpperCase()}]: ${track.label}`);
+    renderPram();
+    renderInstructor();
+
+    playTimer = setInterval(() => {
+      if (!state.pram.playing) {
+        clearInterval(playTimer);
+        playTimer = null;
+        return;
+      }
+      state.pram.playing.remaining -= 1;
+      if (state.pram.playing.remaining <= 0) {
+        if (state.pram.playing.playAll) {
+          const nextIdx = (state.pram.playing.trackIdx + 1) % MUSIC_ITEMS.length;
+          const next = MUSIC_ITEMS[nextIdx];
+          state.pram.playing = {
+            type: 'music',
+            label: `ALL · ${next.name}`,
+            remaining: next.duration,
+            total: next.duration,
+            playAll: true,
+            trackIdx: nextIdx,
+          };
+          addLog(`PRAM 顺序切换音乐: ${next.name}`);
+        } else {
+          const finished = state.pram.playing.label;
+          state.pram.playing = null;
+          clearInterval(playTimer);
+          playTimer = null;
+          addLog(`PRAM 播放完成: ${finished}`);
+        }
+      }
+      renderPramPlayingPill();
+      renderPramHardwareLeds();
+      renderInstructor();
+    }, 1000);
+  }
+
+  /* ==================== PRAM 页面渲染 ==================== */
+  function renderPram() {
+    const p = state.pram;
+    document.documentElement.style.setProperty('--lcd-brightness', String(1 + (p.brightness / 100) * 0.6));
+
+    if (p.page === 'home') {
+      el.pramLcd.innerHTML = renderPramHomeHtml();
+    } else if (p.page === 'annc') {
+      el.pramLcd.innerHTML = renderPramAnncHtml();
+    } else if (p.page === 'music') {
+      el.pramLcd.innerHTML = renderPramMusicHtml();
+    } else if (p.page === 'flight') {
+      el.pramLcd.innerHTML = renderPramFlightHtml();
+    } else if (p.page === 'settings') {
+      el.pramLcd.innerHTML = renderPramSettingsHtml();
+    } else if (p.page === 'system') {
+      el.pramLcd.innerHTML = renderPramSystemHtml();
+    }
+
+    renderPramPlayingPill();
+    renderPramHardwareLeds();
+  }
+
+  function renderPramHomeHtml() {
+    return `
+      <div class="pram-home">
+        <div class="pram-home-card">
+          <button type="button" class="pram-home-icon-btn" data-pram-nav="annc">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="6" y="10" width="36" height="28" rx="6" fill="rgba(255,255,255,0.22)" stroke="#1b345e" stroke-width="2.2"/>
+              <path d="M13 21h5l7-5v16l-7-5h-5v-6z" fill="#1b345e"/>
+              <path d="M29 19c2 1.8 2 8.2 0 10M33 16c3.2 3.2 3.2 12.8 0 16" stroke="#1b345e" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span>ANNC</span>
+          </button>
+          <button type="button" class="pram-home-icon-btn" data-pram-nav="music">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M20 32V14l16-3v18" stroke="#1b345e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="16" cy="33" r="4.2" fill="#1b345e"/>
+              <circle cx="32" cy="30" r="4.2" fill="#1b345e"/>
+            </svg>
+            <span>Music</span>
+          </button>
+          <button type="button" class="pram-home-icon-btn" data-pram-nav="flight">
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="16" fill="#1b345e"/>
+              <path d="M14 27l9-4 5-10 3 1-3 9 7 2-1 3-7-1-3 7-3-1 2-7-8 3-1-2z" fill="#d8e7ff"/>
+            </svg>
+            <span>Flight</span>
+          </button>
+        </div>
+        <div class="pram-home-bottom-row">
+          <button type="button" class="pram-home-sub-btn" data-pram-nav="settings">
+            <div class="sub-tile sub-tile-green">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="3.4" stroke="#eef8ee" stroke-width="2.2"/>
+                <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" stroke="#eef8ee" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span>设定</span>
+          </button>
+          <button type="button" class="pram-home-sub-btn" data-pram-nav="system">
+            <div class="sub-tile sub-tile-blue">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="5" width="16" height="11" rx="1.8" stroke="#eef5ff" stroke-width="2"/>
+                <path d="M9 19h6M12 16v3" stroke="#eef5ff" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span>系统</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderNumBarHtml() {
+    const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    return `
+      <div class="pram-numbar">
+        ${digits.map((d) => `<button type="button" class="pram-num-key" data-pram-num="${d}">${d}</button>`).join('')}
+        <button type="button" class="pram-num-key" data-pram-num="clear">清除</button>
+      </div>
+    `;
+  }
+
+  function renderPramAnncHtml() {
+    const p = state.pram;
+    const maxOffset = Math.max(0, ANNC_ITEMS.length - PAGE_SIZE);
+    const offset = Math.min(Math.max(0, p.anncOffset), maxOffset);
+    p.anncOffset = offset;
+    const slice = ANNC_ITEMS.slice(offset, offset + PAGE_SIZE);
+    const thumbH = Math.max(12, (PAGE_SIZE / ANNC_ITEMS.length) * 100);
+    const thumbTop = maxOffset > 0 ? (offset / maxOffset) * (100 - thumbH) : 0;
+    const isPlaying = state.pram.playing && state.pram.playing.type === 'annc';
+
+    return `
+      <div class="pram-topbar">
+        <button type="button" class="pram-top-btn" data-pram-nav="home">返回</button>
+        <div class="pram-top-title">ANNC${p.numBuffer ? ` [${p.numBuffer}]` : ''}</div>
+        <button type="button" class="pram-top-btn ${isPlaying ? 'playing-active' : ''}" data-pram-action="${isPlaying ? 'stop' : 'play'}">${isPlaying ? '停止' : '播放'}</button>
+      </div>
+      <div class="pram-list-area">
+        <div class="pram-list-rows">
+          ${slice
+            .map((item, i) => {
+              const absIdx = offset + i;
+              const selected = absIdx === p.anncSelected ? 'selected' : '';
+              return `
+                <div class="pram-row ${selected}" data-annc-idx="${absIdx}">
+                  <span class="pram-row-text">${item.idx} ${item.code} ${item.name}</span>
+                  <span class="pram-row-badge">1</span>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+        <div class="pram-scrollbar">
+          <button type="button" class="pram-scroll-btn" data-pram-scroll="up">▲</button>
+          <div class="pram-scroll-track">
+            <div class="pram-scroll-thumb" style="top:${thumbTop.toFixed(1)}%;height:${thumbH.toFixed(1)}%;"></div>
+          </div>
+          <button type="button" class="pram-scroll-btn" data-pram-scroll="down">▼</button>
+        </div>
+      </div>
+      ${renderNumBarHtml()}
+    `;
+  }
+
+  function renderPramMusicHtml() {
+    const p = state.pram;
+    const isPlaying = state.pram.playing && state.pram.playing.type === 'music';
+    return `
+      <div class="pram-topbar">
+        <button type="button" class="pram-top-btn" data-pram-nav="home">返回</button>
+        <div class="pram-top-title">Music</div>
+        <button type="button" class="pram-top-btn ${isPlaying ? 'playing-active' : ''}" data-pram-action="${isPlaying ? 'stop' : 'play'}">${isPlaying ? '停止' : '播放'}</button>
+      </div>
+      <div class="pram-list-area">
+        <div class="pram-list-rows">
+          <div class="pram-row play-all-row ${p.musicSelected === 0 ? 'selected' : ''}" data-music-idx="0">
+            <span class="pram-row-text">播放全部</span>
+          </div>
+          ${MUSIC_ITEMS.map(
+            (item) => `
+              <div class="pram-row ${p.musicSelected === item.idx ? 'selected' : ''}" data-music-idx="${item.idx}">
+                <span class="pram-row-text">${item.idx} ${item.name}</span>
+                <span class="pram-row-badge">1</span>
+              </div>
+            `
+          ).join('')}
+          <div class="pram-row" style="pointer-events:none;opacity:0.35;"></div>
+        </div>
+      </div>
+      ${renderNumBarHtml()}
+    `;
+  }
+
+  function renderPramFlightHtml() {
+    const p = state.pram;
+    const isPlaying = state.pram.playing && state.pram.playing.type === 'flight';
+    if (!p.flightDemoEnabled) {
+      return `
+        <div class="pram-topbar">
+          <button type="button" class="pram-top-btn" data-pram-nav="home">返回</button>
+          <div class="pram-top-title">Flight</div>
+          <button type="button" class="pram-top-btn" data-pram-action="play">播放</button>
+        </div>
+        <div class="pram-empty-body"></div>
+      `;
+    }
+    return `
+      <div class="pram-topbar">
+        <button type="button" class="pram-top-btn" data-pram-nav="home">返回</button>
+        <div class="pram-top-title">Flight</div>
+        <button type="button" class="pram-top-btn ${isPlaying ? 'playing-active' : ''}" data-pram-action="${isPlaying ? 'stop' : 'play'}">${isPlaying ? '停止' : '播放'}</button>
+      </div>
+      <div class="pram-list-area">
+        <div class="pram-list-rows">
+          ${DEMO_FLIGHTS.map(
+            (f, i) => `
+              <div class="pram-row ${p.flightSelected === i ? 'selected' : ''}" data-flight-idx="${i}">
+                <span class="pram-row-text">${f.idx} ${f.name}</span>
+                <span class="pram-row-badge">1</span>
+              </div>
+            `
+          ).join('')}
+          <div class="pram-row" style="pointer-events:none;opacity:0.3;"></div>
+          <div class="pram-row" style="pointer-events:none;opacity:0.3;"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPramSettingsHtml() {
+    const p = state.pram;
+    return `
+      <div class="pram-topbar">
+        <button type="button" class="pram-top-btn" data-pram-nav="home">返回</button>
+        <div class="pram-top-title">设定</div>
+        <button type="button" class="pram-top-btn" data-pram-action="settings-reset">默认</button>
+      </div>
+      <div class="pram-subpage-body">
+        <div class="pram-setting-row">
+          <span>广播音量 (VOL)</span>
+          <div class="pram-bar-wrap">
+            <button type="button" class="pram-mini-btn" data-setting="vol-down">−</button>
+            <strong>${p.volume}%</strong>
+            <button type="button" class="pram-mini-btn" data-setting="vol-up">+</button>
+          </div>
+        </div>
+        <div class="pram-setting-row">
+          <span>屏幕亮度</span>
+          <div class="pram-bar-wrap">
+            <button type="button" class="pram-mini-btn" data-setting="bri-down">−</button>
+            <strong>${p.brightness >= 0 ? '+' : ''}${p.brightness}%</strong>
+            <button type="button" class="pram-mini-btn" data-setting="bri-up">+</button>
+          </div>
+        </div>
+        <div class="pram-setting-row">
+          <span>触摸按键提示音</span>
+          <div class="pram-bar-wrap">
+            <button type="button" class="pram-mini-btn ${p.touchBeep ? 'active' : ''}" data-setting="beep-on">开</button>
+            <button type="button" class="pram-mini-btn ${!p.touchBeep ? 'active' : ''}" data-setting="beep-off">关</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPramSystemHtml() {
+    return `
+      <div class="pram-topbar">
+        <button type="button" class="pram-top-btn" data-pram-nav="home">返回</button>
+        <div class="pram-top-title">系统</div>
+        <button type="button" class="pram-top-btn" data-pram-action="sys-test">自检</button>
+      </div>
+      <div class="pram-subpage-body">
+        <div class="pram-sys-kv"><span>AIRCRAFT / REG</span><strong>ARJ21-700 (C909) · B-655J</strong></div>
+        <div class="pram-sys-kv"><span>PRAM UNIT</span><strong>PA / BGM CONTROLLER</strong></div>
+        <div class="pram-sys-kv"><span>ANNC DATABASE</span><strong>50 TRACKS LOADED</strong></div>
+        <div class="pram-sys-kv"><span>MUSIC LIBRARY</span><strong>3 TRACKS LOADED</strong></div>
+        <div class="pram-sys-kv"><span>SYSTEM STATUS</span><strong>NORMAL</strong></div>
+      </div>
+    `;
+  }
+
+  function renderPramPlayingPill() {
+    if (!el.pramPlayingPill) return;
+    const pl = state.pram.playing;
+    if (!pl) {
+      el.pramPlayingPill.classList.add('hidden');
+      return;
+    }
+    el.pramPlayingPill.classList.remove('hidden');
+    el.pramPlayingPill.innerHTML = `<span>▶ ${pl.label}</span><span>${formatMMSS(pl.remaining)}</span>`;
+  }
+
+  function renderPramHardwareLeds() {
+    const p = state.pram;
+    el.hwModeAnnc.classList.toggle('active-mode', p.page === 'annc' || (p.playing && p.playing.type === 'annc'));
+    el.hwModeMusic.classList.toggle('active-mode', p.page === 'music' || (p.playing && p.playing.type === 'music'));
+    el.hwModeFlight.classList.toggle('active-mode', p.page === 'flight' || (p.playing && p.playing.type === 'flight'));
+    el.hwStart.classList.toggle('playing-lit', Boolean(p.playing));
+  }
+
+  /* ==================== PRAM 列表滚动与数字快速跳转 ==================== */
+  function moveAnncSelection(delta) {
+    const p = state.pram;
+    const next = Math.min(ANNC_ITEMS.length - 1, Math.max(0, p.anncSelected + delta));
+    p.anncSelected = next;
+    if (next < p.anncOffset) {
+      p.anncOffset = next;
+    } else if (next >= p.anncOffset + PAGE_SIZE) {
+      p.anncOffset = next - PAGE_SIZE + 1;
+    }
+    renderPram();
+  }
+
+  function handlePramNumericInput(val) {
+    const p = state.pram;
+    if (val === 'clear') {
+      p.numBuffer = '';
+      clearTimeout(numClearTimer);
+      renderPram();
+      return;
+    }
+    p.numBuffer = (p.numBuffer + val).slice(-2);
+    clearTimeout(numClearTimer);
+    numClearTimer = setTimeout(() => {
+      state.pram.numBuffer = '';
+      if (state.pram.page === 'annc') renderPram();
+    }, 3500);
+
+    const num = parseInt(p.numBuffer, 10);
+    if (p.page === 'annc' && num >= 1 && num <= ANNC_ITEMS.length) {
+      p.anncSelected = num - 1;
+      p.anncOffset = Math.min(ANNC_ITEMS.length - PAGE_SIZE, Math.max(0, p.anncSelected - 2));
+      addLog(`PRAM 数字键定位 ANNC #${num}`);
+    } else if (p.page === 'music' && num >= 1 && num <= MUSIC_ITEMS.length) {
+      p.musicSelected = num;
+      addLog(`PRAM 数字键定位 Music #${num}`);
+    }
+    renderPram();
+  }
+
+  /* ==================== 下方 FAP 面板渲染 ==================== */
+  function renderFap() {
+    const f = state.fap;
+
+    // 1. 旋钮角度与刻度高亮
+    el.knobCeiling.style.transform = `rotate(${ROTARY_ANGLES[f.ceilingPos]}deg)`;
+    el.knobSidewall.style.transform = `rotate(${ROTARY_ANGLES[f.sidewallPos]}deg)`;
+    el.rotaryCeiling.querySelectorAll('.rotary-tick').forEach((btn) => {
+      btn.classList.toggle('active-tick', Number(btn.dataset.pos) === f.ceilingPos);
+    });
+    el.rotarySidewall.querySelectorAll('.rotary-tick').forEach((btn) => {
+      btn.classList.toggle('active-tick', Number(btn.dataset.pos) === f.sidewallPos);
+    });
+
+    // 2. 白色翘板开关
+    el.rockerEntrance.dataset.state = f.entrance;
+    el.rockerGalley.dataset.state = f.galley;
+    document.querySelectorAll('[data-rocker-target="entrance"].rocker-lbl').forEach((b) => {
+      b.classList.toggle('active-tick', b.dataset.pos === f.entrance);
+    });
+    document.querySelectorAll('[data-rocker-target="galley"].rocker-lbl').forEach((b) => {
+      b.classList.toggle('active-tick', b.dataset.pos === f.galley);
+    });
+
+    // 3. EMER 红色掀盖开关
+    el.emerHousing.classList.toggle('guard-open', f.emerGuardOpen);
+    el.emerHousing.dataset.emer = f.emerPos;
+
+    // 4. AIR COM. CON. 金属拨动开关
+    el.btnAircomToggle.classList.toggle('is-sensor', f.aircomMode === 'SENSOR');
+    const sensorLbl = document.querySelector('.aircom-lbl-side');
+    const manualLbl = document.querySelector('.aircom-lbl-bot');
+    if (sensorLbl) sensorLbl.classList.toggle('active-tick', f.aircomMode === 'SENSOR');
+    if (manualLbl) manualLbl.classList.toggle('active-tick', f.aircomMode === 'MANUAL');
+
+    // 5. WATER / WASTE STATUS LED 柱与测试键
+    const litCount = f.waterPct === 0 ? 0 : Math.min(8, Math.max(1, Math.round((f.waterPct / 100) * 8)));
+    el.waterLedBar.querySelectorAll('.w-seg').forEach((seg) => {
+      const idx = Number(seg.dataset.seg);
+      seg.classList.toggle('lit', idx <= litCount);
+    });
+    el.btnWasteTest.classList.toggle('test-ok', f.wasteTestState === 'ok');
+    el.btnWasteTest.classList.toggle('test-fault', f.wasteTestState === 'fault');
+    if (f.wasteTestState === 'ok') {
+      el.wasteBtnLamp.textContent = 'OK';
+    } else if (f.wasteTestState === 'fault') {
+      el.wasteBtnLamp.textContent = 'FULL';
+    } else {
+      el.wasteBtnLamp.textContent = '';
+    }
+
+    // 6. 5 颗黑色方键
+    el.pbAttLts.classList.toggle('lit-green', f.attLts);
+    el.pbPassPwr.classList.toggle('lit-green', f.passPwr);
+    el.pbReadingTest.classList.toggle('lit-amber', f.readingTestActive);
+  }
+
+  /* ==================== 教员控制台渲染（空值安全） ==================== */
+  function renderInstructor() {
+    if (el.instructorStatusGrid) {
+      const f = state.fap;
+      const p = state.pram;
+      const chips = [
+        { k: 'CEILING LTS', v: ROTARY_LABELS[f.ceilingPos], cls: f.ceilingPos > 0 ? 'is-on' : '' },
+        { k: 'SIDEWALL LTS', v: ROTARY_LABELS[f.sidewallPos], cls: f.sidewallPos > 0 ? 'is-on' : '' },
+        { k: 'ENTRANCE / GALLEY', v: `${f.entrance} / ${f.galley}`, cls: f.entrance !== 'OFF' || f.galley !== 'OFF' ? 'is-on' : '' },
+        { k: 'EMER LIGHTS', v: f.emerPos, cls: f.emerPos === 'ON' ? 'is-alert' : f.emerPos === 'ARM' ? 'is-on' : 'is-warn' },
+        { k: 'ATT LTS / PASS PWR', v: `${f.attLts ? 'ON' : 'OFF'} / ${f.passPwr ? 'ON' : 'OFF'}`, cls: f.passPwr || f.attLts ? 'is-on' : '' },
+        { k: 'WATER / WASTE', v: `${f.waterPct}% · ${f.wasteFullFault ? 'FULL' : 'NORM'}`, cls: f.wasteFullFault ? 'is-warn' : 'is-on' },
+        { k: 'AIR COM. CON.', v: f.aircomMode, cls: '' },
+        { k: 'PRAM 状态', v: p.playing ? `播放中 (${p.playing.type.toUpperCase()})` : `待机 · VOL ${p.volume}%`, cls: p.playing ? 'is-on' : '' },
+      ];
+      el.instructorStatusGrid.innerHTML = chips
+        .map(
+          (c) => `
+            <div class="status-chip">
+              <span class="status-chip-k">${c.k}</span>
+              <span class="status-chip-v ${c.cls}">${c.v}</span>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    if (el.inputWaterPct) el.inputWaterPct.value = String(state.fap.waterPct);
+    if (el.valWaterPct) el.valWaterPct.textContent = String(state.fap.waterPct);
+    if (el.faultWasteFull) el.faultWasteFull.checked = state.fap.wasteFullFault;
+    if (el.optFlightDemo) el.optFlightDemo.checked = state.pram.flightDemoEnabled;
+
+    if (el.actionLog) {
+      el.actionLog.innerHTML = state.logs
+        .map((item) => `<li><span class="log-time">${item.time}</span><span>${item.msg}</span></li>`)
+        .join('');
+    }
+  }
+
+  /* ==================== 事件绑定 ==================== */
+  function bindEvents() {
+    // 顶部视角切换
+    document.querySelectorAll('[data-view]').forEach((btn) => {
+      if (!btn.classList.contains('pill-view')) return;
+      btn.addEventListener('click', () => {
+        playTouchBeep();
+        state.view = btn.dataset.view;
+        el.stage.dataset.view = state.view;
+        document.querySelectorAll('.pill-view').forEach((b) => {
+          b.classList.toggle('active', b.dataset.view === state.view);
+        });
+      });
+    });
+
+    // 音效总开关
+    if (el.btnSound) {
+      el.btnSound.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        const dot = el.btnSound.querySelector('.pill-dot');
+        if (dot) dot.classList.toggle('active', state.soundOn);
+        el.btnSound.lastChild.textContent = state.soundOn ? ' 音效: 开' : ' 音效: 关';
+        if (state.soundOn) playTouchBeep();
+      });
+    }
+
+    // 教员抽屉开关
+    if (el.btnInstructor && el.instructorDrawer) {
+      el.btnInstructor.addEventListener('click', () => {
+        el.instructorDrawer.classList.toggle('hidden');
+      });
+    }
+    if (el.btnCloseDrawer && el.instructorDrawer) {
+      el.btnCloseDrawer.addEventListener('click', () => {
+        el.instructorDrawer.classList.add('hidden');
+      });
+    }
+
+    // PRAM LCD 委托点击
+    el.pramLcd.addEventListener('click', (e) => {
+      const navBtn = e.target.closest('[data-pram-nav]');
+      if (navBtn) {
+        playTouchBeep();
+        state.pram.page = navBtn.dataset.pramNav;
+        state.pram.numBuffer = '';
+        addLog(`PRAM 进入页面: ${state.pram.page.toUpperCase()}`);
+        renderPram();
+        renderInstructor();
+        return;
+      }
+
+      const actBtn = e.target.closest('[data-pram-action]');
+      if (actBtn) {
+        playTouchBeep();
+        const act = actBtn.dataset.pramAction;
+        if (act === 'play') startPlayback();
+        else if (act === 'stop') stopPlayback();
+        else if (act === 'settings-reset') {
+          state.pram.volume = 60;
+          state.pram.brightness = 0;
+          state.pram.touchBeep = true;
+          addLog('PRAM 设定恢复默认值');
+          renderPram();
+          renderInstructor();
+        } else if (act === 'sys-test') {
+          playPaChime();
+          addLog('PRAM 系统自检通过: SYSTEM NORMAL');
+          showToast('PRAM SELF TEST: SYSTEM NORMAL');
+        }
+        return;
+      }
+
+      const anncRow = e.target.closest('[data-annc-idx]');
+      if (anncRow) {
+        playTouchBeep();
+        state.pram.anncSelected = Number(anncRow.dataset.anncIdx);
+        renderPram();
+        return;
+      }
+
+      const musicRow = e.target.closest('[data-music-idx]');
+      if (musicRow) {
+        playTouchBeep();
+        state.pram.musicSelected = Number(musicRow.dataset.musicIdx);
+        renderPram();
+        return;
+      }
+
+      const flightRow = e.target.closest('[data-flight-idx]');
+      if (flightRow) {
+        playTouchBeep();
+        state.pram.flightSelected = Number(flightRow.dataset.flightIdx);
+        renderPram();
+        return;
+      }
+
+      const scrollBtn = e.target.closest('[data-pram-scroll]');
+      if (scrollBtn) {
+        playTouchBeep();
+        const dir = scrollBtn.dataset.pramScroll === 'up' ? -PAGE_SIZE : PAGE_SIZE;
+        state.pram.anncOffset = Math.min(
+          Math.max(0, ANNC_ITEMS.length - PAGE_SIZE),
+          Math.max(0, state.pram.anncOffset + dir)
+        );
+        renderPram();
+        return;
+      }
+
+      const numKey = e.target.closest('[data-pram-num]');
+      if (numKey) {
+        playTouchBeep();
+        handlePramNumericInput(numKey.dataset.pramNum);
+        return;
+      }
+
+      const setBtn = e.target.closest('[data-setting]');
+      if (setBtn) {
+        playTouchBeep();
+        const s = setBtn.dataset.setting;
+        if (s === 'vol-up') state.pram.volume = Math.min(100, state.pram.volume + 10);
+        if (s === 'vol-down') state.pram.volume = Math.max(0, state.pram.volume - 10);
+        if (s === 'bri-up') state.pram.brightness = Math.min(20, state.pram.brightness + 5);
+        if (s === 'bri-down') state.pram.brightness = Math.max(-20, state.pram.brightness - 5);
+        if (s === 'beep-on') state.pram.touchBeep = true;
+        if (s === 'beep-off') state.pram.touchBeep = false;
+        renderPram();
+        renderInstructor();
+      }
+    });
+
+    // PRAM 物理模式键 (ANNC / MUSIC / FLIGHT)
+    [el.hwModeAnnc, el.hwModeMusic, el.hwModeFlight].forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playHardkeyClick();
+        const mode = btn.dataset.hwMode;
+        state.pram.page = mode;
+        state.pram.numBuffer = '';
+        addLog(`PRAM 硬键切换: ${mode.toUpperCase()}`);
+        renderPram();
+        renderInstructor();
+      });
+    });
+
+    // PRAM VOL +/-
+    el.hwVolUp.addEventListener('click', () => {
+      playHardkeyClick();
+      state.pram.volume = Math.min(100, state.pram.volume + 10);
+      addLog(`PRAM 音量调整至 ${state.pram.volume}%`);
+      showToast(`PRAM VOLUME: ${state.pram.volume}%`, 1200);
+      renderPram();
+      renderInstructor();
+    });
+
+    el.hwVolDown.addEventListener('click', () => {
+      playHardkeyClick();
+      state.pram.volume = Math.max(0, state.pram.volume - 10);
+      addLog(`PRAM 音量调整至 ${state.pram.volume}%`);
+      showToast(`PRAM VOLUME: ${state.pram.volume}%`, 1200);
+      renderPram();
+      renderInstructor();
+    });
+
+    // PRAM 十字方向键
+    el.hwDpadUp.addEventListener('click', () => {
+      playHardkeyClick();
+      if (state.pram.page === 'annc') moveAnncSelection(-1);
+      else if (state.pram.page === 'music') {
+        state.pram.musicSelected = Math.max(0, state.pram.musicSelected - 1);
+        renderPram();
+      } else if (state.pram.page === 'flight' && state.pram.flightDemoEnabled) {
+        state.pram.flightSelected = Math.max(0, state.pram.flightSelected - 1);
+        renderPram();
+      }
+    });
+
+    el.hwDpadDown.addEventListener('click', () => {
+      playHardkeyClick();
+      if (state.pram.page === 'annc') moveAnncSelection(1);
+      else if (state.pram.page === 'music') {
+        state.pram.musicSelected = Math.min(MUSIC_ITEMS.length, state.pram.musicSelected + 1);
+        renderPram();
+      } else if (state.pram.page === 'flight' && state.pram.flightDemoEnabled) {
+        state.pram.flightSelected = Math.min(DEMO_FLIGHTS.length - 1, state.pram.flightSelected + 1);
+        renderPram();
+      }
+    });
+
+    el.hwDpadLeft.addEventListener('click', () => {
+      playHardkeyClick();
+      if (state.pram.page !== 'home') {
+        state.pram.page = 'home';
+        renderPram();
+      }
+    });
+
+    el.hwDpadRight.addEventListener('click', () => {
+      playHardkeyClick();
+      if (state.pram.page === 'home') {
+        state.pram.page = 'annc';
+        renderPram();
+      } else if (state.pram.page === 'annc' || state.pram.page === 'music') {
+        startPlayback();
+      }
+    });
+
+    // PRAM START / STOP
+    el.hwStart.addEventListener('click', () => {
+      playHardkeyClick();
+      startPlayback();
+    });
+
+    el.hwStop.addEventListener('click', () => {
+      playHardkeyClick();
+      stopPlayback();
+    });
+
+    // ==================== 下方 FAP 旋钮 ====================
+    function setupRotary(wrapEl, key, labelName) {
+      wrapEl.addEventListener('click', (e) => {
+        const tick = e.target.closest('[data-rotary-target]');
+        playRotaryDetent();
+        if (tick) {
+          state.fap[key] = Number(tick.dataset.pos);
+        } else {
+          state.fap[key] = (state.fap[key] + 1) % ROTARY_LABELS.length;
+        }
+        const posLabel = ROTARY_LABELS[state.fap[key]];
+        addLog(`${labelName} 旋钮切至 ${posLabel}`);
+        showToast(`${labelName}: ${posLabel}`, 1300);
+        renderFap();
+        renderInstructor();
+      });
+    }
+    setupRotary(el.rotaryCeiling, 'ceilingPos', 'CEILING LTS');
+    setupRotary(el.rotarySidewall, 'sidewallPos', 'SIDEWALL LTS');
+
+    // ==================== 下方 FAP 翘板开关 ====================
+    document.querySelectorAll('[data-rocker-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.rockerTarget;
+        const pos = btn.dataset.pos;
+        if (state.fap[target] === pos) return;
+        playRockerClick();
+        state.fap[target] = pos;
+        const label = target === 'entrance' ? 'ENTRANCE LTS' : 'GALLEY LTS';
+        addLog(`${label} 切至 ${pos}`);
+        showToast(`${label}: ${pos}`, 1300);
+        renderFap();
+        renderInstructor();
+      });
+    });
+
+    // ==================== EMER 红色防误触掀盖开关 ====================
+    el.emerRedGuard.addEventListener('click', () => {
+      playGuardFlip();
+      state.fap.emerGuardOpen = !state.fap.emerGuardOpen;
+      if (!state.fap.emerGuardOpen && state.fap.emerPos === 'ON') {
+        // 实机保护盖合上时会将 ON 拨杆机械压回 ARM 位
+        state.fap.emerPos = 'ARM';
+        addLog('EMER 红色保护盖合上（自动复位至 ARM）');
+        showToast('EMER GUARD CLOSED · AUTO ARM', 1600);
+      } else {
+        addLog(`EMER 红色保护盖${state.fap.emerGuardOpen ? '掀开' : '合上'}`);
+      }
+      renderFap();
+      renderInstructor();
+    });
+
+    el.emerHousing.querySelectorAll('[data-emer-pos]').forEach((zone) => {
+      zone.addEventListener('click', () => {
+        if (!state.fap.emerGuardOpen) {
+          showToast('请先掀开 EMER 红色防误触保护盖', 1600);
+          return;
+        }
+        const pos = zone.dataset.emerPos;
+        playRockerClick();
+        state.fap.emerPos = pos;
+        if (pos === 'ON') playPaChime();
+        addLog(`EMER 应急照明开关切至 ${pos}`);
+        showToast(`EMER LIGHTS: ${pos}`, 1600);
+        renderFap();
+        renderInstructor();
+      });
+    });
+
+    // ==================== AIR COM. CON. 金属拨动开关 ====================
+    el.btnAircomToggle.addEventListener('click', () => {
+      playRockerClick();
+      state.fap.aircomMode = state.fap.aircomMode === 'MANUAL' ? 'SENSOR' : 'MANUAL';
+      addLog(`AIR COM. CON. 切至 ${state.fap.aircomMode}`);
+      showToast(`AIR COM. CON.: ${state.fap.aircomMode}`, 1300);
+      renderFap();
+      renderInstructor();
+    });
+
+    // ==================== WATER / WASTE TEST ====================
+    el.btnWasteTest.addEventListener('click', () => {
+      playHardkeyClick();
+      clearTimeout(wasteTestTimer);
+      state.fap.wasteTestState = state.fap.wasteFullFault ? 'fault' : 'ok';
+      addLog(`按下 WASTE TEST：${state.fap.wasteFullFault ? '污水箱满告警 (FULL)' : '自检正常 (OK)'}`);
+      showToast(state.fap.wasteFullFault ? 'WASTE TANK FULL / FAULT' : 'WASTE SYSTEM TEST OK', 1700);
+      renderFap();
+      wasteTestTimer = setTimeout(() => {
+        state.fap.wasteTestState = 'idle';
+        renderFap();
+      }, 1700);
+    });
+
+    // ==================== 5 颗黑色方键 ====================
+    [el.pbNouse1, el.pbNouse2].forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        playHardkeyClick();
+        addLog(`按下备用空白键 NO USE #${i + 1}（无功能）`);
+      });
+    });
+
+    el.pbAttLts.addEventListener('click', () => {
+      playHardkeyClick();
+      state.fap.attLts = !state.fap.attLts;
+      addLog(`ATT LTS 乘务员工作灯 ${state.fap.attLts ? 'ON' : 'OFF'}`);
+      showToast(`ATT LTS: ${state.fap.attLts ? 'ON' : 'OFF'}`, 1300);
+      renderFap();
+      renderInstructor();
+    });
+
+    el.pbPassPwr.addEventListener('click', () => {
+      playHardkeyClick();
+      state.fap.passPwr = !state.fap.passPwr;
+      addLog(`PASS PWR 旅客电源 ${state.fap.passPwr ? 'ON' : 'OFF'}`);
+      showToast(`PASS PWR: ${state.fap.passPwr ? 'ON' : 'OFF'}`, 1300);
+      renderFap();
+      renderInstructor();
+    });
+
+    el.pbReadingTest.addEventListener('click', () => {
+      playHardkeyClick();
+      clearTimeout(readingTestTimer);
+      state.fap.readingTestActive = true;
+      addLog('触发 READING LT TEST 客舱阅读灯测试');
+      showToast('READING LIGHT TEST ACTIVE', 1700);
+      renderFap();
+      readingTestTimer = setTimeout(() => {
+        state.fap.readingTestActive = false;
+        renderFap();
+      }, 1800);
+    });
+
+    // ==================== 教员控制台事件 ====================
+    if (el.inputWaterPct) {
+      el.inputWaterPct.addEventListener('input', () => {
+        state.fap.waterPct = Number(el.inputWaterPct.value);
+        renderFap();
+        renderInstructor();
+      });
+      el.inputWaterPct.addEventListener('change', () => {
+        addLog(`教员设置清水箱水量为 ${state.fap.waterPct}%`);
+      });
+    }
+
+    if (el.faultWasteFull) {
+      el.faultWasteFull.addEventListener('change', () => {
+        state.fap.wasteFullFault = el.faultWasteFull.checked;
+        addLog(`教员${state.fap.wasteFullFault ? '注入' : '清除'}污水箱满/故障告警`);
+        renderInstructor();
+      });
+    }
+
+    if (el.optFlightDemo) {
+      el.optFlightDemo.addEventListener('change', () => {
+        state.pram.flightDemoEnabled = el.optFlightDemo.checked;
+        addLog(`教员${state.pram.flightDemoEnabled ? '注入' : '清空'} PRAM Flight 模拟航段`);
+        renderPram();
+        renderInstructor();
+      });
+    }
+
+    if (el.btnResetAll) {
+      el.btnResetAll.addEventListener('click', () => {
+        playHardkeyClick();
+        stopPlayback(true);
+        const keepSound = state.soundOn;
+        const keepView = state.view;
+        state = createInitialState();
+        state.soundOn = keepSound;
+        state.view = keepView;
+        addLog('教员执行一键恢复全部初始状态');
+        showToast('已恢复全部初始状态');
+        renderPram();
+        renderFap();
+        renderInstructor();
+      });
+    }
+  }
+
+  /* ==================== 初始化 ==================== */
+  function init() {
+    bindEvents();
+    addLog('ARJ21 (C909) 乘务员综合操作面板已就绪');
+    renderPram();
+    renderFap();
+    renderInstructor();
+  }
+
+  init();
+})();

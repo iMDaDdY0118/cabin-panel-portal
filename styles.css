@@ -285,6 +285,13 @@ body {
   font-weight: 600;
 }
 
+.chip-dev {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.38);
+  font-weight: 600;
+}
+
 .hub-card-footer {
   display: flex;
   align-items: center;
@@ -468,6 +475,37 @@ body {
 
 .card-online:hover {
   border-color: rgba(52, 211, 153, 0.72);
+}
+
+.card-dev {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: linear-gradient(165deg, rgba(36, 30, 18, 0.94), rgba(14, 19, 28, 0.98));
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.42),
+    0 0 24px rgba(245, 158, 11, 0.08);
+}
+
+.card-dev:hover {
+  border-color: rgba(245, 158, 11, 0.72);
+}
+
+.pill-pulse-amber {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 6px var(--amber);
+}
+
+.card-dev .aircraft-badge {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: var(--amber);
+}
+
+.btn-dev {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: #f59e0b;
 }
 
 .card-upcoming {

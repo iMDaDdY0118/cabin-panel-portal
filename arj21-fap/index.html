@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ARJ21 FAP" />
+  <meta name="theme-color" content="#111317" />
+  <link rel="manifest" href="manifest.json" />
+  <title>ARJ21 (C909) 乘务员面板 1:1 数字仿真（开发中）</title>
+  <link rel="stylesheet" href="styles.css?v=09a2751d" />
+  <script src="../auth-guard.js"></script>
+</head>
+<body>
+  <script>if (window.CabinPortalAuth) window.CabinPortalAuth.enforceSubpage('arj21-fap');</script>
+  <div class="app-shell">
+    <!-- 顶部极简控制条（面板之外，中文） -->
+    <div class="floating-controls">
+      <a href="../" class="pill-btn" style="text-decoration:none">← 返回总览</a>
+      <div class="view-switch-group" role="group" aria-label="视角切换">
+        <button id="btn-view-all" class="pill-btn pill-view active" type="button" data-view="all">全景总成</button>
+        <button id="btn-view-pram" class="pill-btn pill-view" type="button" data-view="pram">PRAM 广播</button>
+        <button id="btn-view-fap" class="pill-btn pill-view" type="button" data-view="fap">FAP 照明控制</button>
+      </div>
+      <div class="floating-right-group">
+        <span class="pill-btn" style="border-color:rgba(245,158,11,0.5);color:#fcd34d;background:rgba(120,53,15,0.45);cursor:default;">开发中</span>
+        <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
+          <span class="pill-dot active"></span> 音效: 开
+        </button>
+      </div>
+    </div>
+
+    <!-- 主舞台：1:1 纯矢量复刻 ARJ21 (C909) 前乘务员双面板总成 -->
+    <main class="stage" id="stage" data-view="all">
+      <div id="arj-assembly" class="arj-assembly" aria-label="COMAC ARJ21 / C909 Forward Attendant Panel Assembly">
+        <!-- 机壁装饰盖板钉 -->
+        <div class="wall-cap cap-1" aria-hidden="true"></div>
+        <div class="wall-cap cap-2" aria-hidden="true"></div>
+        <div class="wall-cap cap-3" aria-hidden="true"></div>
+
+        <!-- ==================== 上方：PRAM 预录广播控制面板 ==================== -->
+        <section id="pram-unit" class="pram-unit" aria-label="ARJ21 PRAM Pre-Recorded Announcement Panel">
+          <div class="pram-outer-bezel">
+            <div class="pram-inner-plate">
+              <!-- 上部 4:3 LCD 触摸屏 -->
+              <div class="pram-lcd-frame">
+                <div id="pram-lcd" class="pram-lcd">
+                  <!-- 动态渲染主菜单 / ANNC / Music / Flight / 设定 / 系统 -->
+                </div>
+                <div id="pram-playing-pill" class="pram-playing-pill hidden"></div>
+              </div>
+
+              <!-- 下部薄膜物理按键区（严格对应实机 4 列排布） -->
+              <div class="pram-keypad">
+                <!-- 第 1 列：ANNC / MUSIC / FLIGHT 模式键与指示灯 -->
+                <div class="pram-col-modes">
+                  <button class="pram-mode-btn" id="hw-mode-annc" data-hw-mode="annc" type="button">
+                    <span class="pram-mode-led"></span>
+                    <span class="pram-mode-tag">ANNC</span>
+                  </button>
+                  <button class="pram-mode-btn" id="hw-mode-music" data-hw-mode="music" type="button">
+                    <span class="pram-mode-led"></span>
+                    <span class="pram-mode-tag">MUSIC</span>
+                  </button>
+                  <button class="pram-mode-btn" id="hw-mode-flight" data-hw-mode="flight" type="button">
+                    <span class="pram-mode-led"></span>
+                    <span class="pram-mode-tag">FLIGHT</span>
+                  </button>
+                </div>
+
+                <!-- 第 2 列：VOL 音量 + / - -->
+                <div class="pram-col-vol">
+                  <button class="pram-vol-btn" id="hw-vol-up" type="button" aria-label="Volume Up">+</button>
+                  <div class="pram-vol-label">VOL</div>
+                  <button class="pram-vol-btn" id="hw-vol-down" type="button" aria-label="Volume Down">−</button>
+                </div>
+
+                <!-- 第 3 列：十字方向键 D-Pad -->
+                <div class="pram-col-dpad">
+                  <div class="dpad-shell">
+                    <button class="dpad-btn dpad-up" id="hw-dpad-up" type="button" aria-label="Up">▲</button>
+                    <button class="dpad-btn dpad-left" id="hw-dpad-left" type="button" aria-label="Left">◀</button>
+                    <button class="dpad-btn dpad-right" id="hw-dpad-right" type="button" aria-label="Right">▶</button>
+                    <button class="dpad-btn dpad-down" id="hw-dpad-down" type="button" aria-label="Down">▼</button>
+                  </div>
+                </div>
+
+                <!-- 第 4 列：START / STOP 播放控制 -->
+                <div class="pram-col-transport">
+                  <button class="pram-transport-btn" id="hw-start" type="button" aria-label="Start Playback">
+                    <span class="transport-icon-box">
+                      <span class="icon-record-ring"><span class="icon-record-dot"></span></span>
+                    </span>
+                    <span class="transport-tag">START</span>
+                  </button>
+                  <button class="pram-transport-btn" id="hw-stop" type="button" aria-label="Stop Playback">
+                    <span class="transport-tag">STOP</span>
+                    <span class="transport-icon-box">
+                      <span class="icon-stop-sq"></span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 下方：FAP / ACP 乘务员控制面板 + 右侧铭牌 ==================== -->
+        <section id="fap-row" class="fap-row">
+          <div id="fap-unit" class="fap-unit" aria-label="ARJ21 Forward Attendant Control Panel">
+            <!-- 顶部安装螺钉 -->
+            <span class="panel-edge-screw screw-top-1" aria-hidden="true"></span>
+            <span class="panel-edge-screw screw-top-2" aria-hidden="true"></span>
+
+            <!-- 第 1 组：CEILING LTS 旋钮 -->
+            <div class="ctrl-block ctrl-ceiling">
+              <div class="silk-title">CEILING LTS</div>
+              <div class="rotary-wrap" id="rotary-ceiling" data-rotary="ceiling" role="button" tabindex="0" aria-label="CEILING LTS Rotary Switch">
+                <button type="button" class="rotary-tick tick-off" data-rotary-target="ceiling" data-pos="0">OFF</button>
+                <button type="button" class="rotary-tick tick-dim1" data-rotary-target="ceiling" data-pos="1">DIM 1</button>
+                <button type="button" class="rotary-tick tick-dim2" data-rotary-target="ceiling" data-pos="2">DIM 2</button>
+                <button type="button" class="rotary-tick tick-brt" data-rotary-target="ceiling" data-pos="3">BRT</button>
+                <div class="rotary-knob-base">
+                  <div class="rotary-knob-pointer" id="knob-ceiling">
+                    <span class="knob-white-bar"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 2 组：SIDEWALL LTS 旋钮 -->
+            <div class="ctrl-block ctrl-sidewall">
+              <div class="silk-title">SIDEWALL LTS</div>
+              <div class="rotary-wrap" id="rotary-sidewall" data-rotary="sidewall" role="button" tabindex="0" aria-label="SIDEWALL LTS Rotary Switch">
+                <button type="button" class="rotary-tick tick-off" data-rotary-target="sidewall" data-pos="0">OFF</button>
+                <button type="button" class="rotary-tick tick-dim1" data-rotary-target="sidewall" data-pos="1">DIM 1</button>
+                <button type="button" class="rotary-tick tick-dim2" data-rotary-target="sidewall" data-pos="2">DIM 2</button>
+                <button type="button" class="rotary-tick tick-brt" data-rotary-target="sidewall" data-pos="3">BRT</button>
+                <div class="rotary-knob-base">
+                  <div class="rotary-knob-pointer" id="knob-sidewall">
+                    <span class="knob-white-bar"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 3 组：EMER 应急灯带红色防误触掀盖开关 -->
+            <div class="ctrl-block ctrl-emer">
+              <div class="silk-title">EMER</div>
+              <div class="emer-housing" id="emer-housing">
+                <div class="emer-label emer-label-top">ON</div>
+                <div class="emer-label emer-label-mid">ARM</div>
+                <div class="emer-label emer-label-bot">NORMAL</div>
+
+                <!-- 内部三档拨动开关 -->
+                <div class="emer-switch-well">
+                  <button type="button" class="emer-pos-zone" data-emer-pos="ON" aria-label="EMER ON"></button>
+                  <button type="button" class="emer-pos-zone" data-emer-pos="ARM" aria-label="EMER ARM"></button>
+                  <button type="button" class="emer-pos-zone" data-emer-pos="NORMAL" aria-label="EMER NORMAL"></button>
+                  <div class="emer-toggle-bat" id="emer-toggle-bat"></div>
+                </div>
+
+                <!-- 红色防误触保护盖 -->
+                <button type="button" class="emer-red-guard" id="emer-red-guard" aria-label="EMER Switch Guard">
+                  <span class="guard-hinge"></span>
+                  <span class="guard-body"></span>
+                  <span class="guard-tip"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 第 4 组：ENTRANCE LTS 白色三档翘板开关 -->
+            <div class="ctrl-block ctrl-entrance">
+              <div class="silk-title">ENTRANCE LTS</div>
+              <div class="rocker-assembly">
+                <span class="mini-screw screw-r-top" aria-hidden="true"></span>
+                <div class="rocker-body" id="rocker-entrance" data-rocker="entrance" data-state="OFF">
+                  <button type="button" class="rocker-hit hit-top" data-rocker-target="entrance" data-pos="DIM" aria-label="Entrance Lights DIM"></button>
+                  <button type="button" class="rocker-hit hit-mid" data-rocker-target="entrance" data-pos="OFF" aria-label="Entrance Lights OFF"></button>
+                  <button type="button" class="rocker-hit hit-bot" data-rocker-target="entrance" data-pos="BRT" aria-label="Entrance Lights BRT"></button>
+                  <div class="rocker-paddle"></div>
+                </div>
+                <span class="mini-screw screw-r-bot" aria-hidden="true"></span>
+                <div class="rocker-labels">
+                  <button type="button" class="rocker-lbl" data-rocker-target="entrance" data-pos="DIM">DIM</button>
+                  <button type="button" class="rocker-lbl" data-rocker-target="entrance" data-pos="OFF">OFF</button>
+                  <button type="button" class="rocker-lbl" data-rocker-target="entrance" data-pos="BRT">BRT</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 5 组：GALLEY LTS 白色三档翘板开关 -->
+            <div class="ctrl-block ctrl-galley">
+              <div class="silk-title">GALLEY LTS</div>
+              <div class="rocker-assembly">
+                <span class="mini-screw screw-r-top" aria-hidden="true"></span>
+                <div class="rocker-body" id="rocker-galley" data-rocker="galley" data-state="OFF">
+                  <button type="button" class="rocker-hit hit-top" data-rocker-target="galley" data-pos="DIM" aria-label="Galley Lights DIM"></button>
+                  <button type="button" class="rocker-hit hit-mid" data-rocker-target="galley" data-pos="OFF" aria-label="Galley Lights OFF"></button>
+                  <button type="button" class="rocker-hit hit-bot" data-rocker-target="galley" data-pos="BRT" aria-label="Galley Lights BRT"></button>
+                  <div class="rocker-paddle"></div>
+                </div>
+                <span class="mini-screw screw-r-bot" aria-hidden="true"></span>
+                <div class="rocker-labels">
+                  <button type="button" class="rocker-lbl" data-rocker-target="galley" data-pos="DIM">DIM</button>
+                  <button type="button" class="rocker-lbl" data-rocker-target="galley" data-pos="OFF">OFF</button>
+                  <button type="button" class="rocker-lbl" data-rocker-target="galley" data-pos="BRT">BRT</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 6 组：AIR COM. CON. (GSE / SENSOR / MANUAL) 金属拨动开关 -->
+            <div class="ctrl-block ctrl-aircom-con">
+              <div class="etched-box aircom-box">
+                <div class="silk-title">AIR COM. CON.</div>
+                <div class="silk-sub">GSE</div>
+                <div class="metal-toggle-wrap">
+                  <button type="button" class="metal-toggle-btn" id="btn-aircom-toggle" aria-label="AIR COM. CON. Toggle">
+                    <span class="metal-nut"></span>
+                    <span class="metal-bat" id="aircom-bat"></span>
+                  </button>
+                  <span class="aircom-lbl-side">SENSOR</span>
+                </div>
+                <div class="silk-sub aircom-lbl-bot">MANUAL</div>
+              </div>
+            </div>
+
+            <!-- 第 7 组：WATER / WASTE STATUS 拉丝金属独立模块 -->
+            <div class="ctrl-block ctrl-water-waste">
+              <div class="water-plate">
+                <div class="water-plate-title">WATER / WASTE STATUS</div>
+                <div class="water-plate-body">
+                  <div class="waste-test-col">
+                    <button type="button" class="waste-test-btn" id="btn-waste-test" aria-label="PRESS FOR WASTE TEST">
+                      <span class="waste-btn-lamp" id="waste-btn-lamp"></span>
+                    </button>
+                    <div class="water-plate-caption">PRESS FOR<br />WASTE TEST</div>
+                  </div>
+                  <div class="water-gauge-col">
+                    <div class="water-gauge-row">
+                      <div class="water-led-bar" id="water-led-bar" aria-label="Water Tank Quantity LED Bar">
+                        <span class="w-seg" data-seg="8"></span>
+                        <span class="w-seg" data-seg="7"></span>
+                        <span class="w-seg" data-seg="6"></span>
+                        <span class="w-seg" data-seg="5"></span>
+                        <span class="w-seg" data-seg="4"></span>
+                        <span class="w-seg" data-seg="3"></span>
+                        <span class="w-seg" data-seg="2"></span>
+                        <span class="w-seg" data-seg="1"></span>
+                      </div>
+                      <div class="water-scale-labels">
+                        <span>FULL</span>
+                        <span>3/4</span>
+                        <span>1/2</span>
+                        <span>1/4</span>
+                      </div>
+                    </div>
+                    <div class="water-plate-caption">WATER TANK<br />QUANTITY</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 8 组：中右竖排 5 颗黑色方键 -->
+            <div class="ctrl-block ctrl-pushbuttons">
+              <div class="pb-item">
+                <div class="pb-label">NO USE</div>
+                <button type="button" class="pb-key" id="pb-nouse1" data-pb="nouse1" aria-label="NO USE 1"></button>
+              </div>
+              <div class="pb-item">
+                <div class="pb-label">NO USE</div>
+                <button type="button" class="pb-key" id="pb-nouse2" data-pb="nouse2" aria-label="NO USE 2"></button>
+              </div>
+              <div class="pb-item">
+                <div class="pb-label">ATT LTS</div>
+                <button type="button" class="pb-key" id="pb-attlts" data-pb="attLts" aria-label="ATT LTS">
+                  <span class="pb-legend">ON</span>
+                </button>
+              </div>
+              <div class="pb-item">
+                <div class="pb-label">PASS PWR</div>
+                <button type="button" class="pb-key" id="pb-passpwr" data-pb="passPwr" aria-label="PASS PWR">
+                  <span class="pb-legend always-dim">ON</span>
+                </button>
+              </div>
+              <div class="pb-item">
+                <div class="pb-label pb-label-two">READING LT<br />TEST</div>
+                <button type="button" class="pb-key" id="pb-readingtest" data-pb="readingTest" aria-label="READING LT TEST">
+                  <span class="pb-legend">TEST</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 第 9 组：AIR COM. GSE 金属防尘航插 + 不锈钢防丢钢丝绳（纯展示） -->
+            <div class="ctrl-block ctrl-gse-port" aria-label="AIR COM. GSE Connector (Display Only)">
+              <div class="silk-title gse-title">AIR COM. GSE</div>
+              <svg viewBox="0 0 180 180" class="gse-svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="gseMetal" cx="38%" cy="32%" r="68%">
+                    <stop offset="0%" stop-color="#dfe1e4" />
+                    <stop offset="48%" stop-color="#9ca0a5" />
+                    <stop offset="85%" stop-color="#6e7277" />
+                    <stop offset="100%" stop-color="#4e5257" />
+                  </radialGradient>
+                  <radialGradient id="gseCap" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#cfd2d6" />
+                    <stop offset="55%" stop-color="#8b8f94" />
+                    <stop offset="100%" stop-color="#55595e" />
+                  </radialGradient>
+                </defs>
+                <!-- 4 颗角螺钉 -->
+                <g fill="#c2c5c8" stroke="#6f7378" stroke-width="1.2">
+                  <circle cx="38" cy="40" r="6" /><path d="M35 40h6M38 37v6" stroke="#555" stroke-width="1.3"/>
+                  <circle cx="144" cy="40" r="6" /><path d="M141 40h6M144 37v6" stroke="#555" stroke-width="1.3"/>
+                  <circle cx="38" cy="144" r="6" /><path d="M35 144h6M38 141v6" stroke="#555" stroke-width="1.3"/>
+                  <circle cx="144" cy="144" r="6" /><path d="M141 144h6M144 141v6" stroke="#555" stroke-width="1.3"/>
+                </g>
+                <!-- 航插底座环 -->
+                <circle cx="91" cy="92" r="36" fill="url(#gseMetal)" stroke="#585c61" stroke-width="2" />
+                <circle cx="91" cy="92" r="28" fill="url(#gseCap)" stroke="#484b50" stroke-width="2" />
+                <circle cx="91" cy="92" r="10" fill="#d8dbde" stroke="#5e6268" stroke-width="1.6" />
+                <!-- 防丢钢丝绳 -->
+                <path d="M 65 56 C 12 72, -16 146, 30 164 C 66 176, 88 134, 91 102"
+                      fill="none" stroke="#676c72" stroke-width="3.2" stroke-dasharray="3 1.5" stroke-linecap="round" />
+                <path d="M 65 56 C 12 72, -16 146, 30 164 C 66 176, 88 134, 91 102"
+                      fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-linecap="round" />
+                <circle cx="65" cy="56" r="5" fill="#b4b8bc" stroke="#5a5e63" stroke-width="1.2" />
+              </svg>
+            </div>
+
+            <!-- 第 10 组：PA MIC 4芯 XLR 卡农广播话筒接口（纯展示） -->
+            <div class="ctrl-block ctrl-pamic-port" aria-label="PA MIC Connector (Display Only)">
+              <div class="silk-title">PA MIC</div>
+              <svg viewBox="0 0 110 110" class="pamic-svg" aria-hidden="true">
+                <!-- 顶部金属释放卡扣 -->
+                <rect x="43" y="6" width="24" height="14" rx="4" fill="#9ea3a8" stroke="#4d5156" stroke-width="1.5" />
+                <!-- 黑色 XLR 主体 -->
+                <circle cx="55" cy="58" r="34" fill="#181b20" stroke="#363a42" stroke-width="2.5" />
+                <circle cx="55" cy="58" r="25" fill="#0d0f12" stroke="#2d3138" stroke-width="1.8" />
+                <!-- 4 个插孔 -->
+                <circle cx="44" cy="48" r="4.2" fill="#2a2e35" stroke="#595e68" stroke-width="1" />
+                <circle cx="66" cy="48" r="4.2" fill="#2a2e35" stroke="#595e68" stroke-width="1" />
+                <circle cx="44" cy="68" r="4.2" fill="#2a2e35" stroke="#595e68" stroke-width="1" />
+                <circle cx="66" cy="68" r="4.2" fill="#2a2e35" stroke="#595e68" stroke-width="1" />
+                <!-- 对角固定螺钉 -->
+                <circle cx="24" cy="24" r="5.5" fill="#c7cacd" stroke="#666a70" stroke-width="1.2" />
+                <path d="M21.5 24h5M24 21.5v5" stroke="#4e5258" stroke-width="1.2" />
+                <circle cx="86" cy="92" r="5.5" fill="#c7cacd" stroke="#666a70" stroke-width="1.2" />
+                <path d="M83.5 92h5M86 89.5v5" stroke="#4e5258" stroke-width="1.2" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- 右侧经典拉丝金属铭牌（装饰还原实机环境） -->
+          <aside class="placard-plate" aria-hidden="true">
+            <span class="placard-screw ps-tl"></span>
+            <span class="placard-screw ps-tr"></span>
+            <span class="placard-screw ps-bl"></span>
+            <span class="placard-screw ps-br"></span>
+            <div class="placard-zh">机组救生衣和<br />手电筒在下方</div>
+            <div class="placard-en">LIFE VEST FOR CREW<br />AND FLASHLIGHT<br />ARE BELOW</div>
+          </aside>
+        </section>
+
+        <!-- 底部非遮挡轻提示（仅提示状态变化，不盖住按键） -->
+        <div id="panel-toast" class="panel-toast hidden"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js?v=b13ee0c4"></script>
+</body>
+</html>
