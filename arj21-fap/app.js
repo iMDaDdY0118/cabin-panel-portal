@@ -5,9 +5,9 @@
   const ANNC_ITEMS = [
     { idx: 1, code: '01', name: 'Boarding', duration: 38 },
     { idx: 2, code: '02', name: 'Cabin Closing(Safety Instruction)', duration: 45 },
-    { idx: 3, code: '03', name: 'Safety Demonstration', duration: 120 },
+    { idx: 3, code: '03', name: 'Safety Demonstration', duration: 255 },
     { idx: 4, code: '04', name: 'Safety Check', duration: 32 },
-    { idx: 5, code: '05', name: 'Cabin Safety', duration: 40 },
+    { idx: 5, code: '05', name: 'Cabin Safety', duration: 69 },
     { idx: 6, code: '06', name: 'Exercises', duration: 55 },
     { idx: 7, code: '07', name: 'Duty Free Sale', duration: 42 },
     { idx: 8, code: '08', name: 'Upgrade', duration: 35 },
@@ -23,8 +23,8 @@
     { idx: 18, code: '18', name: 'Australia Quarantine', duration: 48 },
     { idx: 19, code: '19', name: 'Japan Quarantine', duration: 44 },
     { idx: 20, code: '20', name: 'Korea Quarantine', duration: 44 },
-    { idx: 21, code: '21', name: 'Turbulence', duration: 28 },
-    { idx: 22, code: '22', name: 'Turbulence', duration: 28 },
+    { idx: 21, code: '21', name: 'Turbulence', duration: 25 },
+    { idx: 22, code: '22', name: 'Turbulence', duration: 43 },
     { idx: 23, code: '23', name: 'Waiting for passengers', duration: 32 },
     { idx: 24, code: '24', name: 'Waiting for Landing Documents', duration: 34 },
     { idx: 25, code: '25', name: 'Pax Count', duration: 25 },
@@ -56,9 +56,9 @@
   ];
 
   const MUSIC_ITEMS = [
-    { idx: 1, name: 'Boarding Music', duration: 240 },
-    { idx: 2, name: 'Delay Music', duration: 210 },
-    { idx: 3, name: 'Landing Music', duration: 195 },
+    { idx: 1, name: 'Boarding Music', duration: 920 },
+    { idx: 2, name: 'Delay Music', duration: 780 },
+    { idx: 3, name: 'Landing Music', duration: 1501 },
   ];
 
   const DEMO_FLIGHTS = [
@@ -247,11 +247,12 @@
     }, ms);
   }
 
-  function formatMMSS(sec) {
+  function formatHHMMSS(sec) {
     const s = Math.max(0, Math.floor(sec));
-    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
     const r = String(s % 60).padStart(2, '0');
-    return `${m}:${r}`;
+    return `${h}:${m}:${r}`;
   }
 
   /* ==================== PRAM 播放引擎 ==================== */
@@ -260,13 +261,20 @@
       clearInterval(playTimer);
       playTimer = null;
     }
-    if (state.pram.playing) {
-      const prev = state.pram.playing.label;
+    const prevTrack = state.pram.playing;
+    if (prevTrack) {
+      const prev = prevTrack.label;
+      const returnPage = prevTrack.sourcePage || prevTrack.type || 'home';
       state.pram.playing = null;
+      if (state.pram.page === 'player') {
+        state.pram.page = returnPage;
+      }
       if (!silent) {
         addLog(`PRAM 停止播放: ${prev}`);
         showToast('PRAM 已停止播放');
       }
+    } else if (state.pram.page === 'player') {
+      state.pram.page = 'home';
     }
     renderPram();
     renderInstructor();
@@ -274,10 +282,18 @@
 
   function startPlayback() {
     const p = state.pram;
+    if (p.page === 'player' && p.playing) {
+      if (p.playing.paused) {
+        p.playing.paused = false;
+        addLog(`PRAM 继续播放: ${p.playing.label}`);
+        renderPram();
+      }
+      return;
+    }
     if (p.page === 'annc') {
       const item = ANNC_ITEMS[p.anncSelected] || ANNC_ITEMS[0];
       const label = `${item.code} ${item.name}`;
-      beginTrack({ type: 'annc', label, remaining: item.duration, total: item.duration });
+      beginTrack({ type: 'annc', sourcePage: 'annc', label, elapsed: 0, total: item.duration, paused: false });
       return;
     }
     if (p.page === 'music') {
@@ -285,15 +301,26 @@
         const first = MUSIC_ITEMS[0];
         beginTrack({
           type: 'music',
-          label: `ALL · ${first.name}`,
-          remaining: first.duration,
+          sourcePage: 'music',
+          label: first.name,
+          elapsed: 0,
           total: first.duration,
+          paused: false,
           playAll: true,
           trackIdx: 0,
         });
       } else {
         const item = MUSIC_ITEMS[p.musicSelected - 1] || MUSIC_ITEMS[0];
-        beginTrack({ type: 'music', label: item.name, remaining: item.duration, total: item.duration });
+        beginTrack({
+          type: 'music',
+          sourcePage: 'music',
+          label: item.name,
+          elapsed: 0,
+          total: item.duration,
+          paused: false,
+          playAll: false,
+          trackIdx: p.musicSelected - 1,
+        });
       }
       return;
     }
@@ -303,52 +330,110 @@
         return;
       }
       const item = DEMO_FLIGHTS[p.flightSelected] || DEMO_FLIGHTS[0];
-      beginTrack({ type: 'flight', label: item.name, remaining: item.duration, total: item.duration });
+      beginTrack({ type: 'flight', sourcePage: 'flight', label: item.name, elapsed: 0, total: item.duration, paused: false });
       return;
     }
     showToast('请先进入 ANNC / Music 选择播报内容');
   }
 
+  function stepPlayerTrack(delta) {
+    const pl = state.pram.playing;
+    if (!pl) return;
+    if (pl.type === 'annc') {
+      moveAnncSelection(delta);
+      const item = ANNC_ITEMS[state.pram.anncSelected] || ANNC_ITEMS[0];
+      beginTrack({ type: 'annc', sourcePage: 'annc', label: `${item.code} ${item.name}`, elapsed: 0, total: item.duration, paused: false });
+    } else if (pl.type === 'music') {
+      const nextIdx = (typeof pl.trackIdx === 'number' ? pl.trackIdx + delta + MUSIC_ITEMS.length : 0) % MUSIC_ITEMS.length;
+      state.pram.musicSelected = pl.playAll ? 0 : nextIdx + 1;
+      const next = MUSIC_ITEMS[nextIdx];
+      beginTrack({
+        type: 'music',
+        sourcePage: 'music',
+        label: next.name,
+        elapsed: 0,
+        total: next.duration,
+        paused: false,
+        playAll: pl.playAll,
+        trackIdx: nextIdx,
+      });
+    } else if (pl.type === 'flight' && state.pram.flightDemoEnabled) {
+      const nextIdx = (state.pram.flightSelected + delta + DEMO_FLIGHTS.length) % DEMO_FLIGHTS.length;
+      state.pram.flightSelected = nextIdx;
+      const next = DEMO_FLIGHTS[nextIdx];
+      beginTrack({ type: 'flight', sourcePage: 'flight', label: next.name, elapsed: 0, total: next.duration, paused: false });
+    }
+  }
+
   function beginTrack(track) {
-    stopPlayback(true);
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
     state.pram.playing = track;
+    state.pram.page = 'player';
     playPaChime();
     addLog(`PRAM 开始播放 [${track.type.toUpperCase()}]: ${track.label}`);
     renderPram();
     renderInstructor();
 
     playTimer = setInterval(() => {
-      if (!state.pram.playing) {
+      const pl = state.pram.playing;
+      if (!pl) {
         clearInterval(playTimer);
         playTimer = null;
         return;
       }
-      state.pram.playing.remaining -= 1;
-      if (state.pram.playing.remaining <= 0) {
-        if (state.pram.playing.playAll) {
-          const nextIdx = (state.pram.playing.trackIdx + 1) % MUSIC_ITEMS.length;
+      if (pl.paused) return;
+
+      pl.elapsed += 1;
+      if (pl.elapsed >= pl.total) {
+        if (pl.playAll) {
+          const nextIdx = (pl.trackIdx + 1) % MUSIC_ITEMS.length;
           const next = MUSIC_ITEMS[nextIdx];
           state.pram.playing = {
             type: 'music',
-            label: `ALL · ${next.name}`,
-            remaining: next.duration,
+            sourcePage: 'music',
+            label: next.name,
+            elapsed: 0,
             total: next.duration,
+            paused: false,
             playAll: true,
             trackIdx: nextIdx,
           };
           addLog(`PRAM 顺序切换音乐: ${next.name}`);
+          renderPram();
         } else {
-          const finished = state.pram.playing.label;
+          const finished = pl.label;
+          const returnPage = pl.sourcePage || pl.type || 'home';
           state.pram.playing = null;
+          if (state.pram.page === 'player') {
+            state.pram.page = returnPage;
+          }
           clearInterval(playTimer);
           playTimer = null;
           addLog(`PRAM 播放完成: ${finished}`);
+          renderPram();
         }
+        renderInstructor();
+        return;
       }
+
+      updatePlayerProgressDom();
       renderPramPlayingPill();
-      renderPramHardwareLeds();
-      renderInstructor();
     }, 1000);
+  }
+
+  function updatePlayerProgressDom() {
+    const pl = state.pram.playing;
+    if (!pl || state.pram.page !== 'player') return;
+    const elapsedEl = document.getElementById('pram-player-elapsed');
+    const barEl = document.getElementById('pram-player-progress');
+    if (elapsedEl) elapsedEl.textContent = formatHHMMSS(pl.elapsed);
+    if (barEl) {
+      const pct = pl.total > 0 ? Math.min(100, (pl.elapsed / pl.total) * 100) : 0;
+      barEl.style.width = `${pct.toFixed(2)}%`;
+    }
   }
 
   /* ==================== PRAM 页面渲染 ==================== */
@@ -364,6 +449,8 @@
       el.pramLcd.innerHTML = renderPramMusicHtml();
     } else if (p.page === 'flight') {
       el.pramLcd.innerHTML = renderPramFlightHtml();
+    } else if (p.page === 'player') {
+      el.pramLcd.innerHTML = renderPramPlayerHtml();
     } else if (p.page === 'settings') {
       el.pramLcd.innerHTML = renderPramSettingsHtml();
     } else if (p.page === 'system') {
@@ -503,6 +590,13 @@
           ).join('')}
           <div class="pram-row" style="pointer-events:none;opacity:0.35;"></div>
         </div>
+        <div class="pram-scrollbar">
+          <button type="button" class="pram-scroll-btn" disabled>▲</button>
+          <div class="pram-scroll-track">
+            <div class="pram-scroll-thumb" style="top:0%;height:100%;"></div>
+          </div>
+          <button type="button" class="pram-scroll-btn" disabled>▼</button>
+        </div>
       </div>
       ${renderNumBarHtml()}
     `;
@@ -597,15 +691,87 @@
     `;
   }
 
+  function renderPramPlayerHtml() {
+    const p = state.pram;
+    const pl = p.playing;
+    if (!pl) {
+      return renderPramHomeHtml();
+    }
+    const returnTarget = pl.sourcePage || pl.type || 'home';
+    const pct = pl.total > 0 ? Math.min(100, (pl.elapsed / pl.total) * 100) : 0;
+    const isMusic = pl.type === 'music';
+    const isFlight = pl.type === 'flight';
+    const badgeLabel = isMusic ? 'Music' : isFlight ? 'Flight' : 'ANNC';
+    const badgeSvg = isMusic
+      ? `<svg viewBox="0 0 48 48" fill="none">
+           <path d="M20 33V13l17-3v19" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+           <circle cx="15.5" cy="34" r="4.8" fill="#ffffff"/>
+           <circle cx="32.5" cy="30.5" r="4.8" fill="#ffffff"/>
+         </svg>`
+      : isFlight
+      ? `<svg viewBox="0 0 48 48" fill="none">
+           <circle cx="24" cy="24" r="17" stroke="#ffffff" stroke-width="2.6"/>
+           <path d="M14 27l9-4 5-10 3 1-3 9 7 2-1 3-7-1-3 7-3-1 2-7-8 3-1-2z" fill="#ffffff"/>
+         </svg>`
+      : `<svg viewBox="0 0 48 48" fill="none">
+           <path d="M10 19h7l10-7v24l-10-7h-7v-10z" fill="#ffffff"/>
+           <path d="M31 18c3 2.6 3 9.4 0 12M36 14c4.5 4.2 4.5 15.8 0 20" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+         </svg>`;
+
+    return `
+      <div class="pram-topbar">
+        <button type="button" class="pram-top-btn" data-pram-nav="${returnTarget}">返回</button>
+        <div class="pram-top-title">播放器</div>
+        <div class="pram-top-spacer"></div>
+      </div>
+      <div class="pram-player-body">
+        <div class="pram-player-main">
+          <div class="pram-player-badge">
+            ${badgeSvg}
+            <span>${badgeLabel}</span>
+          </div>
+          <div class="pram-player-info">
+            <div class="pram-player-title">${pl.label}</div>
+            <div class="pram-player-controls">
+              <button type="button" class="pram-ctl-btn" data-player-ctl="prev" aria-label="Previous">|◄◄</button>
+              <button type="button" class="pram-ctl-btn is-primary" data-player-ctl="toggle" aria-label="Play or Pause">${pl.paused ? '►' : '❚❚'}</button>
+              <button type="button" class="pram-ctl-btn" data-player-ctl="next" aria-label="Next">►►|</button>
+            </div>
+          </div>
+        </div>
+        <div class="pram-player-status">
+          <div class="pram-progress-row">
+            <span id="pram-player-elapsed" class="pram-time-lbl">${formatHHMMSS(pl.elapsed)}</span>
+            <div class="pram-bar-track">
+              <div id="pram-player-progress" class="pram-bar-fill" style="width:${pct.toFixed(2)}%;"></div>
+            </div>
+            <span class="pram-time-lbl">${formatHHMMSS(pl.total)}</span>
+          </div>
+          <div class="pram-vol-row">
+            <span class="pram-vol-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none">
+                <path d="M4 9h4l5-4v14l-5-4H4V9z" fill="currentColor"/>
+                <path d="M16 8.5c1.8 1.5 1.8 5.5 0 7M19 6c2.8 2.6 2.8 9.4 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div class="pram-bar-track pram-vol-track" id="pram-player-vol-track" data-player-vol="1">
+              <div id="pram-player-vol-fill" class="pram-bar-fill pram-vol-fill" style="width:${p.volume}%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderPramPlayingPill() {
     if (!el.pramPlayingPill) return;
     const pl = state.pram.playing;
-    if (!pl) {
+    if (!pl || state.pram.page === 'player') {
       el.pramPlayingPill.classList.add('hidden');
       return;
     }
     el.pramPlayingPill.classList.remove('hidden');
-    el.pramPlayingPill.innerHTML = `<span>▶ ${pl.label}</span><span>${formatMMSS(pl.remaining)}</span>`;
+    el.pramPlayingPill.innerHTML = `<span>${pl.paused ? '❚❚' : '▶'} ${pl.label}</span><span>${formatHHMMSS(pl.elapsed)} / ${formatHHMMSS(pl.total)}</span>`;
   }
 
   function renderPramHardwareLeds() {
@@ -824,6 +990,33 @@
         return;
       }
 
+      const ctlBtn = e.target.closest('[data-player-ctl]');
+      if (ctlBtn && state.pram.playing) {
+        playTouchBeep();
+        const ctl = ctlBtn.dataset.playerCtl;
+        if (ctl === 'prev') stepPlayerTrack(-1);
+        else if (ctl === 'next') stepPlayerTrack(1);
+        else if (ctl === 'toggle') {
+          state.pram.playing.paused = !state.pram.playing.paused;
+          addLog(`PRAM ${state.pram.playing.paused ? '暂停' : '继续'}播放: ${state.pram.playing.label}`);
+          renderPram();
+        }
+        return;
+      }
+
+      const volTrack = e.target.closest('[data-player-vol]');
+      if (volTrack) {
+        const rect = volTrack.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        state.pram.volume = Math.round((ratio * 100) / 5) * 5;
+        playTouchBeep();
+        const fill = document.getElementById('pram-player-vol-fill');
+        if (fill) fill.style.width = `${state.pram.volume}%`;
+        addLog(`PRAM 音量滑块调整至 ${state.pram.volume}%`);
+        renderInstructor();
+        return;
+      }
+
       const anncRow = e.target.closest('[data-annc-idx]');
       if (anncRow) {
         playTouchBeep();
@@ -896,52 +1089,66 @@
     });
 
     // PRAM VOL +/-
-    el.hwVolUp.addEventListener('click', () => {
+    function adjustPramVolume(delta) {
       playHardkeyClick();
-      state.pram.volume = Math.min(100, state.pram.volume + 10);
+      state.pram.volume = Math.min(100, Math.max(0, state.pram.volume + delta));
+      const fill = document.getElementById('pram-player-vol-fill');
+      if (fill) fill.style.width = `${state.pram.volume}%`;
+      if (state.pram.page === 'settings') renderPram();
       addLog(`PRAM 音量调整至 ${state.pram.volume}%`);
       showToast(`PRAM VOLUME: ${state.pram.volume}%`, 1200);
-      renderPram();
       renderInstructor();
-    });
+    }
+    el.hwVolUp.addEventListener('click', () => adjustPramVolume(10));
+    el.hwVolDown.addEventListener('click', () => adjustPramVolume(-10));
 
-    el.hwVolDown.addEventListener('click', () => {
-      playHardkeyClick();
-      state.pram.volume = Math.max(0, state.pram.volume - 10);
-      addLog(`PRAM 音量调整至 ${state.pram.volume}%`);
-      showToast(`PRAM VOLUME: ${state.pram.volume}%`, 1200);
-      renderPram();
-      renderInstructor();
-    });
-
-    // PRAM 十字方向键
-    el.hwDpadUp.addEventListener('click', () => {
-      playHardkeyClick();
-      if (state.pram.page === 'annc') moveAnncSelection(-1);
-      else if (state.pram.page === 'music') {
-        state.pram.musicSelected = Math.max(0, state.pram.musicSelected - 1);
+    // PRAM 十字方向键（▲/▼ 支持单击与长按连续快速滚动）
+    function stepListFocus(delta) {
+      if (state.pram.page === 'annc') {
+        moveAnncSelection(delta);
+      } else if (state.pram.page === 'music') {
+        state.pram.musicSelected = Math.min(MUSIC_ITEMS.length, Math.max(0, state.pram.musicSelected + delta));
         renderPram();
       } else if (state.pram.page === 'flight' && state.pram.flightDemoEnabled) {
-        state.pram.flightSelected = Math.max(0, state.pram.flightSelected - 1);
+        state.pram.flightSelected = Math.min(DEMO_FLIGHTS.length - 1, Math.max(0, state.pram.flightSelected + delta));
         renderPram();
       }
-    });
+    }
 
-    el.hwDpadDown.addEventListener('click', () => {
-      playHardkeyClick();
-      if (state.pram.page === 'annc') moveAnncSelection(1);
-      else if (state.pram.page === 'music') {
-        state.pram.musicSelected = Math.min(MUSIC_ITEMS.length, state.pram.musicSelected + 1);
-        renderPram();
-      } else if (state.pram.page === 'flight' && state.pram.flightDemoEnabled) {
-        state.pram.flightSelected = Math.min(DEMO_FLIGHTS.length - 1, state.pram.flightSelected + 1);
-        renderPram();
-      }
-    });
+    function bindRepeatableDpad(btn, delta) {
+      let holdTimer = null;
+      let repeatTimer = null;
+      const clearTimers = () => {
+        if (holdTimer) clearTimeout(holdTimer);
+        if (repeatTimer) clearInterval(repeatTimer);
+        holdTimer = null;
+        repeatTimer = null;
+      };
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        clearTimers();
+        playHardkeyClick();
+        stepListFocus(delta);
+        holdTimer = setTimeout(() => {
+          repeatTimer = setInterval(() => {
+            stepListFocus(delta);
+          }, 105);
+        }, 320);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((evt) => {
+        btn.addEventListener(evt, clearTimers);
+      });
+    }
+
+    bindRepeatableDpad(el.hwDpadUp, -1);
+    bindRepeatableDpad(el.hwDpadDown, 1);
 
     el.hwDpadLeft.addEventListener('click', () => {
       playHardkeyClick();
-      if (state.pram.page !== 'home') {
+      if (state.pram.page === 'player' && state.pram.playing) {
+        state.pram.page = state.pram.playing.sourcePage || 'home';
+        renderPram();
+      } else if (state.pram.page !== 'home') {
         state.pram.page = 'home';
         renderPram();
       }

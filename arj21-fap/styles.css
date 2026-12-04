@@ -436,12 +436,12 @@ html, body {
   letter-spacing: 0.03em;
 }
 
-/* 3. ANNC / Music 列表体 */
+/* 3. ANNC / Music 列表体（白底/浅灰斑马纹 + 亮蓝选中高亮） */
 .pram-list-area {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  background: linear-gradient(180deg, #7492be 0%, #5878ab 100%);
+  background: #e6edf7;
 }
 
 .pram-list-rows {
@@ -457,32 +457,32 @@ html, body {
   align-items: center;
   justify-content: space-between;
   padding: 0 1.4cqw 0 1.6cqw;
-  border-bottom: 1px solid rgba(30, 56, 102, 0.35);
+  border-bottom: 1px solid rgba(110, 140, 185, 0.35);
   font-size: 2.15cqw;
-  color: #0e1c33;
+  color: #10203a;
   font-weight: 600;
   cursor: pointer;
-  background: linear-gradient(180deg, rgba(162, 184, 218, 0.42) 0%, rgba(130, 158, 200, 0.32) 100%);
+  background: #f5f8fc;
   min-height: 0;
   gap: 1cqw;
 }
 
 .pram-row:nth-child(even) {
-  background: linear-gradient(180deg, rgba(138, 164, 204, 0.38) 0%, rgba(114, 144, 190, 0.32) 100%);
+  background: #e2eaf5;
 }
 
 .pram-row.selected {
-  background: linear-gradient(180deg, #1651b5 0%, #093585 100%);
+  background: linear-gradient(180deg, #2176e8 0%, #0d4fb8 100%);
   color: #ffffff;
 }
 
 .pram-row.play-all-row {
-  background: linear-gradient(180deg, #2d5ea8 0%, #1c4485 100%);
-  color: #dcebff;
+  background: linear-gradient(180deg, #d7e5f7 0%, #c6daf3 100%);
+  color: #0e2a5c;
   font-weight: 700;
 }
 .pram-row.play-all-row.selected {
-  background: linear-gradient(180deg, #1b65d6 0%, #0d4399 100%);
+  background: linear-gradient(180deg, #2176e8 0%, #0d4fb8 100%);
   color: #ffffff;
 }
 
@@ -649,6 +649,177 @@ html, body {
 }
 .pram-sys-kv strong {
   color: #9bf6b2;
+}
+
+/* 6. 独立播放器视图（播放器） */
+.pram-top-spacer {
+  width: 9cqw;
+}
+
+.pram-player-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.4cqw 2.6cqw 2cqw;
+  background: linear-gradient(180deg, #f3f6fb 0%, #e4ebf5 55%, #d6e0ef 100%);
+  color: #132544;
+}
+
+.pram-player-main {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 2.6cqw;
+  min-height: 0;
+}
+
+.pram-player-badge {
+  flex: 0 0 auto;
+  width: 15.5cqw;
+  height: 15.5cqw;
+  border-radius: 1.6cqw;
+  background: linear-gradient(160deg, #4b8fe8 0%, #1f5ec2 60%, #123e8f 100%);
+  border: 0.25cqw solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0.5cqw 1.2cqw rgba(16, 52, 118, 0.35), inset 0 0.2cqw 0.4cqw rgba(255, 255, 255, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7cqw;
+  color: #ffffff;
+}
+
+.pram-player-badge svg {
+  width: 7.4cqw;
+  height: 7.4cqw;
+}
+
+.pram-player-badge span {
+  font-size: 2.15cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pram-player-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.8cqw;
+  text-align: center;
+}
+
+.pram-player-title {
+  font-size: 2.45cqw;
+  font-weight: 700;
+  color: #10254a;
+  line-height: 1.28;
+  max-height: 2.6em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+.pram-player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.8cqw;
+}
+
+.pram-ctl-btn {
+  appearance: none;
+  border: 0.2cqw solid rgba(56, 124, 224, 0.45);
+  background: linear-gradient(180deg, #e7f1ff 0%, #c6defc 100%);
+  color: #2166cc;
+  border-radius: 1cqw;
+  padding: 0.55cqw 1.8cqw;
+  font-size: 2.2cqw;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0.2cqw 0.4cqw rgba(18, 56, 120, 0.16);
+}
+
+.pram-ctl-btn.is-primary {
+  background: linear-gradient(180deg, #5da0f5 0%, #2a6fd6 100%);
+  color: #ffffff;
+  border-color: #1d57b5;
+  padding: 0.65cqw 2.4cqw;
+}
+
+.pram-ctl-btn:active {
+  transform: scale(0.94);
+}
+
+.pram-player-status {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1cqw;
+  padding-top: 1.2cqw;
+  border-top: 1px solid rgba(36, 78, 148, 0.16);
+}
+
+.pram-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+}
+
+.pram-time-lbl {
+  flex: 0 0 auto;
+  font-family: Consolas, "SFMono-Regular", monospace;
+  font-size: 1.85cqw;
+  font-weight: 700;
+  color: #193768;
+}
+
+.pram-bar-track {
+  flex: 1 1 auto;
+  height: 1.65cqw;
+  border-radius: 0.9cqw;
+  background: #c7d5ea;
+  border: 0.16cqw solid #8aa6d4;
+  overflow: hidden;
+  box-shadow: inset 0 0.2cqw 0.4cqw rgba(12, 34, 72, 0.25);
+}
+
+.pram-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4b94f2 0%, #1c61cc 100%);
+  border-radius: 0.9cqw;
+  transition: width 0.25s linear;
+}
+
+.pram-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+}
+
+.pram-vol-icon {
+  flex: 0 0 auto;
+  width: 3cqw;
+  height: 3cqw;
+  color: #1d57b5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pram-vol-track {
+  cursor: pointer;
+}
+
+.pram-vol-fill {
+  transition: width 0.12s ease;
 }
 
 /* ---------- PRAM 下方物理薄膜按键区 ---------- */
