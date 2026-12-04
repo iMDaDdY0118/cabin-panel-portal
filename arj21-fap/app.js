@@ -96,7 +96,7 @@
         galley: 'OFF',
         emerGuardOpen: false,
         emerPos: 'ARM', // 'ON' | 'ARM' | 'NORMAL'
-        aircomMode: 'MANUAL', // 'MANUAL' | 'SENSOR'
+        aircomMode: 'SENSOR', // 'GSE' | 'SENSOR' | 'MANUAL'
         attLts: false,
         passPwr: true,
         readingTestActive: false,
@@ -862,12 +862,13 @@
     el.emerHousing.classList.toggle('guard-open', f.emerGuardOpen);
     el.emerHousing.dataset.emer = f.emerPos;
 
-    // 4. AIR COM. CON. 金属拨动开关
+    // 4. AIR COM. CON. 三位垂直拨动开关
+    el.btnAircomToggle.classList.toggle('is-gse', f.aircomMode === 'GSE');
     el.btnAircomToggle.classList.toggle('is-sensor', f.aircomMode === 'SENSOR');
-    const sensorLbl = document.querySelector('.aircom-lbl-side');
-    const manualLbl = document.querySelector('.aircom-lbl-bot');
-    if (sensorLbl) sensorLbl.classList.toggle('active-tick', f.aircomMode === 'SENSOR');
-    if (manualLbl) manualLbl.classList.toggle('active-tick', f.aircomMode === 'MANUAL');
+    el.btnAircomToggle.classList.toggle('is-manual', f.aircomMode === 'MANUAL');
+    document.querySelectorAll('[data-aircom-mode]').forEach((lbl) => {
+      lbl.classList.toggle('active-tick', lbl.dataset.aircomMode === f.aircomMode);
+    });
 
     // 5. WATER / WASTE STATUS LED 柱与测试键
     const litCount = f.waterPct === 0 ? 0 : Math.min(8, Math.max(1, Math.round((f.waterPct / 100) * 8)));
@@ -1260,14 +1261,24 @@
       });
     });
 
-    // ==================== AIR COM. CON. 金属拨动开关 ====================
-    el.btnAircomToggle.addEventListener('click', () => {
+    // ==================== AIR COM. CON. 三位垂直拨动开关 ====================
+    const AIRCOM_ORDER = ['GSE', 'SENSOR', 'MANUAL'];
+    const setAircomMode = (mode) => {
+      if (!AIRCOM_ORDER.includes(mode) || state.fap.aircomMode === mode) return;
       playRockerClick();
-      state.fap.aircomMode = state.fap.aircomMode === 'MANUAL' ? 'SENSOR' : 'MANUAL';
+      state.fap.aircomMode = mode;
       addLog(`AIR COM. CON. 切至 ${state.fap.aircomMode}`);
       showToast(`AIR COM. CON.: ${state.fap.aircomMode}`, 1300);
       renderFap();
       renderInstructor();
+    };
+    el.btnAircomToggle.addEventListener('click', () => {
+      const idx = AIRCOM_ORDER.indexOf(state.fap.aircomMode);
+      const next = AIRCOM_ORDER[(idx < 0 ? 1 : idx + 1) % AIRCOM_ORDER.length];
+      setAircomMode(next);
+    });
+    document.querySelectorAll('[data-aircom-mode]').forEach((lbl) => {
+      lbl.addEventListener('click', () => setAircomMode(lbl.dataset.aircomMode));
     });
 
     // ==================== WATER / WASTE TEST ====================

@@ -1551,15 +1551,16 @@ html, body {
   position: relative;
   width: 100%;
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  min-height: 0;
 }
 
 .metal-toggle-btn {
-  position: relative;
-  width: 6.4cqw;
-  height: 6.4cqw;
+  position: absolute;
+  left: 6%;
+  top: 50%;
+  width: 6.2cqw;
+  height: 6.2cqw;
+  margin-top: -3.1cqw;
   border-radius: 50%;
   border: none;
   background: radial-gradient(circle at 38% 35%, #d6d9dc 0%, #8a8e94 60%, #4d5156 100%);
@@ -1576,31 +1577,71 @@ html, body {
 
 .metal-bat {
   position: absolute;
-  left: 37%;
-  top: 22%;
-  width: 26%;
-  height: 78%;
-  border-radius: 1cqw;
-  background: linear-gradient(90deg, #9fa4aa 0%, #f1f3f6 45%, #696d73 100%);
-  box-shadow: 0 0.5cqw 0.9cqw rgba(0, 0, 0, 0.45);
-  transform-origin: 50% 28%;
-  transition: transform 0.16s ease;
-  transform: rotate(18deg) translateY(8%);
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  height: 30%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 38% 32%, #ffffff 0%, #d4d8de 45%, #7c8188 85%, #4a4e54 100%);
+  box-shadow: 0 0.45cqw 0.85cqw rgba(0, 0, 0, 0.55), inset 0 0.15cqw 0.25cqw rgba(255, 255, 255, 0.85);
+  transform: translate(-50%, -50%);
+  transition: top 0.16s ease, height 0.16s ease, width 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
+/* 上位：拨杆笔直向上扳（12 点钟方向，伸出底座上沿） */
+.metal-toggle-btn.is-gse .metal-bat {
+  top: -12%;
+  width: 28%;
+  height: 76%;
+  transform: translate(-50%, 0);
+  background: linear-gradient(90deg, #8b9097 0%, #f5f7fa 42%, #b8bdc4 72%, #595d63 100%);
+  box-shadow: 0 0.55cqw 0.9cqw rgba(0, 0, 0, 0.5), inset 0 0.25cqw 0.35cqw rgba(255, 255, 255, 0.9);
+}
+
+/* 中位：拨杆正对观察者直立居中短圆头 */
 .metal-toggle-btn.is-sensor .metal-bat {
-  transform: rotate(-18deg) translateY(-35%);
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 38% 32%, #ffffff 0%, #d6dade 48%, #777c83 86%, #45494f 100%);
+  box-shadow: 0 0.35cqw 0.7cqw rgba(0, 0, 0, 0.55), inset 0 0.15cqw 0.25cqw rgba(255, 255, 255, 0.85);
 }
 
-.aircom-lbl-side {
-  position: absolute;
-  right: 2%;
-  font-size: 1.55cqw;
-  font-weight: 700;
-  color: #7b7e82;
+/* 下位：拨杆笔直向下扳（6 点钟方向，伸出底座下沿） */
+.metal-toggle-btn.is-manual .metal-bat {
+  top: 36%;
+  width: 28%;
+  height: 76%;
+  transform: translate(-50%, 0);
+  background: linear-gradient(90deg, #8b9097 0%, #f5f7fa 42%, #b8bdc4 72%, #595d63 100%);
+  box-shadow: 0 -0.25cqw 0.6cqw rgba(0, 0, 0, 0.35), 0 0.55cqw 0.9cqw rgba(0, 0, 0, 0.52), inset 0 -0.25cqw 0.35cqw rgba(255, 255, 255, 0.7);
 }
-.aircom-lbl-side.active-tick,
-.aircom-lbl-bot.active-tick {
+
+.aircom-pos {
+  position: absolute;
+  right: 0;
+  width: 48%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 1.4cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #7b7e82;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.aircom-pos-gse { top: 6%; }
+.aircom-pos-sensor { top: 50%; transform: translateY(-50%); }
+.aircom-pos-manual { bottom: 6%; }
+
+.aircom-pos.active-tick {
   color: #4b4e52;
 }
 
