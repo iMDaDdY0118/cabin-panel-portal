@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>A320 FAP 乘务员面板 1:1 数字仿真</title>
-  <link rel="stylesheet" href="styles.css?v=28451fb2" />
+  <link rel="stylesheet" href="styles.css?v=b4e49331" />
   <script src="../auth-guard.js"></script>
 </head>
 <body>
@@ -18,6 +18,7 @@
     <!-- 顶部极简控制条（不遮挡面板本体） -->
     <div class="floating-controls">
       <a href="../" class="pill-btn" style="text-decoration:none">← 返回总览</a>
+      <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
       <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
         <span class="pill-dot active"></span> 音效: 开
       </button>
@@ -221,8 +222,94 @@
         </div>
       </div>
     </main>
+
+    <!-- 学员操作说明弹窗 -->
+    <div id="guide-modal-overlay" class="guide-modal-overlay hidden" aria-hidden="true">
+      <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="guide-modal-header">
+          <div>
+            <h2 id="guide-modal-title">A320系列（A321系列、A319）FAP 操作说明</h2>
+            <p class="guide-modal-sub">乘务员面板学员快速操作指南（按钮名称与机载屏幕一致）</p>
+          </div>
+          <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="guide-modal-body">
+          <div class="guide-section">
+            <h3>一、面板布局与基本操作规则</h3>
+            <ul>
+              <li><strong>上方 LCD 触摸屏</strong>：左上角 <code>CAUT</code> 在烟雾或撤离告警时亮琥珀色；左下角 <code>Screen Off</code> 熄屏（首页时下方显示 <code>Cabin Ready</code>）；右下角 <code>Cabin Status</code> 随时返回首页；中间 Dock 栏分第 1、2 页（点 <code>◀</code> / <code>▶</code> 切换）。</li>
+              <li><strong>按键亮灯规律</strong>：LCD 触摸键激活时<strong>整键变绿</strong>；底部物理硬按键激活时底色保持深灰，<strong>仅文字变绿</strong>（<code>SCREEN 30sec. LOCK</code> 亮琥珀底光，<code>SMOKE RESET</code> 告警时红灯闪烁）。</li>
+              <li><strong>保护盖</strong>：底部硬按键默认有透明保护盖，<strong>须先点击掀开保护盖</strong>，硬按键才会响应；用完点击上方关闭条合上。</li>
+            </ul>
+          </div>
+
+          <div class="guide-section">
+            <h3>二、常见任务怎么点</h3>
+            <div class="guide-item">
+              <h4>1. 开关客舱灯光 / 调亮度 / 开阅读灯</h4>
+              <p>点底部第 1 页 <strong><code>Lights</code></strong> 进入 <code>CABIN LIGHTING</code>：</p>
+              <ul>
+                <li><strong>顶部总控</strong>：<code>Main On/Off</code>（主照明总开关）、<code>AISLE</code>（走廊灯）、<code>WDO</code>（舷窗灯）、<code>Hand Rail</code>（扶手灯，独立控制）、<code>R/L Set</code>（开启/允许阅读灯，常亮绿）、<code>R/L Reset</code>（瞬时闪绿并关闭 <code>R/L Set</code>）。</li>
+                <li><strong>分区调光</strong>：<code>FWD ENTRY</code>、<code>AFT ENTRY</code>、<code>FWD CABIN</code>、<code>AFT CABIN</code> 各有 <code>BRT</code> / <code>DIM 1</code> / <code>DIM 2</code>。</li>
+                <li><strong>单独关某区灯</strong>：<strong>再次点击该区当前已经亮绿的档位键</strong>，按键变灰即关闭该区灯光。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>2. 调节客舱温度 / 全部重置</h4>
+              <p>点底部第 1 页 <strong><code>Temp.</code></strong> 进入 <code>CABIN TEMPERATURE</code>：</p>
+              <ul>
+                <li>在右侧 <code>AREA SELECT</code> 点选 <strong><code>FWD</code></strong> 或 <strong><code>AFT</code></strong>。</li>
+                <li>用温度计旁 <strong><code>▲</code> / <code>▼</code></strong> 以 <code>0.5°C</code> 步进调温（<code>18.0°C</code> – <code>30.0°C</code>）；停手约 2 秒后蓝色液柱平缓过渡。</li>
+                <li>点右下角 <strong><code>Reset</code></strong>，前后客舱统一恢复为驾驶舱设定温度 <code>24.0°C</code>。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>3. 查看水量/污水量 / 复位水系统警告</h4>
+              <p>点底部第 1 页 <strong><code>Water/ Waste</code></strong>：左侧显示 <code>WASTE QUANTITY</code>（污水箱）与 <code>WATER QUANTITY</code>（饮用水箱）液位；点击 <strong><code>Reset Warn.</code></strong>（瞬时闪绿）可复位水系统警告。</p>
+            </div>
+
+            <div class="guide-item">
+              <h4>4. 重置旅客呼叫铃 / 抑制提示音 / 启用阅读灯与呼叫</h4>
+              <p>点底部第 1 页 <strong><code>Seat Setting</code></strong>：</p>
+              <ul>
+                <li>点 <code>CABIN SETTINGS</code> 中的 <strong><code>Call Reset</code></strong>（瞬时闪绿）清除全部旅客呼叫铃。</li>
+                <li>点 <strong><code>Chime Inhibit</code></strong> 抑制呼叫提示音。</li>
+                <li>在 <code>PASSENGER CALL</code> / <code>READING LIGHT</code> 中点 <strong><code>Select</code></strong> 启用对应权限。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>5. 查看舱门状态与确认 Cabin Ready</h4>
+              <ul>
+                <li>点 <strong><code>Doors/ Slides</code></strong> 查看 8 个舱门/翼上出口：<strong>绿色</strong>（<code>DOOR CLOSED &amp; ARMED</code>）、<strong>黄色</strong>（<code>SLIDE DISARMED</code>）、<strong>红色</strong>（<code>DOOR OPEN</code>）。该页与首页四栏为纯展示区，不可点击开关门。</li>
+                <li>点右下角 <strong><code>Cabin Status</code></strong> 回到首页，点左下角 <strong><code>Cabin Ready</code></strong>（亮绿）确认客舱准备就绪。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>6. 烟雾探测、系统信息与清洁锁屏</h4>
+              <ul>
+                <li><strong><code>Smoke Detect.</code></strong>：查看洗手间烟雾探测器；<strong><code>System Info</code></strong>：点右侧 <code>CIDS Intern.</code> 查看系统告警，<code>Ice Prot.</code> 查看防冰状态。</li>
+                <li><strong>熄屏</strong>：点左下角 <code>Screen Off</code>，轻触屏幕任意处唤醒。</li>
+                <li><strong>30 秒清洁锁屏</strong>：掀开底部保护盖 → 按硬按键 <strong><code>SCREEN 30sec. LOCK</code></strong>（亮琥珀底光），30 秒内锁屏方便擦拭，倒计时结束自动恢复。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>三、底部物理硬按键 &amp; Dock 第 2 页</h3>
+            <ul>
+              <li><strong>硬按键（掀开保护盖后操作）</strong>：<code>EMER</code>（红色应急呼叫）、<code>PED POWER</code>（座椅供电）、<code>LIGHTS MAIN ON/OFF</code>（主照明硬件开关）、<code>LAV MAINT</code>（洗手间维护）、<code>SCREEN 30sec. LOCK</code>（30 秒锁屏）、<code>EVAC CMD</code>（触发撤离告警）、<code>EVAC RESET</code>（复位撤离告警）、<code>SMOKE RESET</code>（复位烟雾告警）。</li>
+              <li><strong>Dock 第 2 页（点 <code>▶</code> 切换）</strong>：<code>FAP Set-up</code> 可调屏幕亮度、扬声器/耳机音量、触摸音开关及恢复默认；<code>SW Load.</code> 演示软件加载；<code>Cabin Prog.</code> / <code>Layout Select</code> / <code>Level Adjust</code> / <code>CIDS MCDU</code> 为维修权限页面。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="app.js?v=6046b6c8"></script>
+  <script src="app.js?v=8ab05253"></script>
 </body>
 </html>

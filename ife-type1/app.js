@@ -4027,6 +4027,41 @@
 
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 
+  const btnGuide = document.getElementById('btn-guide');
+  const guideOverlay = document.getElementById('guide-modal-overlay');
+  const btnCloseGuide = document.getElementById('btn-close-guide');
+  const toggleGuideModal = (open) => {
+    if (!guideOverlay) return;
+    guideOverlay.classList.toggle('hidden', !open);
+    guideOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) {
+      const body = guideOverlay.querySelector('.guide-modal-body');
+      if (body) body.scrollTop = 0;
+    }
+  };
+  if (btnGuide && guideOverlay) {
+    btnGuide.addEventListener('click', () => {
+      playTouchBeep();
+      toggleGuideModal(true);
+    });
+  }
+  if (btnCloseGuide) {
+    btnCloseGuide.addEventListener('click', () => {
+      playTouchBeep();
+      toggleGuideModal(false);
+    });
+  }
+  if (guideOverlay) {
+    guideOverlay.addEventListener('click', (e) => {
+      if (e.target === guideOverlay) toggleGuideModal(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !guideOverlay.classList.contains('hidden')) {
+        toggleGuideModal(false);
+      }
+    });
+  }
+
   // ==================== 启动初始化 ====================
   renderSoundUI();
   addLog('系统初始化完成（Panasonic eX3 CMT · MU515）');

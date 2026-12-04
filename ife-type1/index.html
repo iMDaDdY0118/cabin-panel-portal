@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>飞机娱乐系统（种类一）1:1 数字仿真教学系统</title>
-  <link rel="stylesheet" href="styles.css?v=24bbc059" />
+  <link rel="stylesheet" href="styles.css?v=1d80fa0e" />
   <script src="../auth-guard.js"></script>
 </head>
 <body>
@@ -18,6 +18,7 @@
     <!-- 顶部极简控制条（不遮挡面板本体） -->
     <div class="floating-controls">
       <a href="../" class="pill-btn" style="text-decoration:none">← 返回总览</a>
+      <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
       <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
         <span class="pill-dot active"></span> 音效: 开
       </button>
@@ -37,8 +38,79 @@
         </div>
       </div>
     </main>
+
+    <!-- 学员操作说明弹窗 -->
+    <div id="guide-modal-overlay" class="guide-modal-overlay hidden" aria-hidden="true">
+      <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="guide-modal-header">
+          <div>
+            <h2 id="guide-modal-title">Panasonic eX3 客舱娱乐系统（CMT）操作说明</h2>
+            <p class="guide-modal-sub">乘务员操作面板学员快速操作指南（按钮名称与机载屏幕一致）</p>
+          </div>
+          <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="guide-modal-body">
+          <div class="guide-section">
+            <h3>一、开机登录与开航（必经步骤）</h3>
+            <ul>
+              <li><strong>输入密码（<code>ENTER PASSWORD</code>）</strong>：<strong>仅支持屏幕虚拟键盘</strong>（物理键盘无效）。输入 <code>cea330</code>（不区分大小写）→ 点 <strong><code>LOGIN</code></strong> 或虚拟键盘 <strong><code>ENTER</code></strong> 进入开航页。</li>
+              <li><strong>开航设置（<code>OPEN FLIGHT</code>）</strong>：可直接点击预设航线（如 <code>MU515 from PVG to KIX</code>），或手动填写 <code>FLIGHT NUMBER</code> / <code>ORIGIN</code> / <code>DESTINATION</code> → 点右侧蓝色 <strong><code>OPEN FLIGHT</code></strong>，等待约 3 秒进入主界面。</li>
+            </ul>
+          </div>
+
+          <div class="guide-section">
+            <h3>二、主界面与常见任务怎么点</h3>
+            <div class="guide-item">
+              <h4>1. 播放/停止登机音乐（BOARDING MUSIC）</h4>
+              <p>点底部 <strong><code>PA</code></strong> → <strong><code>BOARDING MUSIC</code></strong> → 选中曲目 → 点右侧 <strong><code>PLAY</code></strong>；顶部出现迷你播放器后可调音量 <code>-</code> / <code>+</code> 或点 <strong><code>STOP</code></strong> 停止。</p>
+            </div>
+
+            <div class="guide-item">
+              <h4>2. 音频广播 / 视频广播 / 头顶视频</h4>
+              <ul>
+                <li><strong><code>AUDIO PA</code></strong>：右侧点 <code>LANGUAGE(S)</code> 选语种（默认 <code>CMN</code>），左侧选条目加入队列，点 <strong><code>PLAY NEXT</code></strong> 或 <strong><code>PLAY ALL</code></strong>。</li>
+                <li><strong><code>VIDEO PA</code></strong>：选中视频条目点 <strong><code>PLAY</code></strong>。</li>
+                <li><strong><code>OVERHEAD VIDEO</code></strong>：默认播放 <code>1.0 Map</code>，可选其他条目（如 <code>LIVE</code>）点 <strong><code>PLAY</code></strong> 切换。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>3. 重置座椅屏幕（SEAT RESET）</h4>
+              <ul>
+                <li>点底部 <strong><code>SEATS</code></strong> → <strong><code>SEAT RESET</code></strong>。</li>
+                <li>点 <code>ENTER SEAT NUMBER(S)</code> 用虚拟键盘输入座位号，或点右侧<strong>飞机图标</strong>在选座图点选座位/整舱。</li>
+                <li>点左侧蓝色 <strong><code>RESET</code></strong> → 选择 <strong><code>QUICK</code></strong>（约 180 秒）或 <strong><code>FULL</code></strong>（约 300 秒）并确认，右侧实时显示倒计时。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>4. 处理旅客呼唤铃（PSS）与座椅控制</h4>
+              <ul>
+                <li><strong><code>SEATS</code> → <code>PSS</code></strong>：有呼叫时显示红角标，点单条右侧 <strong><code>DISMISS</code></strong> 或右下角 <strong><code>DISMISS ALL</code></strong> 消除。</li>
+                <li><strong><code>SEATS</code> → <code>SEAT CONTROLS</code></strong>：选区域或座位，控制阅读灯、屏幕背光、PED 供电、耳机音量与屏幕亮度。</li>
+                <li><strong><code>SEATS</code> → <code>SEND MEDIA</code> / <code>PARENTAL BLOCK</code></strong>：向指定区域/座位发送媒体或设置内容分级屏蔽。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>5. 系统控制、客舱消息与 Wi-Fi</h4>
+              <ul>
+                <li><strong><code>SYSTEM</code></strong>：<code>MONITOR CONTROL</code>（头顶显示器开关）、<code>SERVICE CONTROL</code>（两舱各项娱乐服务开关）、<code>SYSTEM STATUS</code>（查看故障与日志）、<code>PED POWER</code>（按座位控制供电）、<code>MAP PREVIEW</code>（航图预览）。</li>
+                <li><strong><code>MESSAGES</code></strong>：<code>PASSENGER MESSAGES</code> 向整舱或指定座位发通知（可选预设或 <code>&lt;&lt;Custom Message&gt;&gt;</code>）；<code>CREW LOG</code> 记工作日志。</li>
+                <li><strong><code>CONNECTIVITY</code></strong>：查看 <code>Crew PEDs</code> / <code>Pax PEDs</code> 并开关客舱 <code>WI-FI</code>。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>三、顶部快捷按钮</h3>
+            <p>右上角 4 个圆钮分别为：<strong>扳手</strong>（维护界面）、<strong>锁</strong>（锁屏退回密码页）、<strong><code>?</code></strong>（当前页英文帮助）、<strong>网格</strong>（Quick Dashboard 快捷任务板）。</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="app.js?v=e5ce70d0"></script>
+  <script src="app.js?v=150a43f8"></script>
 </body>
 </html>
