@@ -651,7 +651,7 @@ html, body {
   color: #9bf6b2;
 }
 
-/* 6. 独立播放器视图（播放器） */
+/* 6. 独立播放器视图（1:1 对照实拍图） */
 .pram-top-spacer {
   width: 9cqw;
 }
@@ -662,42 +662,43 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 2.4cqw 2.6cqw 2cqw;
-  background: linear-gradient(180deg, #f3f6fb 0%, #e4ebf5 55%, #d6e0ef 100%);
-  color: #132544;
+  padding: 2cqw 2.4cqw 1.6cqw;
+  background: linear-gradient(180deg, #eff2f7 0%, #e1e6f0 55%, #d6dde9 100%);
+  color: #162238;
 }
 
 .pram-player-main {
   flex: 1 1 auto;
   display: flex;
   align-items: center;
-  gap: 2.6cqw;
+  gap: 2.2cqw;
   min-height: 0;
+  padding: 0 0.8cqw;
 }
 
 .pram-player-badge {
   flex: 0 0 auto;
-  width: 15.5cqw;
-  height: 15.5cqw;
-  border-radius: 1.6cqw;
-  background: linear-gradient(160deg, #4b8fe8 0%, #1f5ec2 60%, #123e8f 100%);
-  border: 0.25cqw solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 0.5cqw 1.2cqw rgba(16, 52, 118, 0.35), inset 0 0.2cqw 0.4cqw rgba(255, 255, 255, 0.45);
+  width: 14.5cqw;
+  height: 14.5cqw;
+  border-radius: 0.9cqw;
+  background: linear-gradient(160deg, #325496 0%, #142c61 58%, #0a1a42 100%);
+  border: 0.18cqw solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0.4cqw 1cqw rgba(10, 26, 66, 0.35), inset 0 0.2cqw 0.4cqw rgba(255, 255, 255, 0.35);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.7cqw;
+  gap: 0.6cqw;
   color: #ffffff;
 }
 
 .pram-player-badge svg {
-  width: 7.4cqw;
-  height: 7.4cqw;
+  width: 7.2cqw;
+  height: 7.2cqw;
 }
 
 .pram-player-badge span {
-  font-size: 2.15cqw;
+  font-size: 2.2cqw;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -709,14 +710,13 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.8cqw;
   text-align: center;
 }
 
 .pram-player-title {
-  font-size: 2.45cqw;
-  font-weight: 700;
-  color: #10254a;
+  font-size: 2.25cqw;
+  font-weight: 600;
+  color: #1a2436;
   line-height: 1.28;
   max-height: 2.6em;
   overflow: hidden;
@@ -727,88 +727,123 @@ html, body {
 }
 
 .pram-player-controls {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2.8cqw;
+  gap: 5.5cqw;
+  padding: 0.6cqw 0 0.8cqw;
 }
 
 .pram-ctl-btn {
   appearance: none;
-  border: 0.2cqw solid rgba(56, 124, 224, 0.45);
-  background: linear-gradient(180deg, #e7f1ff 0%, #c6defc 100%);
-  color: #2166cc;
-  border-radius: 1cqw;
-  padding: 0.55cqw 1.8cqw;
-  font-size: 2.2cqw;
-  font-weight: 800;
-  line-height: 1;
+  border: none;
+  background: transparent;
+  color: #6787bf;
+  padding: 0.3cqw 0.6cqw;
+  width: 5cqw;
+  height: 4.2cqw;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  box-shadow: 0 0.2cqw 0.4cqw rgba(18, 56, 120, 0.16);
+  transition: transform 0.08s, color 0.12s;
+}
+
+.pram-ctl-btn svg {
+  width: 100%;
+  height: 100%;
 }
 
 .pram-ctl-btn.is-primary {
-  background: linear-gradient(180deg, #5da0f5 0%, #2a6fd6 100%);
-  color: #ffffff;
-  border-color: #1d57b5;
-  padding: 0.65cqw 2.4cqw;
+  color: #5b7eb8;
+  width: 4.6cqw;
+  height: 4.6cqw;
+}
+
+.pram-ctl-btn:hover {
+  color: #2f5aa8;
 }
 
 .pram-ctl-btn:active {
-  transform: scale(0.94);
+  transform: scale(0.92);
 }
 
 .pram-player-status {
   flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
-  gap: 1.1cqw;
-  padding-top: 1.2cqw;
-  border-top: 1px solid rgba(36, 78, 148, 0.16);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2.4cqw;
+  padding-top: 0.6cqw;
 }
 
-.pram-progress-row {
+.pram-progress-col {
+  flex: 1.65 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55cqw;
+  min-width: 0;
+}
+
+.pram-time-row {
   display: flex;
   align-items: center;
-  gap: 1.3cqw;
+  justify-content: space-between;
 }
 
 .pram-time-lbl {
-  flex: 0 0 auto;
   font-family: Consolas, "SFMono-Regular", monospace;
-  font-size: 1.85cqw;
+  font-size: 1.5cqw;
   font-weight: 700;
-  color: #193768;
+  color: #364154;
 }
 
-.pram-bar-track {
-  flex: 1 1 auto;
-  height: 1.65cqw;
-  border-radius: 0.9cqw;
-  background: #c7d5ea;
-  border: 0.16cqw solid #8aa6d4;
-  overflow: hidden;
-  box-shadow: inset 0 0.2cqw 0.4cqw rgba(12, 34, 72, 0.25);
+.pram-vol-col {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  min-width: 0;
+  margin-top: -0.55cqw;
 }
 
-.pram-bar-fill {
+.pram-bar-track.pram-thin-track {
+  position: relative;
+  width: 100%;
+  height: 0.75cqw;
+  border-radius: 0.5cqw;
+  background: #a5aec0;
+  border: none;
+  overflow: visible;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.pram-thin-track .pram-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #4b94f2 0%, #1c61cc 100%);
-  border-radius: 0.9cqw;
+  background: linear-gradient(90deg, #4b83d6 0%, #2b62bd 100%);
+  border-radius: 0.5cqw;
   transition: width 0.25s linear;
 }
 
-.pram-vol-row {
-  display: flex;
-  align-items: center;
-  gap: 1.3cqw;
+.pram-bar-thumb {
+  position: absolute;
+  top: 50%;
+  width: 1.45cqw;
+  height: 1.45cqw;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #96bef7 0%, #3b74cc 70%, #1d4e9e 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: left 0.25s linear;
 }
 
 .pram-vol-icon {
   flex: 0 0 auto;
-  width: 3cqw;
-  height: 3cqw;
-  color: #1d57b5;
+  width: 2.8cqw;
+  height: 2.8cqw;
+  color: #4f79be;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -818,8 +853,9 @@ html, body {
   cursor: pointer;
 }
 
-.pram-vol-fill {
-  transition: width 0.12s ease;
+.pram-vol-fill,
+.pram-vol-track .pram-bar-thumb {
+  transition: width 0.12s ease, left 0.12s ease;
 }
 
 /* ---------- PRAM 下方物理薄膜按键区 ---------- */
@@ -1060,16 +1096,15 @@ html, body {
   line-height: 1.15;
 }
 
-/* ==================== 模块二：下方 FAP 乘务员控制面板 + 右侧铭牌 ==================== */
+/* ==================== 模块二：下方 FAP 乘务员控制面板 ==================== */
 .fap-row {
   position: absolute;
-  left: 3.4%;
+  left: 11%;
   top: 52.8%;
-  width: 93.2%;
+  width: 78%;
   height: 44.6%;
   display: flex;
   align-items: stretch;
-  gap: 1.8%;
   container-type: size;
 }
 

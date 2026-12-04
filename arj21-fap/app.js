@@ -429,11 +429,11 @@
     if (!pl || state.pram.page !== 'player') return;
     const elapsedEl = document.getElementById('pram-player-elapsed');
     const barEl = document.getElementById('pram-player-progress');
+    const thumbEl = document.getElementById('pram-player-thumb');
+    const pct = pl.total > 0 ? Math.min(100, (pl.elapsed / pl.total) * 100) : 0;
     if (elapsedEl) elapsedEl.textContent = formatHHMMSS(pl.elapsed);
-    if (barEl) {
-      const pct = pl.total > 0 ? Math.min(100, (pl.elapsed / pl.total) * 100) : 0;
-      barEl.style.width = `${pct.toFixed(2)}%`;
-    }
+    if (barEl) barEl.style.width = `${pct.toFixed(2)}%`;
+    if (thumbEl) thumbEl.style.left = `${pct.toFixed(2)}%`;
   }
 
   /* ==================== PRAM 页面渲染 ==================== */
@@ -732,30 +732,42 @@
           </div>
           <div class="pram-player-info">
             <div class="pram-player-title">${pl.label}</div>
-            <div class="pram-player-controls">
-              <button type="button" class="pram-ctl-btn" data-player-ctl="prev" aria-label="Previous">|◄◄</button>
-              <button type="button" class="pram-ctl-btn is-primary" data-player-ctl="toggle" aria-label="Play or Pause">${pl.paused ? '►' : '❚❚'}</button>
-              <button type="button" class="pram-ctl-btn" data-player-ctl="next" aria-label="Next">►►|</button>
-            </div>
           </div>
         </div>
+        <div class="pram-player-controls">
+          <button type="button" class="pram-ctl-btn" data-player-ctl="prev" aria-label="Previous">
+            <svg viewBox="0 0 28 22" fill="none"><path d="M4 3v16M15 4L6 11l9 7V4zM25 4l-9 7 9 7V4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>
+          </button>
+          <button type="button" class="pram-ctl-btn is-primary" data-player-ctl="toggle" aria-label="Play or Pause">
+            ${pl.paused
+              ? `<svg viewBox="0 0 24 24" fill="none"><path d="M6 4l14 8-14 8V4z" fill="currentColor"/></svg>`
+              : `<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="5" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1" fill="currentColor"/></svg>`}
+          </button>
+          <button type="button" class="pram-ctl-btn" data-player-ctl="next" aria-label="Next">
+            <svg viewBox="0 0 28 22" fill="none"><path d="M24 3v16M13 4l9 7-9 7V4zM3 4l9 7-9 7V4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>
+          </button>
+        </div>
         <div class="pram-player-status">
-          <div class="pram-progress-row">
-            <span id="pram-player-elapsed" class="pram-time-lbl">${formatHHMMSS(pl.elapsed)}</span>
-            <div class="pram-bar-track">
+          <div class="pram-progress-col">
+            <div class="pram-bar-track pram-thin-track">
               <div id="pram-player-progress" class="pram-bar-fill" style="width:${pct.toFixed(2)}%;"></div>
+              <div id="pram-player-thumb" class="pram-bar-thumb" style="left:${pct.toFixed(2)}%;"></div>
             </div>
-            <span class="pram-time-lbl">${formatHHMMSS(pl.total)}</span>
+            <div class="pram-time-row">
+              <span id="pram-player-elapsed" class="pram-time-lbl">${formatHHMMSS(pl.elapsed)}</span>
+              <span class="pram-time-lbl">${formatHHMMSS(pl.total)}</span>
+            </div>
           </div>
-          <div class="pram-vol-row">
+          <div class="pram-vol-col">
             <span class="pram-vol-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none">
                 <path d="M4 9h4l5-4v14l-5-4H4V9z" fill="currentColor"/>
-                <path d="M16 8.5c1.8 1.5 1.8 5.5 0 7M19 6c2.8 2.6 2.8 9.4 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M16 8.5c1.8 1.5 1.8 5.5 0 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
             </span>
-            <div class="pram-bar-track pram-vol-track" id="pram-player-vol-track" data-player-vol="1">
+            <div class="pram-bar-track pram-thin-track pram-vol-track" id="pram-player-vol-track" data-player-vol="1">
               <div id="pram-player-vol-fill" class="pram-bar-fill pram-vol-fill" style="width:${p.volume}%;"></div>
+              <div id="pram-player-vol-thumb" class="pram-bar-thumb" style="left:${p.volume}%;"></div>
             </div>
           </div>
         </div>
@@ -1011,7 +1023,9 @@
         state.pram.volume = Math.round((ratio * 100) / 5) * 5;
         playTouchBeep();
         const fill = document.getElementById('pram-player-vol-fill');
+        const thumb = document.getElementById('pram-player-vol-thumb');
         if (fill) fill.style.width = `${state.pram.volume}%`;
+        if (thumb) thumb.style.left = `${state.pram.volume}%`;
         addLog(`PRAM 音量滑块调整至 ${state.pram.volume}%`);
         renderInstructor();
         return;
@@ -1093,7 +1107,9 @@
       playHardkeyClick();
       state.pram.volume = Math.min(100, Math.max(0, state.pram.volume + delta));
       const fill = document.getElementById('pram-player-vol-fill');
+      const thumb = document.getElementById('pram-player-vol-thumb');
       if (fill) fill.style.width = `${state.pram.volume}%`;
+      if (thumb) thumb.style.left = `${state.pram.volume}%`;
       if (state.pram.page === 'settings') renderPram();
       addLog(`PRAM 音量调整至 ${state.pram.volume}%`);
       showToast(`PRAM VOLUME: ${state.pram.volume}%`, 1200);
