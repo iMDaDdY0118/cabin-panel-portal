@@ -2689,8 +2689,8 @@
     state.login.password = '';
     if (ok) {
       state.login.error = '';
-      state.mode = 'preflight';
-      addLog('密码验证通过，进入 OPEN FLIGHT');
+      state.mode = 'main';
+      addLog('密码验证通过，进入主菜单');
       return;
     }
     state.login.error = 'INCORRECT PASSWORD';
