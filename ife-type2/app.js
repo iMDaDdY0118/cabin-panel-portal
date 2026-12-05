@@ -648,19 +648,25 @@
   function renderMasModal() {
     if (state.mas.modal === 'stopIfe') {
       return `<div class="mas-modal">
-        <div>WARNING - STOPPING IN-FLIGHT ENTERTAINMENT WILL REWIND ALL MEDIA AND WILL TURN OFF THE INSEAT VIDEO DISPLAYS. PROCEED?</div>
+        <div class="mas-modal-text">
+          <div class="mas-modal-line-wide">WARNING - STOPPING IN-FLIGHT ENTERTAINMENT</div>
+          <div>WILL REWIND</div>
+          <div>ALL MEDIA AND WILL TURN OFF THE INSEAT</div>
+          <div>VIDEO DISPLAYS.</div>
+          <div>PROCEED?</div>
+        </div>
         <div class="mas-modal-actions">
-          <button class="mas-btn3d" type="button" data-mas-action="modalYes">YES</button>
-          <button class="mas-btn3d" type="button" data-mas-action="modalNo">NO</button>
+          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalYes">YES</button>
+          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalNo">NO</button>
         </div>
       </div>`;
     }
     if (state.mas.modal === 'placeMedia') {
       return `<div class="mas-modal">
-        <div>PLACE THE VIDEO ANNOUNCEMENT MEDIA IN THE SELECTED VIDEO ANNOUNCEMENT SOURCE</div>
+        <div class="mas-modal-text">PLACE THE VIDEO ANNOUNCEMENT MEDIA IN THE SELECTED VIDEO ANNOUNCEMENT SOURCE</div>
         <div class="mas-modal-actions">
-          <button class="mas-btn3d" type="button" data-mas-action="modalOk">OK</button>
-          <button class="mas-btn3d" type="button" data-mas-action="modalNo">CANCEL</button>
+          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalOk">OK</button>
+          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalNo">CANCEL</button>
         </div>
       </div>`;
     }
