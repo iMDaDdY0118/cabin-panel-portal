@@ -1106,6 +1106,24 @@
     `;
   }
 
+  function buildSetupArrowSvg(isUp) {
+    if (isUp) {
+      return `
+        <svg viewBox="0 0 24 24" class="setup-step-svg" aria-hidden="true">
+          <polygon points="12,3 3,20 21,20" fill="#1b222a"/>
+          <line x1="9" y1="14" x2="15" y2="14" stroke="#f0f4f8" stroke-width="2" stroke-linecap="round"/>
+          <line x1="12" y1="11" x2="12" y2="17" stroke="#f0f4f8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+    return `
+      <svg viewBox="0 0 24 24" class="setup-step-svg" aria-hidden="true">
+        <polygon points="3,4 21,4 12,21" fill="#1b222a"/>
+        <line x1="9" y1="10" x2="15" y2="10" stroke="#f0f4f8" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
   function renderAudioPage() {
     const a = state.audio;
     const upSvg = buildSetupArrowSvg(true);

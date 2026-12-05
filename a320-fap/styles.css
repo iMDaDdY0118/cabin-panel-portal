@@ -1148,6 +1148,13 @@ html, body {
   font-weight: 500;
 }
 
+.setup-step-svg,
+.layout-arrow-svg {
+  width: 56%;
+  height: 56%;
+  display: block;
+}
+
 /* ==================== 9. CABIN PROGRAMMING ==================== */
 .prog-fuselage-wrap {
   position: absolute;

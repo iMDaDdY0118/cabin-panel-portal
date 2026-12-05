@@ -120,7 +120,7 @@
       '4R': false,
     },
     water: {
-      potablePct: 100,
+      potablePct: 25,
       wasteLPct: 8,
       wasteRPct: 8,
       preSelectPct: 100,
@@ -852,6 +852,11 @@
             <stop offset="68%" stop-color="rgba(210,220,232,0.58)"/>
             <stop offset="100%" stop-color="rgba(160,174,192,0.68)"/>
           </linearGradient>
+          <linearGradient id="waterFillGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1d35c8"/>
+            <stop offset="45%" stop-color="#2c5aff"/>
+            <stop offset="100%" stop-color="#182ea8"/>
+          </linearGradient>
         </defs>
 
         <text x="92" y="20" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">WASTE QUANTITY</text>
@@ -883,8 +888,11 @@
 
         <rect x="298" y="50" width="136" height="182" fill="url(#cylGlass)" stroke="#a8b4c4" stroke-width="1.4"/>
         <ellipse cx="366" cy="50" rx="68" ry="8" fill="#dbe3ec" stroke="#b2becd"/>
-        ${wPct < 100 ? `<rect x="298" y="${waterTopY}" width="136" height="${232 - waterTopY}" fill="rgba(22, 102, 232, 0.34)"/>` : ''}
-        <ellipse cx="366" cy="232" rx="68" ry="8" fill="#1859d8" stroke="#d5e2f2" stroke-width="1.5"/>
+        ${wPct > 0 ? `
+        <rect x="298" y="${waterTopY}" width="136" height="${232 - waterTopY}" fill="url(#waterFillGrad)"/>
+        <ellipse cx="366" cy="${waterTopY}" rx="68" ry="7" fill="#4b7cff" stroke="#b5ceff" stroke-width="1"/>
+        ` : ''}
+        <ellipse cx="366" cy="232" rx="68" ry="8" fill="#1832b5" stroke="#c5d6f0" stroke-width="1.4"/>
       </svg>
     `;
   }
