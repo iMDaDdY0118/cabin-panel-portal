@@ -635,7 +635,7 @@
           <div class="vc-row mas-row-wide" style="grid-column:3;grid-row:8;justify-self:end;"><span class="mas-status-box${m.zoneMonitors ? ' lit-green' : ' lit-magenta'}">${m.zoneMonitors ? 'ON' : 'OFF'}</span><span class="mas-btn3d" data-mas-side="R:7">ZONE MONITORS</span></div>
         </div>
       </div>
-      ${footerBlock(defaultBottomLabels('monitor'))}
+      ${footerBlock(defaultBottomLabels('monitor'), m.vaOn ? 'VIDEO ANNOUNCEMENT IS ON' : '')}
     </div>`;
   }
 
@@ -883,15 +883,20 @@
         </div>
       </div>`;
     }
-    if (state.mas.modal === 'vaBlocksMonitor') {
-      return `<div class="mas-modal">
-        <div class="mas-modal-text">
-          <div>VIDEO ANNOUNCEMENT IS ON</div>
-          <div>TURN OFF VIDEO ANNOUNCEMENT FIRST</div>
-        </div>
-        <div class="mas-modal-actions">
-          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalOk">OK</button>
-        </div>
+    if (state.mas.modal === 'vaBlocksMonitorOff') {
+      return `<div class="mas-alert-box" data-mas-action="modalOk">
+        <div>A VIDEO ANNOUNCEMENT IS IN PROGRESS.</div>
+        <div>THE MONITORS CAN NOT BE TURNED OFF.</div>
+        <div>USE THE VIDEO ANNOUNCEMENT CONTROL</div>
+        <div>TO TURN OFF THE MONITORS.</div>
+      </div>`;
+    }
+    if (state.mas.modal === 'vaBlocksMonitorOn') {
+      return `<div class="mas-alert-box" data-mas-action="modalOk">
+        <div>A VIDEO ANNOUNCEMENT IS IN PROGRESS.</div>
+        <div>THE MONITORS CAN NOT BE TURNED ON.</div>
+        <div>USE THE VIDEO ANNOUNCEMENT CONTROL</div>
+        <div>TO TURN OFF THE VIDEO ANNOUNCEMENT.</div>
       </div>`;
     }
     return '';
@@ -940,7 +945,13 @@
       addLog('物理底键点亮 MAS 屏幕');
       return;
     }
-    if (state.mas.modal) return;
+    if (state.mas.modal) {
+      if (state.mas.modal === 'vaBlocksMonitorOff' || state.mas.modal === 'vaBlocksMonitorOn') {
+        state.mas.modal = null;
+        renderMas();
+      }
+      return;
+    }
     const labels = defaultBottomLabels(state.mas.page);
     const lab = labels[i];
     if (!lab) return;
@@ -986,6 +997,11 @@
     }
 
     if (m.modal) {
+      if (m.modal === 'vaBlocksMonitorOff' || m.modal === 'vaBlocksMonitorOn') {
+        m.modal = null;
+        renderMas();
+        return;
+      }
       if (side === 'L' && idx === 4) {
         if (m.modal === 'stopIfe') {
           m.entertainmentOn = false;
@@ -1100,7 +1116,7 @@
         else if (idx === 5) { m.monitorIdx = (m.monitorIdx + 1) % 12; renderMas(); }
         else if (idx === 6) {
           if (m.vaOn) {
-            m.modal = 'vaBlocksMonitor';
+            m.modal = curMon.deployed ? 'vaBlocksMonitorOff' : 'vaBlocksMonitorOn';
             addLog('请先关闭 VIDEO ANNOUNCEMENT 再操作客舱屏幕');
             renderMas();
             return;
@@ -1116,7 +1132,7 @@
         else if (idx === 6) { addLog('VIDEO SELECT'); showToast('VIDEO SELECT'); }
         else if (idx === 7) {
           if (m.vaOn) {
-            m.modal = 'vaBlocksMonitor';
+            m.modal = m.zoneMonitors ? 'vaBlocksMonitorOff' : 'vaBlocksMonitorOn';
             addLog('请先关闭 VIDEO ANNOUNCEMENT 再操作 ZONE MONITORS');
             renderMas();
             return;
@@ -1253,7 +1269,8 @@
       case 'pickMonitor': m.monitorIdx = Number(node.dataset.idx) || 0; renderMas(); break;
       case 'monToggle': {
         if (m.vaOn) {
-          m.modal = 'vaBlocksMonitor';
+          const cur = m.monitors[m.monitorIdx];
+          m.modal = cur.deployed ? 'vaBlocksMonitorOff' : 'vaBlocksMonitorOn';
           addLog('请先关闭 VIDEO ANNOUNCEMENT 再操作客舱屏幕');
           renderMas();
           break;
@@ -1273,7 +1290,7 @@
       case 'videoSelect': addLog('VIDEO SELECT'); showToast('VIDEO SELECT'); break;
       case 'zoneMonitors':
         if (m.vaOn) {
-          m.modal = 'vaBlocksMonitor';
+          m.modal = m.zoneMonitors ? 'vaBlocksMonitorOff' : 'vaBlocksMonitorOn';
           addLog('请先关闭 VIDEO ANNOUNCEMENT 再操作 ZONE MONITORS');
           renderMas();
           break;

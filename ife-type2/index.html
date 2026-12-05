@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>MAS 主面板 1:1 数字仿真</title>
-  <link rel="stylesheet" href="styles.css?v=9ac9a235" />
+  <link rel="stylesheet" href="styles.css?v=b351e0fc" />
   <script src="../auth-guard.js"></script>
 </head>
 <body>
@@ -95,13 +95,13 @@
             <div class="guide-item">
               <h4>正确顺序：先放屏幕，再开视频广播</h4>
               <ul>
-                <li><strong>1. 先放下客舱屏幕</strong>：进入 <code>MONITOR CONTROL</code> 页面，点击右侧 <code>ZONE MONITORS</code>（全部放下）或先选单个屏幕再点左侧 <code>MONITOR</code> 放下。屏幕状态色：<strong>绿色</strong> = <code>ON</code>（已放下）、<strong>粉色</strong> = <code>OFF</code>（已收起）、<strong>蓝色</strong> = <code>DISABLED</code> 或 4 号故障机。</li>
+                <li><strong>1. 先放下客舱屏幕</strong>：进入 <code>MONITOR CONTROL</code> 页面，点击右侧 <code>ZONE MONITORS</code>（全部放下）或先选单个屏幕再点左侧 <code>MONITOR</code> 放下。屏幕状态色：<strong>绿色</strong> = <code>ON</code>（已放下）、<strong>粉色</strong> = <code>OFF</code>（已收起）、<strong>黑色</strong> = <code>DISABLED</code> 或 4 号故障机。</li>
                 <li><strong>2. 再开启视频广播</strong>：从主菜单点击 <code>VIDEO ANNOUNCE</code> 进入 <code>VIDEO ANNOUNCEMENT</code>，点击左下 <code>VIDEO ANNOUNCEMENT</code> 并点 <code>OK</code> 确认，状态变为绿灯 <code>ON</code>。</li>
               </ul>
             </div>
             <div class="guide-item">
-              <h4>顺序错误时的互锁提示</h4>
-              <p>若先开启了 <code>VIDEO ANNOUNCEMENT</code>（<code>ON</code>），再去 <code>MONITOR CONTROL</code> 按 <code>ZONE MONITORS</code> 或 <code>MONITOR</code> 放屏幕，会弹窗提示 <code>VIDEO ANNOUNCEMENT IS ON / TURN OFF VIDEO ANNOUNCEMENT FIRST</code>；需先将 <code>VIDEO ANNOUNCEMENT</code> 切回 <code>OFF</code> 再放屏幕。</p>
+              <h4>顺序错误或广播进行中的互锁提示</h4>
+              <p>当 <code>VIDEO ANNOUNCEMENT</code> 处于 <code>ON</code> 时，客舱屏幕<strong>既不能放也不能收</strong>；在 <code>MONITOR CONTROL</code> 按 <code>ZONE MONITORS</code> 或 <code>MONITOR</code> 会弹出黑框白底警告 <code>A VIDEO ANNOUNCEMENT IS IN PROGRESS...</code>，需先将 <code>VIDEO ANNOUNCEMENT</code> 切回 <code>OFF</code> 再操作屏幕。</p>
             </div>
           </div>
           <div class="guide-section">
@@ -116,6 +116,6 @@
       </div>
     </div>
   </div>
-  <script src="app.js?v=0d0e0fe2"></script>
+  <script src="app.js?v=fb02db4c"></script>
 </body>
 </html>
