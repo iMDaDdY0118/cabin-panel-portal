@@ -2,7 +2,9 @@
   'use strict';
 
   const DONICA_STORAGE_KEY = 'cabin_donica_state_v1';
-  const VIDEO_SOURCES = ['VCP-1', 'VCP-2', 'VOD 1', 'VOD 2', 'VOD 3', 'VOD 4', 'VOD 5', 'VOD 6', 'VOD 7', 'VOD 8'];
+  const STATUS_GRID_SOURCES = ['VCP-1', 'VCP-2', 'VOD 1', 'VOD 2', 'VOD 3', 'VOD 4', 'VOD 5', 'VOD 6', 'VOD 7', 'VOD 8'];
+  const VIDEO_SOURCES = ['VCP-1', 'VCP-2', 'VOD 1', 'VOD 2', 'VOD 3', 'VOD 4', 'VOD 5', 'VOD 6', 'VOD 7', 'VOD 8', 'AIRSHOW', 'P-VIEW-1'];
+  const VOD_INSERT_LIST = ['AIRSHOW', 'VCP-1', 'VCP-2', 'VOD 1', 'VOD 2', 'VOD 3', 'VOD 4', 'VOD 5', 'VOD 6', 'VOD 7', 'VOD 8'];
 
   const VA_PROGRAMS = [
     { id: 'VODPA 1', file: 'MU_A330_VA_English' },
@@ -32,7 +34,8 @@
     return Array.from({ length: 12 }, (_, i) => ({
       id: i + 1,
       deployed: false,
-      disabled: false,
+      disabled: i === 3,
+      faulty: i === 3,
     }));
   }
 
@@ -40,7 +43,7 @@
     return {
       soundOn: true,
       mas: {
-        page: 'wallpaper', // wallpaper | main | ife | videoAnnounce | videoControl | monitor | crew | seat | help | audVid | flightInfo | donicaLink | off
+        page: 'off', // off | wallpaper | main | ife | videoAnnounce | videoControl | monitor | crew | seat | help | audVid | flightInfo | donicaLink | vodBroadcast | maintenance
         unlockStep: 0, // 0 -> L:0 (step 1) -> R:0 (unlock to main)
         modal: null, // 'stopIfe' | 'placeMedia' | null
         flight: 'CES511',
@@ -68,11 +71,14 @@
         monitors: createDefaultMonitors(),
         monitorVideoIdx: 2,
         zoneMonitors: false,
-        seatRow: 6,
+        vodInsertIdx: 0,
+        vodSelected: [],
+        vodPlaying: '',
+        seatRow: 7,
         seatLetterIdx: 0,
         seatModeIdx: 0,
         seatChannel: 1,
-        seatVolume: 7,
+        seatVolume: 6,
         history: [],
       },
       logs: [],
@@ -81,7 +87,15 @@
 
   let state = createInitialState();
   let toastTimer = null;
+  let maintTimer = null;
   let audioCtx = null;
+
+  function clearMaintTimer() {
+    if (maintTimer) {
+      clearTimeout(maintTimer);
+      maintTimer = null;
+    }
+  }
 
   const el = {
     masLcd: document.getElementById('mas-lcd'),
@@ -201,6 +215,15 @@
     return `${html}</span>`;
   }
 
+  function segBarRight(n, max = 12) {
+    let html = '<span class="mas-segbar">';
+    for (let i = 0; i < max; i += 1) {
+      const isOn = i >= max - n;
+      html += `<span class="mas-seg${isOn ? ' on' : ''}"></span>`;
+    }
+    return `${html}</span>`;
+  }
+
   function pushMasHistory(page) {
     if (state.mas.page !== page) {
       state.mas.history.push(state.mas.page);
@@ -210,12 +233,24 @@
   }
 
   function goMas(page) {
+    clearMaintTimer();
     pushMasHistory(page);
     state.mas.modal = null;
     renderMas();
+    if (page === 'maintenance') {
+      maintTimer = setTimeout(() => {
+        maintTimer = null;
+        if (state.mas.page === 'maintenance') {
+          state.mas.page = 'maintPasscode';
+          renderMas();
+          addLog('进入 MAINTENANCE PASSCODE');
+        }
+      }, 2000);
+    }
   }
 
   function previousMas() {
+    clearMaintTimer();
     const prev = state.mas.history.pop();
     state.mas.page = prev || 'main';
     state.mas.modal = null;
@@ -244,6 +279,19 @@
     return `FLT #${m.flight} FROM ${m.origin} TO ${m.dest}   AIRSHOW ${m.airshowOk ? 'OK' : 'FAIL'}   ${m.onGnd ? 'ON GND' : 'IN AIR'}   GMT ${m.gmt} DATE ${m.date}`;
   }
 
+  const SOFTLABEL_HTML = {
+    'PREVIOUS MENU': 'PREVIOUS<br>MENU',
+    'IN-FLIGHT ENTERTAIN': 'IN-FLIGHT<br>ENTERTAIN',
+    'AUD/VID STATUS': 'AUD/VID<br>STATUS',
+    'VIDEO CONTROL': 'VIDEO<br>CONTROL',
+    'MONITOR CONTROL': 'MONITOR<br>CONTROL',
+    'CREW SERVICES': 'CREW<br>SERVICES',
+    'MAIN MENU': 'MAIN<br>MENU',
+    'DONICA SOURCE': 'DONICA<br>SOURCE',
+    'PREVIOUS PAGE': 'PREVIOUS<br>PAGE',
+    HELP: 'HELP',
+  };
+
   function softLabels(labels) {
     const arr = labels.slice(0, 8);
     while (arr.length < 8) arr.push('');
@@ -252,12 +300,13 @@
       const active = !!t && (
         (t === 'MAIN MENU' && state.mas.page === 'main') ||
         (t === 'VIDEO CONTROL' && state.mas.page === 'videoControl') ||
-        (t === 'CREW SERVICES' && (state.mas.page === 'crew' || state.mas.page === 'seat')) ||
+        (t === 'CREW SERVICES' && (state.mas.page === 'crew' || state.mas.page === 'seat' || state.mas.page === 'maintenance')) ||
         (t === 'IN-FLIGHT ENTERTAIN' && state.mas.page === 'ife') ||
         (t === 'MONITOR CONTROL' && state.mas.page === 'monitor') ||
         (t === 'DONICA SOURCE' && state.mas.page === 'donicaLink')
       );
-      return `<div class="mas-softlabel${empty ? ' empty' : ''}${active ? ' active' : ''}" data-soft="${i}">${t || ''}</div>`;
+      const disp = empty ? '' : (SOFTLABEL_HTML[t] || t);
+      return `<div class="mas-softlabel${empty ? ' empty' : ''}${active ? ' active' : ''}" data-soft="${i}"${empty ? '' : ` data-mas-soft="${i}"`}>${disp}</div>`;
     }).join('')}</div>`;
   }
 
@@ -298,7 +347,13 @@
     if (page === 'monitor') {
       return ['PREVIOUS MENU', 'IN-FLIGHT ENTERTAIN', 'AUD/VID STATUS', 'VIDEO CONTROL', '', 'CREW SERVICES', 'HELP', 'MAIN MENU'];
     }
-    if (page === 'crew' || page === 'seat') {
+    if (page === 'crew' || page === 'maintenance') {
+      return ['PREVIOUS MENU', '', '', '', '', '', 'HELP', 'MAIN MENU'];
+    }
+    if (page === 'maintPasscode') {
+      return ['PREVIOUS PAGE', '', '', '', '', '', '', ''];
+    }
+    if (page === 'seat' || page === 'vodBroadcast') {
       return ['PREVIOUS MENU', '', '', '', '', 'CREW SERVICES', 'HELP', 'MAIN MENU'];
     }
     if (page === 'help' || page === 'donicaLink') {
@@ -332,23 +387,36 @@
     return `<div class="mas-preview">${svg}</div>`;
   }
 
+  function renderVideoControlPreview(src, previewOn) {
+    if (!previewOn) {
+      return '<div class="mas-preview"></div>';
+    }
+    if (src === 'VCP-1') {
+      return '<div class="mas-preview"><img src="./assets/safety-video.jpg" alt="DONICA Safety Video" class="mas-preview-img" /></div>';
+    }
+    if (src === 'AIRSHOW') {
+      return '<div class="mas-preview"><img src="./assets/map-preview.jpg" alt="Airshow Flight Map" class="mas-preview-img" /></div>';
+    }
+    return '<div class="mas-preview"></div>';
+  }
+
   /* ==================== MAS 各页渲染 ==================== */
   function renderMasMain() {
     return `<div class="mas-page">
       ${topHeader('MAIN MENU', '&gt;')}
       <div class="mas-body">
         <div class="mas-main-grid">
-          <div class="mas-btn3d">FLIGHT INFO</div>
-          <div class="mas-btn3d">CREW SERVICES</div>
+          <div class="mas-btn3d" data-mas-side="L:0">FLIGHT INFO</div>
+          <div class="mas-btn3d" data-mas-side="R:0">CREW SERVICES</div>
           <span class="span-empty"></span><span class="span-empty"></span>
           <span class="span-empty"></span><span class="span-empty"></span>
-          <div class="mas-btn3d">VIDEO ANNOUNCE</div>
-          <div class="mas-btn3d">CLOSE FLIGHT</div>
-          <div class="mas-btn3d">VOD BROADCAST</div>
+          <div class="mas-btn3d" data-mas-side="L:3">VIDEO ANNOUNCE</div>
+          <div class="mas-btn3d" data-mas-side="R:3">CLOSE FLIGHT</div>
+          <div class="mas-btn3d" data-mas-side="L:4">VOD BROADCAST</div>
           <span class="span-empty"></span>
           <span class="span-empty"></span><span class="span-empty"></span>
-          <div class="mas-btn3d">ENTERTAINMENT</div>
-          <div class="mas-btn3d">SCREEN OFF</div>
+          <div class="mas-btn3d" data-mas-side="L:6">ENTERTAINMENT</div>
+          <div class="mas-btn3d" data-mas-side="R:6">SCREEN OFF</div>
           <span class="span-empty"></span><span class="span-empty"></span>
         </div>
       </div>
@@ -358,24 +426,24 @@
 
   function renderMasIfe() {
     const m = state.mas;
-    const grid = VIDEO_SOURCES.map((s, i) => `<div class="vc-src${i === m.videoSourceIdx ? ' selected' : ''}"><span>${s}</span><span class="dot"></span></div>`).join('');
+    const grid = STATUS_GRID_SOURCES.map((s) => `<div class="vc-src"><span>${s}</span><span class="dot"></span></div>`).join('');
     return `<div class="mas-page">
       ${topHeader('IN-FLIGHT ENTERTAINMENT', '&gt;MAIN MENU-&gt;')}
       <div class="mas-body">
-        <div class="mas-3col-8">
+        <div class="mas-3col-8 ife-layout">
           <div class="mas-col8">
-            <div class="vc-row mas-row-wide"><span class="mas-btn3d">ENTERTAINMENT</span><span class="mas-status-box${m.entertainmentOn ? ' lit-green' : ''}">${m.entertainmentOn ? 'ON' : 'OFF'}</span></div>
+            <div class="vc-row mas-row-wide ife-toggle-row" style="grid-row:1;"><span class="mas-btn3d ife-main-btn" data-mas-side="L:0">ENTERTAINMENT</span><span class="mas-status-box${m.entertainmentOn ? ' lit-green' : ''}">${m.entertainmentOn ? 'ON' : 'OFF'}</span></div>
             <div class="ife-movies-box">
-              <div style="font-size:1.12cqw;text-align:center;">IN-SEAT MOVIES</div>
-              <div class="mas-field" style="justify-self:center;min-width:9cqw;">${m.movieState}</div>
-              <div style="font-size:1.02cqw;text-align:center;line-height:1.05;">MOVIE CYCLE<br>CONTROL</div>
-              <div class="transport-row"><span class="transport-ico">▶</span><span class="mas-mini-key">PLAY</span></div>
-              <div class="transport-row"><span class="led-sq${m.movieState === 'STOPPED' ? ' on' : ''}"></span><span class="mas-mini-key">STOP</span></div>
-              <div class="transport-row"><span class="transport-ico">≪</span><span class="mas-mini-key">REW</span></div>
+              <div style="font-size:1.15cqw;text-align:center;">IN-SEAT MOVIES</div>
+              <div class="mas-field ife-movie-field">${m.entertainmentOn ? m.movieState : 'OFF'}</div>
+              <div style="font-size:1.12cqw;text-align:center;line-height:1.1;">MOVIE CYCLE<br>CONTROL</div>
+              <div class="ife-ctrl-row"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:4">PLAY</span></div>
+              <div class="ife-ctrl-row"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:5">STOP</span></div>
+              <div class="ife-ctrl-row"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:6">REW</span></div>
             </div>
-            <div class="vc-row mas-row-wide"><span class="mas-btn3d">AIRSHOW-O/HEAD</span><span class="mas-status-box${m.airshowOverheadOn ? ' lit-green' : ''}">${m.airshowOverheadOn ? 'ON' : 'OFF'}</span></div>
+            <div class="vc-row mas-row-wide ife-toggle-row" style="grid-row:8;"><span class="mas-btn3d ife-main-btn" data-mas-side="L:7">AIRSHOW-O/HEAD</span><span class="mas-status-box${m.airshowOverheadOn ? ' lit-green' : ''}">${m.airshowOverheadOn ? 'ON' : 'OFF'}</span></div>
           </div>
-          <div class="mas-col-center" style="justify-content:center;">
+          <div class="mas-col-center ife-center-col">
             <div class="vc-source-grid ife-vod-grid">${grid}</div>
           </div>
           <div class="mas-col8 mas-col8-right"></div>
@@ -395,37 +463,37 @@
         <div class="mas-3col-8 va-layout">
           <div class="mas-col8">
             <div class="mas-pair" style="grid-row:1/3;">
-              <div class="mas-pair-top"><span>▲ ANNOUNCEMENT</span></div>
+              <div class="mas-pair-top" data-mas-side="L:0"><span>▲ ANNOUNCEMENT</span></div>
               <div class="mas-pair-mid"><span class="mas-field" style="min-width:10cqw;margin-left:1.3cqw;">${prog.id}</span></div>
-              <div class="mas-pair-bot"><span>▼</span></div>
+              <div class="mas-pair-bot" data-mas-side="L:1"><span>▼</span></div>
             </div>
             <div style="grid-row:3;"></div>
             <div style="grid-row:4;"></div>
             <div class="mas-pair" style="grid-row:5/7;">
-              <div class="mas-pair-top"><span>▲ PA VOLUME</span></div>
+              <div class="mas-pair-top" data-mas-side="L:4"><span>▲ PA VOLUME</span></div>
               <div class="mas-pair-mid">${segBar(m.paVolume, 8)}</div>
-              <div class="mas-pair-bot"><span>▼</span></div>
+              <div class="mas-pair-bot" data-mas-side="L:5"><span>▼</span></div>
             </div>
-            <div class="vc-row mas-row-wide" style="grid-row:7;"><span class="mas-btn3d">VIDEO ANNOUNCEMENT</span><span class="mas-status-box${m.vaOn ? ' lit-green' : ''}">${m.vaOn ? 'ON' : 'OFF'}</span></div>
+            <div class="vc-row mas-row-wide" style="grid-row:7;"><span class="mas-btn3d" data-mas-side="L:6">VIDEO ANNOUNCEMENT</span><span class="mas-status-box${m.vaOn ? ' lit-green' : ''}">${m.vaOn ? 'ON' : 'OFF'}</span></div>
             <div style="grid-row:8;"></div>
           </div>
           <div class="mas-col-center" style="justify-content:flex-start;padding-top:0.5cqw;">
             <div class="va-preview-wrap">${renderDonicaFeedPreview(previewActive)}</div>
             <div class="mas-field" style="width:100%;font-size:1.22cqw;">${prog.file}</div>
-            <div class="mas-mini-key" style="align-self:center;justify-content:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}</div>
+            <div class="mas-mini-key" data-mas-action="vaPreview" style="align-self:center;justify-content:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}</div>
           </div>
           <div class="mas-col8 mas-col8-right">
             <div class="mas-pair right" style="grid-row:1/3;">
-              <div class="mas-pair-top"><span>CMT AUDIO ▲</span></div>
+              <div class="mas-pair-top" data-mas-side="R:0"><span>CMT AUDIO ▲</span></div>
               <div class="mas-pair-mid">${segBar(m.cmtAudio, 8)}</div>
-              <div class="mas-pair-bot"><span>VOLUME ▼</span></div>
+              <div class="mas-pair-bot" data-mas-side="R:1"><span>VOLUME ▼</span></div>
             </div>
-            <div class="transport-row" style="grid-row:3;position:relative;"><span class="va-preview-cap">PREVIEW CONTROL</span><span class="mas-mini-key">PLAY</span><span class="transport-ico" style="color:${m.vaTransport === 'PLAY' ? '#46ee2a' : '#1e2022'};">▶</span></div>
-            <div class="transport-row" style="grid-row:4;"><span class="mas-mini-key">STOP</span><span class="led-sq${m.vaTransport === 'STOP' ? ' on' : ''}"></span></div>
-            <div class="transport-row" style="grid-row:5;"><span class="mas-mini-key">FWD</span><span class="transport-ico">≫</span></div>
-            <div class="transport-row" style="grid-row:6;"><span class="mas-mini-key">REW</span><span class="transport-ico">≪</span></div>
+            <div class="transport-row" style="grid-row:3;position:relative;"><span class="va-preview-cap">PREVIEW CONTROL</span><span class="mas-mini-key" data-mas-side="R:2">PLAY</span><span class="transport-ico" style="color:${m.vaTransport === 'PLAY' ? '#46ee2a' : '#1e2022'};">▶</span></div>
+            <div class="transport-row" style="grid-row:4;"><span class="mas-mini-key" data-mas-side="R:3">STOP</span><span class="led-sq${m.vaTransport === 'STOP' ? ' on' : ''}"></span></div>
+            <div class="transport-row" style="grid-row:5;"><span class="mas-mini-key" data-mas-side="R:4">FWD</span><span class="transport-ico">≫</span></div>
+            <div class="transport-row" style="grid-row:6;"><span class="mas-mini-key" data-mas-side="R:5">REW</span><span class="transport-ico">≪</span></div>
             <div style="grid-row:7;"></div>
-            <div class="mas-btn3d mas-row-wide" style="grid-row:8;">CHANGE PROGRAM</div>
+            <div class="mas-btn3d mas-row-wide" style="grid-row:8;" data-mas-side="R:7">CHANGE PROGRAM</div>
           </div>
         </div>
       </div>
@@ -436,42 +504,66 @@
   function renderMasVideoControl() {
     const m = state.mas;
     const src = VIDEO_SOURCES[m.videoSourceIdx];
-    const grid = VIDEO_SOURCES.map((s, i) => `<div class="vc-src${i === m.videoSourceIdx ? ' selected' : ''}"><span>${s}</span><span class="dot"></span></div>`).join('');
-    const previewActive = m.entertainmentOn && (m.cabinOn || m.previewOn || m.transport === 'PLAY');
+    const isAirshow = src === 'AIRSHOW';
+    const isPView = src === 'P-VIEW-1';
+    const grid = STATUS_GRID_SOURCES.map((s) => `<div class="vc-src"><span>${s}</span><span class="dot"></span></div>`).join('');
+    const previewHtml = renderVideoControlPreview(src, !isPView && m.previewOn);
+    const centerField = isPView ? 'VOD 1' : src;
+
+    const leftRows34 = isPView
+      ? `<div style="grid-row:3;"></div><div style="grid-row:4;"></div>`
+      : `<div class="vc-row mas-row-wide" style="grid-row:3;"><span class="mas-btn3d" style="min-width:7.5cqw;" data-mas-side="L:2">CABIN</span><span class="mas-status-box${m.cabinOn ? ' lit-green' : ''}">${m.cabinOn ? 'ON' : 'OFF'}</span></div>
+         <div class="vc-row mas-row-wide" style="grid-row:4;"><span class="mas-btn3d" style="min-width:7.5cqw;" data-mas-side="L:3">PREVIEW</span><span class="mas-status-box${m.previewOn ? ' lit-green' : ''}">${m.previewOn ? 'ON' : 'OFF'}</span></div>`;
+
+    const leftRows58 = isAirshow
+      ? `<div style="grid-row:5;"></div><div style="grid-row:6;"></div><div style="grid-row:7;"></div><div style="grid-row:8;"></div>`
+      : `<div class="transport-row" style="grid-row:5;"><span class="transport-ico" style="color:${m.transport === 'PLAY' ? '#46ee2a' : '#1e2022'};">▶</span><span class="mas-mini-key" data-mas-side="L:4">PLAY</span></div>
+         <div class="transport-row" style="grid-row:6;"><span class="led-sq${m.transport === 'STOP' ? ' on' : ''}"></span><span class="mas-mini-key" data-mas-side="L:5">STOP</span></div>
+         <div class="transport-row" style="grid-row:7;"><span class="transport-ico">≫</span><span class="mas-mini-key" data-mas-side="L:6">FWD</span></div>
+         <div class="transport-row" style="grid-row:8;"><span class="transport-ico">≪</span><span class="mas-mini-key" data-mas-side="L:7">REW</span></div>`;
+
+    const rightRow3 = isAirshow
+      ? `<div style="grid-row:3;"></div>`
+      : `<div class="vc-row mas-row-wide" style="grid-row:3;"><span class="mas-field" style="min-width:3cqw;">${m.language}</span><span class="mas-btn3d" data-mas-side="R:2">LANGUAGE</span></div>`;
+
+    const rightRows78 = isAirshow
+      ? `<div style="grid-row:7;"></div><div style="grid-row:8;"></div>`
+      : isPView
+        ? `<div class="mas-pair right" style="grid-row:7/9;">
+             <div class="mas-pair-top" data-mas-side="R:6"><span>TITLES ▲</span></div>
+             <div class="mas-pair-bot" data-mas-side="R:7"><span>▼</span></div>
+           </div>`
+        : `<div style="grid-row:7;"></div><div class="mas-btn3d mas-row-wide" style="grid-row:8;" data-mas-side="R:7">CHANGE PROGRAM</div>`;
+
     return `<div class="mas-page">
       ${topHeader('VIDEO CONTROL', '&gt;MAIN MENU-&gt;IN-FLIGHT ENTERTAINMENT-&gt;')}
       <div class="mas-body">
         <div class="mas-3col-8">
           <div class="mas-col8">
             <div class="mas-pair" style="grid-row:1/3;">
-              <div class="mas-pair-top"><span>▲ VIDEO</span></div>
+              <div class="mas-pair-top" data-mas-side="L:0"><span>▲ VIDEO</span></div>
               <div class="mas-pair-mid"><span class="mas-field" style="min-width:10cqw;margin-left:1.3cqw;">${src}</span></div>
-              <div class="mas-pair-bot"><span>▼</span></div>
+              <div class="mas-pair-bot" data-mas-side="L:1"><span>▼</span></div>
             </div>
-            <div class="vc-row mas-row-wide" style="grid-row:3;"><span class="mas-btn3d" style="min-width:7.5cqw;">CABIN</span><span class="mas-status-box${m.cabinOn ? ' lit-green' : ''}">ON</span></div>
-            <div class="vc-row mas-row-wide" style="grid-row:4;"><span class="mas-btn3d" style="min-width:7.5cqw;">PREVIEW</span><span class="mas-status-box${!m.cabinOn ? ' lit-dark' : ''}">OFF</span></div>
-            <div class="transport-row" style="grid-row:5;"><span class="transport-ico">▶</span><span class="mas-mini-key">PLAY</span></div>
-            <div class="transport-row" style="grid-row:6;"><span class="led-sq${m.transport === 'STOP' ? ' on' : ''}"></span><span class="mas-mini-key">STOP</span></div>
-            <div class="transport-row" style="grid-row:7;"><span class="transport-ico">≫</span><span class="mas-mini-key">FWD</span></div>
-            <div class="transport-row" style="grid-row:8;"><span class="transport-ico">≪</span><span class="mas-mini-key">REW</span></div>
+            ${leftRows34}
+            ${leftRows58}
           </div>
           <div class="mas-col-center">
-            <div class="vc-preview-wrap">${renderDonicaFeedPreview(previewActive)}</div>
-            <div class="mas-field" style="width:100%;">${src}</div>
+            <div class="vc-preview-wrap">${previewHtml}</div>
+            <div class="mas-field" style="width:100%;">${centerField}</div>
             <div class="vc-source-grid">${grid}</div>
           </div>
           <div class="mas-col8 mas-col8-right">
             <div class="mas-pair right" style="grid-row:1/3;">
-              <div class="mas-pair-top"><span>CMT AUDIO ▲</span></div>
+              <div class="mas-pair-top" data-mas-side="R:0"><span>CMT AUDIO ▲</span></div>
               <div class="mas-pair-mid">${segBar(m.cmtAudio, 8)}</div>
-              <div class="mas-pair-bot"><span>VOLUME ▼</span></div>
+              <div class="mas-pair-bot" data-mas-side="R:1"><span>VOLUME ▼</span></div>
             </div>
-            <div class="vc-row mas-row-wide" style="grid-row:3;"><span class="mas-field" style="min-width:3cqw;">${m.language}</span><span class="mas-btn3d">LANGUAGE</span></div>
+            ${rightRow3}
             <div style="grid-row:4;"></div>
-            <div class="mas-btn3d" style="grid-row:5;">AIRSHOW</div>
+            <div class="mas-btn3d" style="grid-row:5;" data-mas-side="R:4">AIRSHOW</div>
             <div style="grid-row:6;"></div>
-            <div style="grid-row:7;"></div>
-            <div class="mas-btn3d mas-row-wide" style="grid-row:8;">CHANGE PROGRAM</div>
+            ${rightRows78}
           </div>
         </div>
       </div>
@@ -492,14 +584,15 @@
       const mon = m.monitors[i];
       const cls = [
         'mc-mon',
-        mon.deployed ? 'deployed' : '',
+        mon.faulty ? 'faulty' : '',
         mon.disabled ? 'disabled' : '',
+        mon.deployed ? 'deployed' : '',
         i === m.monitorIdx ? 'selected' : '',
       ].filter(Boolean).join(' ');
       return `<div class="${cls}" style="left:${left}%;top:${top}%;"><span class="mc-mon-box"></span><span>${i + 1}</span></div>`;
     });
     const vsrc = VIDEO_SOURCES[m.monitorVideoIdx];
-    const isPlayingFeed = m.entertainmentOn && curMon.deployed && !curMon.disabled;
+    const isPlayingFeed = m.entertainmentOn && curMon.deployed && !curMon.disabled && !curMon.faulty;
     return `<div class="mas-page">
       ${topHeader('MONITOR CONTROL', '&gt;MAIN MENU-&gt;VIDEO ANNOUNCEMENT-&gt;VIDEO CONTROL-&gt;')}
       <div class="mas-body">
@@ -514,22 +607,22 @@
             <div class="mc-vod-tag">${vsrc}</div>
           </div>
           <div class="mas-pair" style="grid-column:1;grid-row:5/7;">
-            <div class="mas-pair-top" style="align-items:flex-start;padding-top:0.4cqw;"><span>▲</span><span style="line-height:1.1;">INDIVIDUAL<br>MONITOR</span></div>
-            <div class="mas-pair-bot"><span>▼</span></div>
+            <div class="mas-pair-top" data-mas-side="L:4" style="align-items:flex-start;padding-top:0.4cqw;"><span>▲</span><span style="line-height:1.1;">INDIVIDUAL<br>MONITOR</span></div>
+            <div class="mas-pair-bot" data-mas-side="L:5"><span>▼</span></div>
           </div>
-          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:7;"><span class="mas-btn3d" style="min-width:8.6cqw;">MONITOR</span><span class="mas-status-box${curMon.deployed ? ' lit-green' : ''}">${curMon.deployed ? 'ON' : 'OFF'}</span></div>
-          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:8;"><span class="mas-btn3d" style="min-width:8.6cqw;">DISABLED</span><span class="mas-status-box${curMon.disabled ? ' lit-dark' : ''}">${curMon.disabled ? 'YES' : 'NO'}</span></div>
+          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:7;"><span class="mas-btn3d" data-mas-side="L:6" style="min-width:8.6cqw;">MONITOR</span><span class="mas-status-box${curMon.deployed ? ' lit-dark' : ''}">${curMon.deployed ? 'ON' : 'OFF'}</span></div>
+          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:8;"><span class="mas-btn3d" data-mas-side="L:7" style="min-width:8.6cqw;">DISABLED</span><span class="mas-status-box${curMon.disabled ? ' lit-dark' : ''}">${curMon.disabled ? 'YES' : 'NO'}</span></div>
           <div class="mc-preview-col">
             ${renderDonicaFeedPreview(isPlayingFeed)}
             <div class="mas-field" style="width:100%;">${vsrc}</div>
           </div>
           <div class="mas-pair right" style="grid-column:3;grid-row:5/7;">
-            <div class="mas-pair-top"><span>VIDEO ▲</span></div>
+            <div class="mas-pair-top" data-mas-side="R:4"><span>VIDEO ▲</span></div>
             <div class="mas-pair-mid"><span class="mas-field" style="min-width:8cqw;margin-right:1.3cqw;">${vsrc}</span></div>
-            <div class="mas-pair-bot"><span>▼</span></div>
+            <div class="mas-pair-bot" data-mas-side="R:5"><span>▼</span></div>
           </div>
-          <div class="mas-btn3d mas-row-wide" style="grid-column:3;grid-row:7;justify-self:end;">VIDEO SELECT</div>
-          <div class="vc-row mas-row-wide" style="grid-column:3;grid-row:8;justify-self:end;"><span class="mas-status-box${m.zoneMonitors ? ' lit-green' : ' lit-magenta'}">${m.zoneMonitors ? 'ON' : 'OFF'}</span><span class="mas-btn3d">ZONE MONITORS</span></div>
+          <div class="mas-btn3d mas-row-wide" data-mas-side="R:6" style="grid-column:3;grid-row:7;justify-self:end;">VIDEO SELECT</div>
+          <div class="vc-row mas-row-wide" style="grid-column:3;grid-row:8;justify-self:end;"><span class="mas-status-box${m.zoneMonitors ? ' lit-green' : ' lit-magenta'}">${m.zoneMonitors ? 'ON' : 'OFF'}</span><span class="mas-btn3d" data-mas-side="R:7">ZONE MONITORS</span></div>
         </div>
       </div>
       ${footerBlock(defaultBottomLabels('monitor'))}
@@ -548,7 +641,7 @@
           <div class="mas-row-lr"><span>FILE: <strong>${d.fileName || 'NONE'}</strong></span><span>TIME: <strong>${d.total ? `${formatSec(d.elapsed)}/${formatSec(d.total)}` : '--:--'}</strong></span></div>
           <div style="font-size:1.12cqw;">CABIN OVERHEAD MONITORS &amp; VIDEO CONTROL RECEIVE LIVE FEED FROM DONICA.</div>
           <div></div>
-          <div class="mas-row-lr"><span class="mas-btn3d lit-blue">OPEN DONICA SYSTEM →</span><span class="mas-btn3d">MONITOR CONTROL</span></div>
+          <div class="mas-row-lr"><span class="mas-btn3d lit-blue" data-mas-side="L:6">OPEN DONICA SYSTEM →</span><span class="mas-btn3d" data-mas-side="R:6">MONITOR CONTROL</span></div>
           <div></div>
         </div>
       </div>
@@ -558,38 +651,136 @@
 
   function renderMasCrew() {
     return `<div class="mas-page">
-      ${topHeader('CREW SERVICES', '&gt;MAIN MENU-&gt;')}
+      ${topHeader('CREW SERVICES', '&gt;MAIN MENU-&gt;VIDEO ANNOUNCEMENT-&gt;VIDEO CONTROL-&gt;MONITOR CONTROL-&gt;')}
       <div class="mas-body">
-        <div class="mas-rows8" style="padding:0 2%;">
-          <div class="mas-row-lr"><span class="mas-btn3d">SYSTEM OFF</span><span>HDDA 1 <span class="mas-status-box lit-green">ON</span></span></div>
-          <div class="mas-row-lr"><span class="mas-btn3d">SEAT CONTROLS</span><span>HDDA 2 <span class="mas-status-box lit-green">ON</span></span></div>
-          <div class="mas-row-lr"><span class="mas-btn3d">CAB COND LOG</span><span>QMU SERVER 1 <span class="mas-status-box lit-green">UP</span></span></div>
-          <div class="mas-row-lr"><span class="mas-btn3d">CREW LOG</span><span></span></div>
-          <div></div><div></div><div></div>
-          <div class="mas-row-lr"><span></span><span class="mas-btn3d">MAINTENANCE</span></div>
+        <div class="mas-crew-grid">
+          <div class="mas-col8">
+            <div style="grid-row:1;"><span class="mas-btn3d crew-btn" data-mas-side="L:0">SYSTEM OFF</span></div>
+            <div style="grid-row:2;"></div>
+            <div style="grid-row:3;"><span class="mas-btn3d crew-btn" data-mas-side="L:2">SEAT CONTROLS</span></div>
+            <div style="grid-row:4;"></div>
+            <div style="grid-row:5;"></div>
+            <div style="grid-row:6;"></div>
+            <div style="grid-row:7;"><span class="mas-btn3d crew-btn" data-mas-side="L:6">CAB COND LOG</span></div>
+            <div style="grid-row:8;"><span class="mas-btn3d crew-btn" data-mas-side="L:7">CREW LOG</span></div>
+          </div>
+          <div class="mas-col8 mas-col8-right">
+            <div style="grid-row:1/3;width:100%;display:flex;justify-content:flex-end;align-items:flex-start;">
+              <table class="mas-crew-table">
+                <tbody>
+                  <tr><td>HDDA 1</td><td class="crew-stat-ok">ON</td></tr>
+                  <tr><td>HDDA 2</td><td class="crew-stat-ok">ON</td></tr>
+                  <tr><td>QMU SERVER 1</td><td class="crew-stat-ok">UP</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="grid-row:3;"></div>
+            <div style="grid-row:4;"></div>
+            <div style="grid-row:5;"></div>
+            <div style="grid-row:6;"></div>
+            <div style="grid-row:7;"></div>
+            <div style="grid-row:8;"><span class="mas-btn3d crew-btn" data-mas-side="R:7">MAINTENANCE</span></div>
+          </div>
         </div>
       </div>
       ${footerBlock(defaultBottomLabels('crew'))}
     </div>`;
   }
 
+  function renderMasMaintenance() {
+    return `<div class="mas-page">
+      ${topHeader('CREW SERVICES', '&gt;MAIN MENU-&gt;VIDEO ANNOUNCEMENT-&gt;VIDEO CONTROL-&gt;MONITOR CONTROL-&gt;')}
+      <div class="mas-body mas-maint-body">
+        <div class="mas-maint-title">INITIALIZING MAINTENANCE</div>
+        <div class="mas-maint-sub">PLEASE WAIT</div>
+      </div>
+      ${footerBlock(defaultBottomLabels('maintenance'))}
+    </div>`;
+  }
+
   function renderMasSeat() {
     const m = state.mas;
     return `<div class="mas-page">
-      ${topHeader('SEAT CONTROLS', 'MAIN MENU -&gt; MONITOR CONTROL -&gt; CREW SERVICES')}
+      ${topHeader('SEAT CONTROLS', '&gt;MAIN MENU-&gt;VIDEO ANNOUNCEMENT-&gt;VIDEO CONTROL-&gt;MONITOR CONTROL-&gt;CREW SERVICES-&gt;')}
       <div class="mas-body">
-        <div class="mas-rows8" style="padding:0 2%;">
-          <div class="mas-row-lr"><span>▲ ROW: <span class="mas-field">ROW ${m.seatRow}</span></span><span>MODE: <span class="mas-field">${SEAT_MODES[m.seatModeIdx]}</span> ▲</span></div>
-          <div class="mas-row-lr"><span>▼</span><span>▼</span></div>
-          <div class="mas-row-lr"><span>▲ SEAT: <span class="mas-field">SEAT ${SEAT_LETTERS[m.seatLetterIdx]}</span></span><span>CHNL: <span class="mas-field">${m.seatChannel}</span> ▲</span></div>
-          <div class="mas-row-lr"><span>▼</span><span>▼</span></div>
-          <div class="mas-row-lr"><span></span><span>VOL ▲ ${segBar(m.seatVolume, 8)}</span></div>
-          <div class="mas-row-lr"><span></span><span>VOL ▼</span></div>
-          <div class="mas-row-lr"><span class="mas-btn3d">RESET SEAT(S)</span><span class="mas-btn3d">SEND MODE/CHNL</span></div>
-          <div></div>
+        <div class="mas-seat-grid">
+          <div class="mas-col8">
+            <div class="mas-pair" style="grid-row:1/3;">
+              <div class="mas-pair-top" data-mas-side="L:0"><span>▲ SELECT ROW</span></div>
+              <div class="mas-pair-mid seat-mid-left"><span>ROW</span><span class="mas-field seat-field-num">${m.seatRow}</span></div>
+              <div class="mas-pair-bot" data-mas-side="L:1"><span>▼</span></div>
+            </div>
+            <div class="mas-pair" style="grid-row:3/5;">
+              <div class="mas-pair-top" data-mas-side="L:2"><span>▲ SELECT SEAT</span></div>
+              <div class="mas-pair-mid seat-mid-left"><span>SEAT</span><span class="mas-field seat-field-let">${SEAT_LETTERS[m.seatLetterIdx]}</span></div>
+              <div class="mas-pair-bot" data-mas-side="L:3"><span>▼</span></div>
+            </div>
+            <div style="grid-row:5;"></div>
+            <div style="grid-row:6;"></div>
+            <div style="grid-row:7;"></div>
+            <div style="grid-row:8;"><span class="mas-btn3d" data-mas-side="L:7">RESET SEAT(S)</span></div>
+          </div>
+          <div class="mas-col8 mas-col8-right">
+            <div class="mas-pair right" style="grid-row:1/3;">
+              <div class="mas-pair-top" data-mas-side="R:0"><span>SELECT MODE ▲</span></div>
+              <div class="mas-pair-mid"><span class="mas-field" style="min-width:8.5cqw;margin-right:1.3cqw;">${SEAT_MODES[m.seatModeIdx]}</span></div>
+              <div class="mas-pair-bot" data-mas-side="R:1"><span>▼</span></div>
+            </div>
+            <div class="mas-pair right" style="grid-row:3/5;">
+              <div class="mas-pair-top" data-mas-side="R:2"><span>SELECT CHANNEL ▲</span></div>
+              <div class="mas-pair-mid"><span class="mas-field" style="min-width:4.2cqw;margin-right:1.3cqw;">${m.seatChannel}</span></div>
+              <div class="mas-pair-bot" data-mas-side="R:3"><span>▼</span></div>
+            </div>
+            <div class="mas-pair right" style="grid-row:5/7;">
+              <div class="mas-pair-top" data-mas-side="R:4"><span>SELECT VOLUME ▲</span></div>
+              <div class="mas-pair-mid">${segBarRight(m.seatVolume, 12)}</div>
+              <div class="mas-pair-bot" data-mas-side="R:5"><span>▼</span></div>
+            </div>
+            <div style="grid-row:7;"></div>
+            <div style="grid-row:8;"><span class="mas-btn3d" data-mas-side="R:7">SEND MODE/CHNL</span></div>
+          </div>
         </div>
       </div>
       ${footerBlock(defaultBottomLabels('seat'))}
+    </div>`;
+  }
+
+  function renderMasVodBroadcast() {
+    const m = state.mas;
+    const insertVal = VOD_INSERT_LIST[m.vodInsertIdx];
+    const selectedHtml = m.vodSelected.map((item) => `<div>${item}</div>`).join('');
+    const rightVods = Array.from({ length: 8 }, (_, i) => (
+      `<div style="grid-row:${i + 1};width:100%;display:flex;justify-content:flex-end;"><span class="mas-btn3d vod-btn-right" data-mas-side="R:${i}">VOD ${i + 1}</span></div>`
+    )).join('');
+    return `<div class="mas-page">
+      ${topHeader('VOD BROADCAST', '&gt;MAIN MENU-&gt;')}
+      <div class="mas-body">
+        <div class="mas-vod-grid">
+          <div class="mas-col8">
+            <div style="grid-row:1;"><span class="mas-btn3d vod-btn-left" data-mas-side="L:0">PLAY</span></div>
+            <div style="grid-row:2;"><span class="mas-btn3d vod-btn-left" data-mas-side="L:1">PLAY ALL</span></div>
+            <div style="grid-row:3;"><span class="mas-btn3d vod-btn-left" data-mas-side="L:2">CANCEL</span></div>
+            <div style="grid-row:4;"><span class="mas-btn3d vod-btn-left" data-mas-side="L:3">CLEAR ALL</span></div>
+            <div style="grid-row:5;"></div>
+            <div style="grid-row:6;"><span class="mas-btn3d vod-btn-left" data-mas-side="L:5">INSERT</span></div>
+            <div class="mas-pair" style="grid-row:7/9;">
+              <div class="mas-pair-top" data-mas-side="L:6"><span>▲ INSERT</span></div>
+              <div class="mas-pair-mid"><span class="mas-field" style="min-width:9.5cqw;margin-left:1.3cqw;">${insertVal}</span></div>
+              <div class="mas-pair-bot" data-mas-side="L:7"><span>▼</span></div>
+            </div>
+          </div>
+          <div class="vod-center-col">
+            <div class="vod-box-label">PLAYING</div>
+            <div class="vod-box-playing">${m.vodPlaying || ''}</div>
+            <div class="vod-box-label" style="margin-top:0.5cqw;">SELECTED</div>
+            <div class="vod-box-selected">${selectedHtml}</div>
+          </div>
+          <div class="mas-col8 mas-col8-right">
+            ${rightVods}
+          </div>
+        </div>
+      </div>
+      ${footerBlock(defaultBottomLabels('vodBroadcast'))}
     </div>`;
   }
 
@@ -642,7 +833,15 @@
   }
 
   function renderMasOff() {
-    return `<div class="mas-page" style="background:#2a2a2a;"></div>`;
+    return `<div class="mas-page mas-screen-off"></div>`;
+  }
+
+  function renderMasMaintPasscode() {
+    return `<div class="mas-page">
+      <div class="mas-passcode-header">*** PASSCODE ***</div>
+      <div class="mas-passcode-body">PLEASE ENTER MAINTENANCE PASSCODE</div>
+      <div class="mas-passcode-footer">${softLabels(defaultBottomLabels('maintPasscode'))}</div>
+    </div>`;
   }
 
   function renderMasModal() {
@@ -661,11 +860,15 @@
         </div>
       </div>`;
     }
-    if (state.mas.modal === 'placeMedia') {
+    if (state.mas.modal === 'placeMedia' || state.mas.modal === 'vaConfirm') {
+      const okAction = state.mas.modal === 'vaConfirm' ? 'modalVaOk' : 'modalOk';
       return `<div class="mas-modal">
-        <div class="mas-modal-text">PLACE THE VIDEO ANNOUNCEMENT MEDIA IN THE SELECTED VIDEO ANNOUNCEMENT SOURCE</div>
+        <div class="mas-modal-text">
+          <div>PLACE THE VIDEO ANNOUNCEMENT MEDIA</div>
+          <div>IN THE SELECTED VIDEO ANNOUNCEMENT SOURCE</div>
+        </div>
         <div class="mas-modal-actions">
-          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalOk">OK</button>
+          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="${okAction}">OK</button>
           <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalNo">CANCEL</button>
         </div>
       </div>`;
@@ -684,7 +887,10 @@
     else if (page === 'monitor') html = renderMasMonitor();
     else if (page === 'donicaLink') html = renderMasDonicaLink();
     else if (page === 'crew') html = renderMasCrew();
+    else if (page === 'maintenance') html = renderMasMaintenance();
+    else if (page === 'maintPasscode') html = renderMasMaintPasscode();
     else if (page === 'seat') html = renderMasSeat();
+    else if (page === 'vodBroadcast') html = renderMasVodBroadcast();
     else if (page === 'help') html = renderMasHelp();
     else if (page === 'audVid') html = renderMasAudVid();
     else if (page === 'flightInfo') html = renderMasFlightInfo();
@@ -707,8 +913,10 @@
     }
     if (state.mas.page === 'off') {
       playBeep(880, 0.03, 0.04);
-      goMas('main');
-      addLog('物理底键唤醒 MAS 屏幕');
+      state.mas.page = 'wallpaper';
+      state.mas.unlockStep = 0;
+      renderMas();
+      addLog('物理底键点亮 MAS 屏幕');
       return;
     }
     if (state.mas.modal) return;
@@ -718,6 +926,7 @@
     playBeep(880, 0.03, 0.04);
     if (lab === 'MAIN MENU') goMas('main');
     else if (lab === 'PREVIOUS MENU') previousMas();
+    else if (lab === 'PREVIOUS PAGE') goMas('crew');
     else if (lab === 'VIDEO CONTROL') goMas('videoControl');
     else if (lab === 'MONITOR CONTROL') goMas('monitor');
     else if (lab === 'CREW SERVICES') goMas('crew');
@@ -748,8 +957,10 @@
     }
 
     if (p === 'off') {
-      goMas('main');
-      addLog('物理按键唤醒 MAS 屏幕');
+      m.page = 'wallpaper';
+      m.unlockStep = 0;
+      renderMas();
+      addLog('物理按键点亮 MAS 屏幕');
       return;
     }
 
@@ -763,6 +974,10 @@
           m.zoneMonitors = false;
           m.monitors.forEach((mon) => { mon.deployed = false; });
           addLog('确认关闭娱乐系统（公屏已收起）');
+        } else if (m.modal === 'vaConfirm') {
+          m.vaOn = true;
+          m.vaTransport = 'PLAY';
+          addLog('VIDEO ANNOUNCEMENT ON');
         }
         m.modal = null;
         renderMas();
@@ -777,7 +992,8 @@
       if (side === 'L') {
         if (idx === 0) goMas('flightInfo');
         else if (idx === 3) goMas('videoAnnounce');
-        else if (idx === 4 || idx === 6) goMas('ife');
+        else if (idx === 4) goMas('vodBroadcast');
+        else if (idx === 6) goMas('ife');
       } else if (side === 'R') {
         if (idx === 0) goMas('crew');
         else if (idx === 3) { m.modal = 'stopIfe'; renderMas(); }
@@ -808,7 +1024,16 @@
         else if (idx === 1) { m.vaIdx = (m.vaIdx + 1) % VA_PROGRAMS.length; renderMas(); }
         else if (idx === 4) { m.paVolume = Math.min(8, m.paVolume + 1); renderMas(); }
         else if (idx === 5) { m.paVolume = Math.max(0, m.paVolume - 1); renderMas(); }
-        else if (idx === 6) { m.vaOn = !m.vaOn; addLog(`VIDEO ANNOUNCEMENT ${m.vaOn ? 'ON' : 'OFF'}`); renderMas(); }
+        else if (idx === 6) {
+          if (m.vaOn) {
+            m.vaOn = false;
+            m.vaTransport = 'STOP';
+            addLog('VIDEO ANNOUNCEMENT OFF');
+          } else {
+            m.modal = 'vaConfirm';
+          }
+          renderMas();
+        }
       } else if (side === 'R') {
         if (idx === 0) { m.cmtAudio = Math.min(8, m.cmtAudio + 1); renderMas(); }
         else if (idx === 1) { m.cmtAudio = Math.max(0, m.cmtAudio - 1); renderMas(); }
@@ -822,21 +1047,27 @@
     }
 
     if (p === 'videoControl') {
+      const src = VIDEO_SOURCES[m.videoSourceIdx];
+      const isAirshow = src === 'AIRSHOW';
+      const isPView = src === 'P-VIEW-1';
       if (side === 'L') {
         if (idx === 0) { m.videoSourceIdx = (m.videoSourceIdx + VIDEO_SOURCES.length - 1) % VIDEO_SOURCES.length; renderMas(); }
         else if (idx === 1) { m.videoSourceIdx = (m.videoSourceIdx + 1) % VIDEO_SOURCES.length; renderMas(); }
-        else if (idx === 2) { m.cabinOn = !m.cabinOn; renderMas(); }
-        else if (idx === 3) { m.previewOn = !m.previewOn; renderMas(); }
-        else if (idx === 4) { m.transport = 'PLAY'; addLog(`VC PLAY ${VIDEO_SOURCES[m.videoSourceIdx]}`); renderMas(); }
-        else if (idx === 5) { m.transport = 'STOP'; renderMas(); }
-        else if (idx === 6) { m.transport = 'FWD'; renderMas(); }
-        else if (idx === 7) { m.transport = 'REW'; renderMas(); }
+        else if (idx === 2 && !isPView) { m.cabinOn = !m.cabinOn; renderMas(); }
+        else if (idx === 3 && !isPView) { m.previewOn = !m.previewOn; renderMas(); }
+        else if (idx === 4 && !isAirshow) { m.transport = 'PLAY'; addLog(`VC PLAY ${VIDEO_SOURCES[m.videoSourceIdx]}`); renderMas(); }
+        else if (idx === 5 && !isAirshow) { m.transport = 'STOP'; renderMas(); }
+        else if (idx === 6 && !isAirshow) { m.transport = 'FWD'; renderMas(); }
+        else if (idx === 7 && !isAirshow) { m.transport = 'REW'; renderMas(); }
       } else if (side === 'R') {
         if (idx === 0) { m.cmtAudio = Math.min(8, m.cmtAudio + 1); renderMas(); }
         else if (idx === 1) { m.cmtAudio = Math.max(0, m.cmtAudio - 1); renderMas(); }
-        else if (idx === 2) { m.language = m.language === 'A' ? 'B' : 'A'; renderMas(); }
+        else if (idx === 2 && !isAirshow) { m.language = m.language === 'A' ? 'B' : 'A'; renderMas(); }
         else if (idx === 4) { showToast('AIRSHOW'); addLog('AIRSHOW'); }
-        else if (idx === 7) { m.modal = 'placeMedia'; renderMas(); }
+        else if ((idx === 6 || idx === 7) && isPView) {
+          addLog(`TITLES ${idx === 6 ? '▲' : '▼'}`);
+          showToast(`TITLES ${idx === 6 ? '▲' : '▼'}`);
+        } else if (idx === 7 && !isAirshow) { m.modal = 'placeMedia'; renderMas(); }
       }
       return;
     }
@@ -875,12 +1106,11 @@
     if (p === 'crew') {
       if (side === 'L') {
         if (idx === 0) { m.modal = 'stopIfe'; renderMas(); }
-        else if (idx === 1) goMas('seat');
-        else if (idx === 2) { showToast('CAB COND LOG'); addLog('CAB COND LOG'); }
-        else if (idx === 3) { showToast('CREW LOG'); addLog('CREW LOG'); }
+        else if (idx === 2) goMas('seat');
+        else if (idx === 6) { showToast('CAB COND LOG'); addLog('CAB COND LOG'); }
+        else if (idx === 7) { showToast('CREW LOG'); addLog('CREW LOG'); }
       } else if (side === 'R' && idx === 7) {
-        showToast('MAINTENANCE');
-        addLog('MAINTENANCE');
+        goMas('maintenance');
       }
       return;
     }
@@ -891,15 +1121,53 @@
         else if (idx === 1) { m.seatRow = Math.max(1, m.seatRow - 1); renderMas(); }
         else if (idx === 2) { m.seatLetterIdx = (m.seatLetterIdx + 1) % SEAT_LETTERS.length; renderMas(); }
         else if (idx === 3) { m.seatLetterIdx = (m.seatLetterIdx + SEAT_LETTERS.length - 1) % SEAT_LETTERS.length; renderMas(); }
-        else if (idx === 6) { addLog(`RESET SEAT ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`); showToast('SEAT RESET'); }
+        else if (idx === 7) { addLog(`RESET SEAT ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`); showToast('SEAT RESET'); }
       } else if (side === 'R') {
         if (idx === 0) { m.seatModeIdx = (m.seatModeIdx + 1) % SEAT_MODES.length; renderMas(); }
         else if (idx === 1) { m.seatModeIdx = (m.seatModeIdx + SEAT_MODES.length - 1) % SEAT_MODES.length; renderMas(); }
         else if (idx === 2) { m.seatChannel = Math.min(24, m.seatChannel + 1); renderMas(); }
         else if (idx === 3) { m.seatChannel = Math.max(1, m.seatChannel - 1); renderMas(); }
-        else if (idx === 4) { m.seatVolume = Math.min(8, m.seatVolume + 1); renderMas(); }
+        else if (idx === 4) { m.seatVolume = Math.min(12, m.seatVolume + 1); renderMas(); }
         else if (idx === 5) { m.seatVolume = Math.max(0, m.seatVolume - 1); renderMas(); }
-        else if (idx === 6) { addLog(`SEND MODE/CHNL → ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`); showToast('SENT'); }
+        else if (idx === 7) { addLog(`SEND MODE/CHNL → ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`); showToast('SENT'); }
+      }
+      return;
+    }
+
+    if (p === 'vodBroadcast') {
+      if (side === 'R') {
+        const vodName = `VOD ${idx + 1}`;
+        if (!m.vodSelected.includes(vodName)) m.vodSelected.push(vodName);
+        renderMas();
+      } else if (side === 'L') {
+        if (idx === 0 || idx === 1) {
+          if (m.vodSelected.length > 0) {
+            m.vodPlaying = m.vodSelected[0];
+            addLog(`VOD BROADCAST ${idx === 1 ? 'PLAY ALL' : 'PLAY'} → ${m.vodPlaying}`);
+          } else {
+            showToast('NO ITEM SELECTED');
+          }
+          renderMas();
+        } else if (idx === 2) {
+          m.vodPlaying = '';
+          addLog('VOD BROADCAST CANCEL');
+          renderMas();
+        } else if (idx === 3) {
+          m.vodSelected = [];
+          m.vodPlaying = '';
+          addLog('VOD BROADCAST CLEAR ALL');
+          renderMas();
+        } else if (idx === 5) {
+          const item = VOD_INSERT_LIST[m.vodInsertIdx];
+          if (!m.vodSelected.includes(item)) m.vodSelected.push(item);
+          renderMas();
+        } else if (idx === 6) {
+          m.vodInsertIdx = (m.vodInsertIdx + VOD_INSERT_LIST.length - 1) % VOD_INSERT_LIST.length;
+          renderMas();
+        } else if (idx === 7) {
+          m.vodInsertIdx = (m.vodInsertIdx + 1) % VOD_INSERT_LIST.length;
+          renderMas();
+        }
       }
     }
   }
@@ -985,6 +1253,13 @@
         addLog('确认关闭娱乐系统（公屏已收起）');
         renderMas();
         break;
+      case 'modalVaOk':
+        m.vaOn = true;
+        m.vaTransport = 'PLAY';
+        m.modal = null;
+        addLog('VIDEO ANNOUNCEMENT ON');
+        renderMas();
+        break;
       case 'modalNo':
       case 'modalOk':
         m.modal = null;
@@ -1027,6 +1302,7 @@
   }
 
   function resetAll() {
+    clearMaintTimer();
     const keepSound = state.soundOn;
     state = createInitialState();
     state.soundOn = keepSound;
@@ -1071,10 +1347,27 @@
 
     document.getElementById('mas-unit')?.addEventListener('click', (e) => {
       const hk = e.target.closest('[data-mas-hk]');
-      if (!hk) return;
-      const [side, idx] = hk.dataset.masHk.split(':');
-      if (side === 'B') handleBottomSoft(Number(idx));
-      else handleSideKey(side, Number(idx));
+      if (hk) {
+        const [side, idx] = hk.dataset.masHk.split(':');
+        if (side === 'B') handleBottomSoft(Number(idx));
+        else handleSideKey(side, Number(idx));
+        return;
+      }
+      const act = e.target.closest('[data-mas-action]');
+      if (act) {
+        handleMasAction(act.dataset.masAction, act);
+        return;
+      }
+      const soft = e.target.closest('[data-mas-soft]');
+      if (soft) {
+        handleBottomSoft(Number(soft.dataset.masSoft));
+        return;
+      }
+      const sideBtn = e.target.closest('[data-mas-side]');
+      if (sideBtn) {
+        const [side, idx] = sideBtn.dataset.masSide.split(':');
+        handleSideKey(side, Number(idx));
+      }
     });
 
     // 监听 DONICA 在另一标签页或返回时的实时状态更新
