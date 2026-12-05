@@ -1,0 +1,1062 @@
+/* ==========================================================================
+   娱乐系统种类二 · MAS Cabin Management Terminal
+   严格 1:1 对照实拍照片复刻（纯矢量 HTML+CSS+SVG，零 <img>）
+   ========================================================================== */
+
+:root {
+  --bg-dark: #111317;
+  --mas-metal-hi: #8c8479;
+  --mas-metal: #766f65;
+  --mas-metal-dark: #5c564d;
+  --mas-key-hi: #f3ede1;
+  --mas-key: #dfd7c6;
+  --mas-key-dark: #b5ac9a;
+  --mas-lcd: #d5d9d1;
+  --mas-green: #79f224;
+  --mas-red: #ee1c1c;
+  --mas-magenta: #f06ef0;
+  --lcd-brightness: 1;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 25%, #232832 0%, #111317 78%);
+  color: #f0f2f5;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hidden { display: none !important; }
+
+.app-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.floating-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  padding: 8px 14px 4px;
+  z-index: 40;
+}
+
+.floating-left-group,
+.floating-right-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(24, 28, 36, 0.85);
+  color: #e8ecf2;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+}
+.pill-btn:hover { background: rgba(42, 49, 62, 0.92); }
+.pill-btn:active { transform: scale(0.97); }
+.pill-donica {
+  background: rgba(37, 99, 235, 0.25);
+  border-color: rgba(96, 165, 250, 0.55);
+  color: #bfdbfe;
+}
+.pill-accent {
+  background: rgba(34, 84, 146, 0.88);
+  border-color: rgba(114, 180, 255, 0.45);
+}
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6b7280;
+}
+.pill-dot.active {
+  background: #4ade80;
+  box-shadow: 0 0 6px #4ade80;
+}
+
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ==========================================================================
+   MAS 外壳（1:1 对照 a2b11593 实拍：仅保留深暖棕灰主机外壳，无右侧刷卡区）
+   ========================================================================== */
+.mas-unit {
+  position: relative;
+  aspect-ratio: 1000 / 845;
+  height: min(100%, calc((100vw - 28px) * 845 / 1000));
+  width: auto;
+  max-width: 100%;
+  container-type: size;
+}
+
+.mas-chassis {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: linear-gradient(170deg, var(--mas-metal-hi) 0%, var(--mas-metal) 45%, var(--mas-metal-dark) 100%);
+  border: 1px solid #433d36;
+  border-radius: 0.45cqw;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: grid;
+  grid-template-columns: 16.5% 67% 16.5%;
+  grid-template-rows: 56cqh 26cqh 5cqh;
+  padding: 13cqh 0 0;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 螺丝：上排左中右 / 下排左中右（位于底排散热孔上方） */
+.mas-screw {
+  position: absolute;
+  width: 2.1cqw;
+  height: 2.1cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #9e968b, #6f685e 70%, #4d4740 100%);
+  box-shadow: inset 0 0 0 1px #3d3730, 0 1px 1px rgba(255, 255, 255, 0.14);
+  z-index: 3;
+}
+.mas-screw::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 47%;
+  height: 1.5px;
+  background: #1b1714;
+  transform: rotate(-18deg);
+}
+.mas-screw.s-tl { left: 1.8%; top: 1.8%; }
+.mas-screw.s-tm { left: 48.9%; top: 1.8%; }
+.mas-screw.s-tr { right: 1.8%; top: 1.8%; }
+.mas-screw.s-bl { left: 1.8%; bottom: 7.4%; }
+.mas-screw.s-bm { left: 48.9%; bottom: 7.4%; }
+.mas-screw.s-br { right: 1.8%; bottom: 7.4%; }
+
+.mas-softkey-col {
+  height: 100%;
+  display: grid;
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  padding: 9.7cqh 0 8.6cqh;
+  z-index: 2;
+}
+.mas-left { grid-column: 1; grid-row: 1; }
+.mas-right { grid-column: 3; grid-row: 1; }
+
+.mas-screen-bezel {
+  grid-column: 2;
+  grid-row: 1;
+  height: 100%;
+  min-height: 0;
+  background: #181614;
+  border-radius: 0.45cqw;
+  padding: 1.1cqh 1.1cqw;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.mas-lcd {
+  width: 100%;
+  height: 100%;
+  background: var(--mas-lcd);
+  color: #16181a;
+  font-family: "Lucida Console", "Consolas", "Courier New", monospace;
+  font-size: 1.38cqw;
+  line-height: 1.15;
+  overflow: hidden;
+  position: relative;
+  filter: brightness(var(--lcd-brightness));
+  border-radius: 0.2cqw;
+  pointer-events: none;
+}
+
+.mas-bottom-left { grid-column: 1; grid-row: 2; }
+.mas-bottom-center {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding-top: 2.8cqh;
+  gap: 2.6cqh;
+}
+.mas-bottom-right {
+  grid-column: 3;
+  grid-row: 2;
+  position: relative;
+}
+
+.mas-softkey-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  padding: 0 1.4cqw;
+  gap: 0.22cqw;
+}
+
+/* 实拍物理软按键：细长暖米灰圆角胶囊 */
+.mas-hk {
+  appearance: none;
+  border: 1px solid #2b251f;
+  width: 4.8cqw;
+  height: 1.85cqh;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--mas-key-hi) 0%, var(--mas-key) 52%, var(--mas-key-dark) 100%);
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  padding: 0;
+}
+.mas-softkey-row .mas-hk {
+  width: 4.5cqw;
+  height: 1.85cqh;
+}
+.mas-hk:active {
+  transform: translateY(1px);
+  filter: brightness(0.9);
+}
+
+.mas-ir-sensor {
+  width: 5cqw;
+  height: 1.5cqh;
+  margin: 0 auto;
+  border-radius: 0.15cqw;
+  background: #090909;
+  box-shadow: inset 0 0 0 1px #000;
+}
+
+/* 右偏下双洞耳机插口与双 USB 插口 */
+.mas-port-panel {
+  position: absolute;
+  left: 16%;
+  top: 0.8cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1cqh;
+}
+.mas-phone-dual,
+.mas-usb-dual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55cqh;
+}
+.mas-jack {
+  display: block;
+}
+.mas-jack.jack-phone {
+  width: 1.75cqw;
+  height: 1.75cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 52%, #050505 0 42%, #2b2520 44% 68%, #544b42 72% 100%);
+  box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.mas-jack.jack-usb {
+  width: 2.25cqw;
+  height: 0.68cqh;
+  border-radius: 0.1cqw;
+  background: linear-gradient(180deg, #070606 0 45%, #3a342e 48% 68%, #070606 72% 100%);
+  border: 1px solid #1e1915;
+  box-shadow: inset 0 1px 1px #000, 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* 实拍空心银灰金属浮雕 MAS 标牌 */
+.mas-brand {
+  position: absolute;
+  right: 17.5%;
+  bottom: 9.2cqh;
+  font-size: 2.25cqw;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #6b645b;
+  -webkit-text-stroke: 0.16cqw #e5dfd3;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+  font-family: Arial, sans-serif;
+  pointer-events: none;
+}
+
+/* 主机底沿一排横条散热孔 */
+.mas-bottom-vents {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3.5%;
+  border-top: 1px solid #433d36;
+  background: linear-gradient(180deg, #5f5950, #4e4840);
+}
+.mas-bottom-vents span {
+  width: 5.2%;
+  height: 34%;
+  border-radius: 999px;
+  background: #12100e;
+  box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   MAS LCD 屏幕 UI（1:1 CRT 航电界面）
+   ========================================================================== */
+.mas-page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--mas-lcd);
+  color: #151718;
+  font-weight: 400;
+}
+.mas-top-header {
+  flex: 0 0 16%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border-bottom: 1px solid #8a8e87;
+  box-shadow: 0 1px 0 #f4f6f1;
+}
+.mas-status {
+  flex: 0 0 auto;
+  padding: 0.35% 1.1%;
+  font-size: 1.08cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  background: #b6bbb4;
+  border-bottom: 1px solid #8a8e87;
+}
+.mas-crumb {
+  padding: 0.15% 1.1%;
+  font-size: 1.02cqw;
+  background: #d8dcd5;
+  border-top: 1px solid #f2f4ef;
+  border-bottom: 1px solid #9ea29b;
+}
+.mas-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0.22% 1% 0.3%;
+  font-weight: 400;
+  font-size: 1.75cqw;
+  letter-spacing: 0.04em;
+  background: #c5c9c2;
+  border-top: 1px solid #f2f4ef;
+}
+.mas-ver {
+  position: absolute;
+  right: 1.4%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.05cqw;
+}
+.mas-body {
+  flex: 0 0 70%;
+  min-height: 0;
+  position: relative;
+  padding: 0 1.4%;
+}
+.mas-footer {
+  flex: 0 0 14%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.15cqw;
+  padding: 0.15% 0.4cqw 0.35%;
+  border-top: 1px solid #8a8e87;
+  box-shadow: inset 0 1px 0 #f4f6f1;
+}
+.mas-footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 1.45cqw;
+}
+.mas-ready {
+  text-align: right;
+  color: #46ee2a;
+  font-size: 1.35cqw;
+  letter-spacing: 0.06em;
+  padding-right: 0.5%;
+  text-shadow: 0 0 1px #1d5c12;
+}
+.mas-warn-red {
+  color: var(--mas-red);
+  font-size: 1.2cqw;
+  padding-left: 0.6%;
+}
+.mas-donica-mini {
+  font-size: 1.05cqw;
+  color: #1f4d18;
+  padding-left: 0.6%;
+}
+
+.mas-softlabels {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.35%;
+}
+.mas-softlabel {
+  min-height: 3.1cqw;
+  border-top: 1px solid #f7f9f5;
+  border-left: 1px solid #f7f9f5;
+  border-right: 1px solid #6b6e68;
+  border-bottom: 1px solid #6b6e68;
+  background: #cdd1ca;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.92cqw;
+  line-height: 1.05;
+  padding: 0.15cqw;
+  cursor: pointer;
+}
+.mas-softlabel.active {
+  background: #dfe3dc;
+}
+.mas-softlabel.empty {
+  background: #c5c9c2;
+  color: transparent;
+  cursor: default;
+}
+
+/* 3D 浮雕小按钮（细边框、细体字） */
+.mas-btn3d {
+  appearance: none;
+  border-top: 1px solid #f7f9f5;
+  border-left: 1px solid #f7f9f5;
+  border-right: 1px solid #6b6e68;
+  border-bottom: 1px solid #6b6e68;
+  background: #d0d4cd;
+  color: #151718;
+  font-family: inherit;
+  font-size: 1.32cqw;
+  font-weight: 400;
+  cursor: pointer;
+  padding: 0.32cqw 0.55cqw;
+  line-height: 1.1;
+}
+.mas-btn3d:active {
+  border-top-color: #6b6e68;
+  border-left-color: #6b6e68;
+  border-right-color: #f7f9f5;
+  border-bottom-color: #f7f9f5;
+}
+.mas-btn3d.lit-green {
+  background: var(--mas-green);
+  color: #102a08;
+  border-color: #4ea618;
+}
+.mas-btn3d.lit-dark {
+  background: #1b1d1f;
+  color: #f5f5f5;
+  border-color: #000;
+}
+.mas-btn3d.lit-magenta {
+  background: var(--mas-magenta);
+  color: #151718;
+  border-color: #a43ba4;
+}
+.mas-btn3d.lit-blue {
+  background: #1d4ed8;
+  color: #fff;
+  border-color: #1e3a8a;
+}
+
+.mas-field {
+  border: 1px solid #767a73;
+  background: #f2f4ef;
+  padding: 0.2cqw 0.45cqw;
+  min-width: 5.5cqw;
+  text-align: center;
+  font-size: 1.35cqw;
+}
+
+.mas-segbar {
+  display: inline-flex;
+  gap: 0.08cqw;
+  vertical-align: middle;
+}
+.mas-seg {
+  width: 1.25cqw;
+  height: 1.55cqw;
+  border: 1px solid #6b6e68;
+  background: #d5d9d1;
+}
+.mas-seg.on {
+  background: var(--mas-green);
+  border-color: #368010;
+}
+
+.mas-preview {
+  width: 100%;
+  height: 100%;
+  background: #0d0e10;
+  border: 1px solid #727670;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mas-preview-msg {
+  color: #8f96a0;
+  font-size: 1.02cqw;
+  text-align: center;
+  padding: 0.4cqw;
+}
+.mas-preview-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.72);
+  color: #79f224;
+  font-size: 0.88cqw;
+  padding: 0.16cqw 0.4cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mas-modal {
+  position: absolute;
+  inset: 9% 6%;
+  background: #d5d9d1;
+  border: 2px solid #f7f9f5;
+  box-shadow: 2px 2px 0 #4a4d47, 4px 4px 10px rgba(0, 0, 0, 0.35);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  padding: 2cqw;
+  text-align: center;
+  font-size: 1.5cqw;
+  line-height: 1.35;
+}
+.mas-modal-actions { display: flex; gap: 6cqw; }
+.mas-modal-actions .mas-btn3d {
+  min-width: 11cqw;
+  min-height: 2.9cqw;
+  font-size: 1.45cqw;
+}
+
+.mas-wallpaper-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 严格 8 行网格系统：确保每一行与左/右物理键 L0..L7 / R0..R7 1:1 对齐 */
+.mas-rows8 {
+  height: 100%;
+  display: grid;
+  grid-template-rows: repeat(8, 12.5%);
+  align-items: center;
+}
+.mas-rows8 > *, .mas-col8 > *, .mas-main-grid > * {
+  min-height: 0;
+}
+.mas-row-lr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+.mas-main-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 32% 32%;
+  grid-template-rows: repeat(8, 12.5%);
+  justify-content: space-between;
+  padding: 0 3%;
+  align-items: center;
+}
+.mas-main-grid .mas-btn3d {
+  width: 100%;
+  height: 78%;
+  font-size: 1.38cqw;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 1.1cqw;
+}
+.ife-movies-box {
+  grid-row: 2 / 8;
+  border: 2px solid #2b63f5;
+  padding: 0.2cqw 0.45cqw;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  height: 100%;
+  min-height: 0;
+}
+.mas-main-grid .span-empty { visibility: hidden; pointer-events: none; }
+
+/* 3 列 8 行主控面板网格（VIDEO CONTROL / VIDEO ANNOUNCEMENT / MONITOR CONTROL / IFE） */
+.mas-3col-8 {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 31% 38% 29%;
+  gap: 1%;
+}
+.mas-col8 {
+  height: 100%;
+  display: grid;
+  grid-template-rows: repeat(8, 12.5%);
+  align-items: center;
+}
+.mas-col8-right {
+  justify-items: end;
+}
+.mas-col-center {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45cqw;
+  padding: 0.4cqw 0;
+  min-height: 0;
+}
+.mas-col-center .mas-preview { flex: 1 1 auto; min-height: 6cqw; }
+
+/* 2 行跨越的 ▲/▼ 选择器容器，精确对准第 k 与 k+1 物理键 */
+.mas-pair {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.mas-pair-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.35cqw;
+  white-space: nowrap;
+}
+.mas-pair-mid {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  z-index: 2;
+}
+.mas-pair-bot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.35cqw;
+  white-space: nowrap;
+}
+.mas-pair.right .mas-pair-top,
+.mas-pair.right .mas-pair-mid,
+.mas-pair.right .mas-pair-bot {
+  justify-content: flex-end;
+}
+.mas-row-wide {
+  white-space: nowrap;
+  flex-wrap: nowrap !important;
+  overflow: visible;
+  z-index: 2;
+}
+.va-preview-cap {
+  position: absolute;
+  top: -0.95cqw;
+  right: 0;
+  font-size: 0.96cqw;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* MONITOR CONTROL 统一 8 行 3 列网格 */
+.mc-grid8 {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 31% 38% 29%;
+  gap: 0 1%;
+  grid-template-rows: repeat(8, 12.5%);
+  align-items: center;
+}
+.mc-grid8 > * { min-height: 0; }
+.mc-preview-col {
+  grid-column: 2;
+  grid-row: 3 / 8;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35cqw;
+  padding: 0.35cqw 0.4cqw;
+  min-height: 0;
+}
+.mc-preview-col .mas-preview { flex: 1 1 auto; min-height: 5cqw; }
+
+/* VIDEO CONTROL / VIDEO ANNOUNCEMENT */
+.vc-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 27% 39% 30%;
+  gap: 2%;
+}
+.vc-left, .vc-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55cqw;
+}
+.vc-center {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45cqw;
+  min-height: 0;
+}
+.vc-center .mas-preview { flex: 1 1 auto; min-height: 7cqw; }
+
+.vc-source-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25cqw 0.35cqw;
+  align-self: center;
+  width: 72%;
+}
+.vc-src {
+  border: 1px solid #767a73;
+  background: #d0d4cd;
+  padding: 0.22cqw 0.28cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.95cqw;
+  cursor: pointer;
+}
+.vc-src .dot {
+  width: 0.55cqw;
+  height: 0.95cqw;
+  background: var(--mas-green);
+  border: 1px solid #3c8c14;
+}
+.vc-src.selected {
+  outline: 1px solid #151718;
+  background: #e9ece6;
+}
+
+.vc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  flex-wrap: wrap;
+}
+.arrow-pair {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.1cqw;
+  font-size: 1cqw;
+  line-height: 1;
+}
+.transport-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+}
+.transport-ico {
+  width: 1.5cqw;
+  height: 1.4cqw;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15cqw;
+  color: #1e2022;
+}
+.led-sq {
+  width: 1.25cqw;
+  height: 1.5cqw;
+  border: 1px solid #6b6e68;
+  background: #d0d4cd;
+  display: inline-block;
+}
+.led-sq.on {
+  background: var(--mas-green);
+  border-color: #469c18;
+}
+
+/* MONITOR CONTROL（1:1 实拍机身细线轮廓） */
+.mc-map {
+  height: 31%;
+  position: relative;
+  margin-bottom: 0.8%;
+}
+.mc-ovhd-tag {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  border: 1px solid #767a73;
+  background: #e4e7e0;
+  padding: 0.08cqw 0.55cqw;
+  font-size: 1.05cqw;
+  z-index: 2;
+}
+.mc-vod-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  border: 1px solid #767a73;
+  background: #e4e7e0;
+  padding: 0.08cqw 0.8cqw;
+  font-size: 1.05cqw;
+  z-index: 2;
+}
+.mc-fuse-svg {
+  position: absolute;
+  left: 6%;
+  top: 17%;
+  width: 88%;
+  height: 66%;
+  pointer-events: none;
+}
+.mc-mon {
+  position: absolute;
+  font-size: 0.92cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22cqw;
+  cursor: pointer;
+  color: #151718;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+}
+.mc-mon-box {
+  width: 1cqw;
+  height: 1.2cqw;
+  background: var(--mas-magenta);
+  border: 1px solid #555;
+  display: inline-block;
+}
+.mc-mon.deployed .mc-mon-box {
+  background: var(--mas-green);
+  border-color: #2f7d10;
+}
+.mc-mon.disabled .mc-mon-box {
+  background: #1c1e20;
+  border-color: #000;
+}
+.mc-mon.selected .mc-mon-box {
+  background: #0c4bd6;
+  border-color: #041d5c;
+}
+
+.seat-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3% 6%;
+  padding: 2% 4%;
+  align-content: center;
+}
+.seat-block { display: flex; flex-direction: column; gap: 0.65cqw; }
+.seat-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55cqw;
+}
+
+.donica-link-box {
+  border: 1px solid #767a73;
+  background: #dfe3dc;
+  padding: 1.2cqw 1.6cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqw;
+  height: 100%;
+}
+.donica-link-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55cqw 1.2cqw;
+  font-size: 1.25cqw;
+}
+.donica-link-note {
+  background: #cfd3cc;
+  border: 1px solid #8a8e87;
+  padding: 0.55cqw 0.8cqw;
+  font-size: 1.12cqw;
+  line-height: 1.4;
+}
+
+/* Toast + instructor */
+.panel-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2%;
+  transform: translateX(-50%);
+  background: rgba(15, 18, 24, 0.92);
+  color: #fff;
+  padding: 0.7cqw 1.4cqw;
+  border-radius: 999px;
+  font-size: 1.45cqw;
+  z-index: 20;
+  white-space: nowrap;
+}
+
+.instructor-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(360px, 92vw);
+  height: 100%;
+  background: rgba(20, 24, 31, 0.97);
+  z-index: 80;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+}
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 16px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.drawer-header h2 { margin: 0; font-size: 18px; }
+.drawer-sub { margin: 4px 0 0; font-size: 12px; color: #9aa3b2; }
+.drawer-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 18px;
+  cursor: pointer;
+}
+.drawer-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.drawer-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px;
+}
+.drawer-card h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+.quick-nav-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.qnav-btn, .fault-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(36, 44, 58, 0.9);
+  color: #e5ebf3;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+.fault-btn { width: 100%; margin-bottom: 8px; }
+.fault-clear {
+  background: rgba(70, 30, 30, 0.85);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+.log-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mini-link {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #7dd3fc;
+  cursor: pointer;
+  font-size: 12px;
+}
+.action-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow: auto;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.action-log li {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}

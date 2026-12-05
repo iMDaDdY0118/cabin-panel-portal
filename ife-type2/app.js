@@ -1,0 +1,1094 @@
+(() => {
+  'use strict';
+
+  const DONICA_STORAGE_KEY = 'cabin_donica_state_v1';
+  const VIDEO_SOURCES = ['VCP-1', 'VCP-2', 'VOD 1', 'VOD 2', 'VOD 3', 'VOD 4', 'VOD 5', 'VOD 6', 'VOD 7', 'VOD 8'];
+
+  const VA_PROGRAMS = [
+    { id: 'VODPA 1', file: 'MU_A330_VA_English' },
+    { id: 'VODPA 2', file: 'MU_A330_VA_Zho&Eng' },
+    { id: 'VODPA 3', file: 'MU_A330_VA_Japanese' },
+    { id: 'VODPA 4', file: 'MU_A330_VA_Korean' },
+    { id: 'VODPA 5', file: 'MU_A330_VA_Italian' },
+    { id: 'VODPA 6', file: 'MU_A330_VA_French' },
+    { id: 'VODPA 7', file: 'MU_A330_VA_German' },
+    { id: 'VODPA 8', file: 'MU_A330_VA_Spanish' },
+    { id: 'VCP-1', file: 'VCP-1 CABIN' },
+    { id: 'VCP-2', file: 'VCP-2 CABIN' },
+  ];
+
+  const SEAT_LETTERS = ['A', 'C', 'D', 'F', 'G', 'H', 'J', 'L'];
+  const SEAT_MODES = ['AUDIO', 'VIDEO', 'MAP', 'OFF'];
+  const HELP_LINES = [
+    'Use bezel keys aligned with on-screen labels.',
+    'MAIN MENU opens top-level crew functions.',
+    'VIDEO ANNOUNCEMENT plays safety / PA video.',
+    'VIDEO CONTROL selects VCP/VOD cabin sources.',
+    'MONITOR CONTROL deploys/stows overhead screens.',
+    'DONICA SOURCE links to the external video reproducer.',
+  ];
+
+  function createDefaultMonitors() {
+    return Array.from({ length: 12 }, (_, i) => ({
+      id: i + 1,
+      deployed: false,
+      disabled: false,
+    }));
+  }
+
+  function createInitialState() {
+    return {
+      soundOn: true,
+      mas: {
+        page: 'wallpaper', // wallpaper | main | ife | videoAnnounce | videoControl | monitor | crew | seat | help | audVid | flightInfo | donicaLink | off
+        unlockStep: 0, // 0 -> L:0 (step 1) -> R:0 (unlock to main)
+        modal: null, // 'stopIfe' | 'placeMedia' | null
+        flight: 'CES511',
+        origin: 'SHA',
+        dest: 'PEK',
+        airshowOk: true,
+        onGnd: true,
+        gmt: '10:51',
+        date: '05/12/26',
+        version: 'v02.04.1',
+        entertainmentOn: true,
+        airshowOverheadOn: false,
+        movieState: 'STOPPED', // PLAYING | STOPPED | REWINDING
+        videoSourceIdx: 2, // VOD 1
+        cabinOn: true,
+        previewOn: false,
+        transport: 'STOP', // PLAY | STOP | FWD | REW
+        cmtAudio: 6, // 0-10
+        language: 'A',
+        vaIdx: 1,
+        vaOn: false,
+        paVolume: 0,
+        vaTransport: 'STOP',
+        monitorIdx: 3, // 0-based -> monitor 4
+        monitors: createDefaultMonitors(),
+        monitorVideoIdx: 2,
+        zoneMonitors: false,
+        seatRow: 6,
+        seatLetterIdx: 0,
+        seatModeIdx: 0,
+        seatChannel: 1,
+        seatVolume: 7,
+        history: [],
+      },
+      logs: [],
+    };
+  }
+
+  let state = createInitialState();
+  let toastTimer = null;
+  let audioCtx = null;
+
+  const el = {
+    masLcd: document.getElementById('mas-lcd'),
+    masLeft: document.getElementById('mas-left-keys'),
+    masRight: document.getElementById('mas-right-keys'),
+    masBottom: document.getElementById('mas-bottom-keys'),
+    panelToast: document.getElementById('panel-toast'),
+    btnOpenDonica: document.getElementById('btn-open-donica'),
+    btnSound: document.getElementById('btn-sound'),
+    btnInstructor: document.getElementById('btn-instructor'),
+    btnCloseDrawer: document.getElementById('btn-close-drawer'),
+    instructorDrawer: document.getElementById('instructor-drawer'),
+    quickNavGrid: document.getElementById('quick-nav-grid'),
+    actionLog: document.getElementById('action-log'),
+    btnClearLog: document.getElementById('btn-clear-log'),
+    btnResetAll: document.getElementById('btn-reset-all'),
+    faultStopIfe: document.getElementById('fault-stop-ife'),
+    faultVaOn: document.getElementById('fault-va-on'),
+  };
+
+  /* ==================== DONICA 跨页面状态读取 ==================== */
+  function readDonicaState() {
+    const fallback = {
+      powerOn: true,
+      media: 'CF',
+      status: 'STOPPED',
+      fileName: '',
+      folderName: '',
+      scene: '',
+      subtitle: '',
+      elapsed: 0,
+      total: 0,
+      volume: 40,
+      channel: 'L',
+      repeat: false,
+    };
+    try {
+      const raw = window.localStorage.getItem(DONICA_STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return { ...fallback, ...parsed };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function openDonicaPanel() {
+    if (window.CabinPortalAuth && typeof window.CabinPortalAuth.authorizeHandoff === 'function') {
+      window.CabinPortalAuth.authorizeHandoff('donica');
+    }
+    window.location.href = '../donica/?from=ife-type2';
+  }
+
+  /* ==================== 工具 ==================== */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function formatSec(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    return `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
+  }
+
+  function nowClock() {
+    const d = new Date();
+    return {
+      gmt: `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`,
+      date: `${pad2(d.getUTCMonth() + 1)}/${pad2(d.getUTCDate())}/${String(d.getUTCFullYear()).slice(2)}`,
+    };
+  }
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playBeep(freq = 980, dur = 0.04, gain = 0.05) {
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.value = gain;
+    o.connect(g);
+    g.connect(ctx.destination);
+    const t = ctx.currentTime;
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t);
+    o.stop(t + dur + 0.01);
+  }
+
+  function addLog(msg) {
+    const t = new Date().toTimeString().slice(0, 8);
+    state.logs.unshift(`${t}  ${msg}`);
+    if (state.logs.length > 60) state.logs.length = 60;
+    renderInstructor();
+  }
+
+  function showToast(msg, ms = 2200) {
+    if (!el.panelToast) return;
+    el.panelToast.textContent = msg;
+    el.panelToast.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.panelToast.classList.add('hidden'), ms);
+  }
+
+  function segBar(n, max = 8) {
+    let html = '<span class="mas-segbar">';
+    for (let i = 0; i < max; i += 1) {
+      html += `<span class="mas-seg${i < n ? ' on' : ''}"></span>`;
+    }
+    return `${html}</span>`;
+  }
+
+  function pushMasHistory(page) {
+    if (state.mas.page !== page) {
+      state.mas.history.push(state.mas.page);
+      if (state.mas.history.length > 12) state.mas.history.shift();
+    }
+    state.mas.page = page;
+  }
+
+  function goMas(page) {
+    pushMasHistory(page);
+    state.mas.modal = null;
+    renderMas();
+  }
+
+  function previousMas() {
+    const prev = state.mas.history.pop();
+    state.mas.page = prev || 'main';
+    state.mas.modal = null;
+    renderMas();
+  }
+
+  /* ==================== MAS 软键布局（左右各 8、底 8） ==================== */
+  function buildHardkeys() {
+    const mk = (side, n) => {
+      let html = '';
+      for (let i = 0; i < n; i += 1) {
+        html += `<button type="button" class="mas-hk" data-mas-hk="${side}:${i}" aria-label="${side} key ${i + 1}"></button>`;
+      }
+      return html;
+    };
+    if (el.masLeft) el.masLeft.innerHTML = mk('L', 8);
+    if (el.masRight) el.masRight.innerHTML = mk('R', 8);
+    if (el.masBottom) el.masBottom.innerHTML = mk('B', 8);
+  }
+
+  function statusLine() {
+    const m = state.mas;
+    const clock = nowClock();
+    m.gmt = clock.gmt;
+    m.date = clock.date;
+    return `FLT #${m.flight} FROM ${m.origin} TO ${m.dest}   AIRSHOW ${m.airshowOk ? 'OK' : 'FAIL'}   ${m.onGnd ? 'ON GND' : 'IN AIR'}   GMT ${m.gmt} DATE ${m.date}`;
+  }
+
+  function softLabels(labels) {
+    const arr = labels.slice(0, 8);
+    while (arr.length < 8) arr.push('');
+    return `<div class="mas-softlabels">${arr.map((t, i) => {
+      const empty = !t;
+      const active = !!t && (
+        (t === 'MAIN MENU' && state.mas.page === 'main') ||
+        (t === 'VIDEO CONTROL' && state.mas.page === 'videoControl') ||
+        (t === 'CREW SERVICES' && (state.mas.page === 'crew' || state.mas.page === 'seat')) ||
+        (t === 'IN-FLIGHT ENTERTAIN' && state.mas.page === 'ife') ||
+        (t === 'MONITOR CONTROL' && state.mas.page === 'monitor') ||
+        (t === 'DONICA SOURCE' && state.mas.page === 'donicaLink')
+      );
+      return `<div class="mas-softlabel${empty ? ' empty' : ''}${active ? ' active' : ''}" data-soft="${i}">${t || ''}</div>`;
+    }).join('')}</div>`;
+  }
+
+  function footerBlock(labels, extraLeft = '') {
+    const topContent = extraLeft
+      ? `<div class="mas-warn-red">${extraLeft}</div><div></div>`
+      : `<div></div><div class="mas-ready">VOD SYSTEM READY</div>`;
+    return `<div class="mas-footer">
+      <div class="mas-footer-top">
+        ${topContent}
+      </div>
+      ${softLabels(labels)}
+    </div>`;
+  }
+
+  function topHeader(title, crumbText = '>') {
+    return `<div class="mas-top-header">
+      <div class="mas-status">${statusLine()}</div>
+      <div class="mas-crumb">${crumbText}</div>
+      ${titleRow(title)}
+    </div>`;
+  }
+
+  function titleRow(title) {
+    return `<div class="mas-title-row">*** ${title} ***<span class="mas-ver">${state.mas.version}</span></div>`;
+  }
+
+  function defaultBottomLabels(page) {
+    if (page === 'main') {
+      return ['', '', '', '', '', 'CREW SERVICES', 'HELP', ''];
+    }
+    if (page === 'videoAnnounce') {
+      return ['PREVIOUS MENU', '', '', 'VIDEO CONTROL', '', 'CREW SERVICES', 'HELP', 'MAIN MENU'];
+    }
+    if (page === 'ife') {
+      return ['PREVIOUS MENU', '', 'AUD/VID STATUS', 'VIDEO CONTROL', 'MONITOR CONTROL', 'CREW SERVICES', 'HELP', 'MAIN MENU'];
+    }
+    if (page === 'monitor') {
+      return ['PREVIOUS MENU', 'IN-FLIGHT ENTERTAIN', 'AUD/VID STATUS', 'VIDEO CONTROL', '', 'CREW SERVICES', 'HELP', 'MAIN MENU'];
+    }
+    if (page === 'crew' || page === 'seat') {
+      return ['PREVIOUS MENU', '', '', '', '', 'CREW SERVICES', 'HELP', 'MAIN MENU'];
+    }
+    if (page === 'help' || page === 'donicaLink') {
+      return ['PREVIOUS MENU', '', '', 'VIDEO CONTROL', 'MONITOR CONTROL', '', '', 'MAIN MENU'];
+    }
+    return ['PREVIOUS MENU', 'IN-FLIGHT ENTERTAIN', 'AUD/VID STATUS', '', 'MONITOR CONTROL', 'CREW SERVICES', 'HELP', 'MAIN MENU'];
+  }
+
+  /* ==================== 预览渲染（联动 DONICA，纯画面无叠加字） ==================== */
+  function renderDonicaFeedPreview(isActive) {
+    const d = readDonicaState();
+    if (!isActive || !d.powerOn || (d.status !== 'PLAYING' && d.status !== 'PAUSED')) {
+      return '<div class="mas-preview"></div>';
+    }
+    const svg = (d.scene === 'safety')
+      ? `<img src="./assets/safety-video.jpg" alt="Safety Video" style="width:100%;height:100%;object-fit:cover;display:block;"/>`
+      : (d.scene === 'promo')
+        ? `<svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="320" height="180" fill="#f1f5f9"/>
+            <circle cx="84" cy="86" r="22" fill="#dc2626"/>
+            <path d="M66 86 Q84 71 104 82 Q89 87 101 97 Q82 91 66 86 Z" fill="#1d4ed8"/>
+            <text x="118" y="83" font-size="16" font-weight="800" fill="#dc2626" font-family="Microsoft YaHei, sans-serif">中國東方航空</text>
+            <text x="118" y="100" font-size="10.5" font-weight="700" fill="#1e3a8a" font-family="Arial, sans-serif">CHINA EASTERN</text>
+          </svg>`
+        : `<svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="320" height="180" fill="#2b7cd3"/>
+            <path d="M0 135 L55 82 L115 118 L175 68 L235 110 L290 78 L320 105 L320 180 L0 180 Z" fill="#1e6f4c"/>
+            <path d="M0 150 L75 102 L140 132 L210 92 L285 130 L320 118 L320 180 L0 180 Z" fill="#15803d"/>
+            <rect x="132" y="34" width="56" height="82" rx="28" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5"/>
+          </svg>`;
+    return `<div class="mas-preview">${svg}</div>`;
+  }
+
+  /* ==================== MAS 各页渲染 ==================== */
+  function renderMasMain() {
+    return `<div class="mas-page">
+      ${topHeader('MAIN MENU', '&gt;')}
+      <div class="mas-body">
+        <div class="mas-main-grid">
+          <div class="mas-btn3d">FLIGHT INFO</div>
+          <div class="mas-btn3d">CREW SERVICES</div>
+          <span class="span-empty"></span><span class="span-empty"></span>
+          <span class="span-empty"></span><span class="span-empty"></span>
+          <div class="mas-btn3d">VIDEO ANNOUNCE</div>
+          <div class="mas-btn3d">CLOSE FLIGHT</div>
+          <div class="mas-btn3d">VOD BROADCAST</div>
+          <span class="span-empty"></span>
+          <span class="span-empty"></span><span class="span-empty"></span>
+          <div class="mas-btn3d">ENTERTAINMENT</div>
+          <div class="mas-btn3d">SCREEN OFF</div>
+          <span class="span-empty"></span><span class="span-empty"></span>
+        </div>
+      </div>
+      ${footerBlock(defaultBottomLabels('main'))}
+    </div>`;
+  }
+
+  function renderMasIfe() {
+    const m = state.mas;
+    const grid = VIDEO_SOURCES.map((s, i) => `<div class="vc-src${i === m.videoSourceIdx ? ' selected' : ''}"><span>${s}</span><span class="dot"></span></div>`).join('');
+    return `<div class="mas-page">
+      ${topHeader('IN-FLIGHT ENTERTAINMENT', '&gt;MAIN MENU-&gt;')}
+      <div class="mas-body">
+        <div class="mas-3col-8">
+          <div class="mas-col8">
+            <div class="vc-row mas-row-wide"><span class="mas-btn3d">ENTERTAINMENT</span><span class="mas-btn3d${m.entertainmentOn ? ' lit-green' : ''}">${m.entertainmentOn ? 'ON' : 'OFF'}</span></div>
+            <div class="ife-movies-box">
+              <div style="font-size:1.12cqw;text-align:center;">IN-SEAT MOVIES</div>
+              <div class="mas-field" style="justify-self:center;min-width:9cqw;">${m.movieState}</div>
+              <div style="font-size:1.02cqw;text-align:center;line-height:1.05;">MOVIE CYCLE<br>CONTROL</div>
+              <div class="transport-row"><span class="transport-ico">▶</span><span class="mas-btn3d">PLAY</span></div>
+              <div class="transport-row"><span class="led-sq${m.movieState === 'STOPPED' ? ' on' : ''}"></span><span class="mas-btn3d">STOP</span></div>
+              <div class="transport-row"><span class="transport-ico">≪</span><span class="mas-btn3d">REW</span></div>
+            </div>
+            <div class="vc-row mas-row-wide"><span class="mas-btn3d">AIRSHOW-O/HEAD</span><span class="mas-btn3d${m.airshowOverheadOn ? ' lit-green' : ''}">${m.airshowOverheadOn ? 'ON' : 'OFF'}</span></div>
+          </div>
+          <div class="mas-col-center" style="justify-content:center;">
+            <div class="vc-source-grid" style="width:92%;">${grid}</div>
+          </div>
+          <div class="mas-col8 mas-col8-right"></div>
+        </div>
+      </div>
+      ${footerBlock(defaultBottomLabels('ife'))}
+    </div>`;
+  }
+
+  function renderMasVideoAnnounce() {
+    const m = state.mas;
+    const prog = VA_PROGRAMS[m.vaIdx];
+    const previewActive = m.vaOn || m.vaTransport === 'PLAY';
+    return `<div class="mas-page">
+      ${topHeader('VIDEO ANNOUNCEMENT', '&gt;MAIN MENU -&gt;')}
+      <div class="mas-body">
+        <div class="mas-3col-8">
+          <div class="mas-col8">
+            <div class="mas-pair" style="grid-row:1/3;">
+              <div class="mas-pair-top"><span>▲ ANNOUNCEMENT</span></div>
+              <div class="mas-pair-mid"><span class="mas-field" style="min-width:10cqw;margin-left:1.3cqw;">${prog.id}</span></div>
+              <div class="mas-pair-bot"><span>▼</span></div>
+            </div>
+            <div style="grid-row:3;"></div>
+            <div style="grid-row:4;"></div>
+            <div class="mas-pair" style="grid-row:5/7;">
+              <div class="mas-pair-top"><span>▲ PA VOLUME</span></div>
+              <div class="mas-pair-mid">${segBar(m.paVolume, 8)}</div>
+              <div class="mas-pair-bot"><span>▼</span></div>
+            </div>
+            <div class="vc-row mas-row-wide" style="grid-row:7;"><span class="mas-btn3d">VIDEO ANNOUNCEMENT</span><span class="mas-btn3d${m.vaOn ? ' lit-green' : ''}">${m.vaOn ? 'ON' : 'OFF'}</span></div>
+            <div style="grid-row:8;"></div>
+          </div>
+          <div class="mas-col-center" style="justify-content:flex-start;padding-top:0.5cqw;">
+            <div style="flex:0 0 60%;min-height:0;">${renderDonicaFeedPreview(previewActive)}</div>
+            <div class="mas-field" style="width:100%;font-size:1.22cqw;">${prog.file}</div>
+            <div class="mas-btn3d" style="align-self:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}</div>
+          </div>
+          <div class="mas-col8 mas-col8-right">
+            <div class="mas-pair right" style="grid-row:1/3;">
+              <div class="mas-pair-top"><span>CMT AUDIO ▲</span></div>
+              <div class="mas-pair-mid">${segBar(m.cmtAudio, 8)}</div>
+              <div class="mas-pair-bot"><span>VOLUME ▼</span></div>
+            </div>
+            <div class="transport-row" style="grid-row:3;position:relative;"><span class="va-preview-cap">PREVIEW CONTROL</span><span class="mas-btn3d">PLAY</span><span class="transport-ico" style="color:${m.vaTransport === 'PLAY' ? '#46ee2a' : '#1e2022'};">▶</span></div>
+            <div class="transport-row" style="grid-row:4;"><span class="mas-btn3d">STOP</span><span class="led-sq${m.vaTransport === 'STOP' ? ' on' : ''}"></span></div>
+            <div class="transport-row" style="grid-row:5;"><span class="mas-btn3d">FWD</span><span class="transport-ico">≫</span></div>
+            <div class="transport-row" style="grid-row:6;"><span class="mas-btn3d">REW</span><span class="transport-ico">≪</span></div>
+            <div style="grid-row:7;"></div>
+            <div class="mas-btn3d mas-row-wide" style="grid-row:8;">CHANGE PROGRAM</div>
+          </div>
+        </div>
+      </div>
+      ${footerBlock(defaultBottomLabels('videoAnnounce'), m.vaOn ? 'VIDEO ANNOUNCEMENT IS ON' : '')}
+    </div>`;
+  }
+
+  function renderMasVideoControl() {
+    const m = state.mas;
+    const src = VIDEO_SOURCES[m.videoSourceIdx];
+    const grid = VIDEO_SOURCES.map((s, i) => `<div class="vc-src${i === m.videoSourceIdx ? ' selected' : ''}"><span>${s}</span><span class="dot"></span></div>`).join('');
+    const previewActive = m.entertainmentOn && (m.cabinOn || m.previewOn || m.transport === 'PLAY');
+    return `<div class="mas-page">
+      ${topHeader('VIDEO CONTROL', '&gt;MAIN MENU-&gt;IN-FLIGHT ENTERTAINMENT-&gt;')}
+      <div class="mas-body">
+        <div class="mas-3col-8">
+          <div class="mas-col8">
+            <div class="mas-pair" style="grid-row:1/3;">
+              <div class="mas-pair-top"><span>▲ VIDEO</span></div>
+              <div class="mas-pair-mid"><span class="mas-field" style="min-width:10cqw;margin-left:1.3cqw;">${src}</span></div>
+              <div class="mas-pair-bot"><span>▼</span></div>
+            </div>
+            <div class="vc-row mas-row-wide" style="grid-row:3;"><span class="mas-btn3d" style="min-width:7.5cqw;">CABIN</span><span class="mas-btn3d${m.cabinOn ? ' lit-green' : ''}">ON</span></div>
+            <div class="vc-row mas-row-wide" style="grid-row:4;"><span class="mas-btn3d" style="min-width:7.5cqw;">PREVIEW</span><span class="mas-btn3d${!m.cabinOn ? ' lit-dark' : ''}">OFF</span></div>
+            <div class="transport-row" style="grid-row:5;"><span class="transport-ico">▶</span><span class="mas-btn3d">PLAY</span></div>
+            <div class="transport-row" style="grid-row:6;"><span class="led-sq${m.transport === 'STOP' ? ' on' : ''}"></span><span class="mas-btn3d">STOP</span></div>
+            <div class="transport-row" style="grid-row:7;"><span class="transport-ico">≫</span><span class="mas-btn3d">FWD</span></div>
+            <div class="transport-row" style="grid-row:8;"><span class="transport-ico">≪</span><span class="mas-btn3d">REW</span></div>
+          </div>
+          <div class="mas-col-center">
+            ${renderDonicaFeedPreview(previewActive)}
+            <div class="mas-field" style="width:100%;">${src}</div>
+            <div class="vc-source-grid">${grid}</div>
+          </div>
+          <div class="mas-col8 mas-col8-right">
+            <div class="mas-pair right" style="grid-row:1/3;">
+              <div class="mas-pair-top"><span>CMT AUDIO ▲</span></div>
+              <div class="mas-pair-mid">${segBar(m.cmtAudio, 8)}</div>
+              <div class="mas-pair-bot"><span>VOLUME ▼</span></div>
+            </div>
+            <div class="vc-row mas-row-wide" style="grid-row:3;"><span class="mas-field" style="min-width:3cqw;">${m.language}</span><span class="mas-btn3d">LANGUAGE</span></div>
+            <div style="grid-row:4;"></div>
+            <div class="mas-btn3d" style="grid-row:5;">AIRSHOW</div>
+            <div style="grid-row:6;"></div>
+            <div style="grid-row:7;"></div>
+            <div class="mas-btn3d mas-row-wide" style="grid-row:8;">CHANGE PROGRAM</div>
+          </div>
+        </div>
+      </div>
+      ${footerBlock(defaultBottomLabels('videoControl'))}
+    </div>`;
+  }
+
+  function renderMasMonitor() {
+    const m = state.mas;
+    const curMon = m.monitors[m.monitorIdx];
+    const MON_POS = [
+      [25, 62], [25, 44], [25, 26],
+      [33, 44], [43, 44], [51, 44],
+      [62, 62], [62, 44], [62, 26],
+      [68, 44], [75, 44], [83, 44],
+    ];
+    const mons = MON_POS.map(([left, top], i) => {
+      const mon = m.monitors[i];
+      const cls = [
+        'mc-mon',
+        mon.deployed ? 'deployed' : '',
+        mon.disabled ? 'disabled' : '',
+        i === m.monitorIdx ? 'selected' : '',
+      ].filter(Boolean).join(' ');
+      return `<div class="${cls}" style="left:${left}%;top:${top}%;"><span class="mc-mon-box"></span><span>${i + 1}</span></div>`;
+    });
+    const vsrc = VIDEO_SOURCES[m.monitorVideoIdx];
+    const isPlayingFeed = m.entertainmentOn && curMon.deployed && !curMon.disabled;
+    return `<div class="mas-page">
+      ${topHeader('MONITOR CONTROL', '&gt;MAIN MENU-&gt;VIDEO ANNOUNCEMENT-&gt;VIDEO CONTROL-&gt;')}
+      <div class="mas-body">
+        <div class="mc-grid8">
+          <div class="mc-map" style="grid-column:1/4;grid-row:1/3;height:100%;margin:0;">
+            <div class="mc-ovhd-tag">OVHD1</div>
+            <svg class="mc-fuse-svg" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M18 14 Q90 4 190 4 H510 Q560 4 584 22 V88 Q560 106 510 106 H190 Q90 106 18 96 Z" fill="none" stroke="#303330" stroke-width="1.3"/>
+              <line x1="125" y1="6" x2="125" y2="104" stroke="#303330" stroke-width="1"/>
+            </svg>
+            ${mons.join('')}
+            <div class="mc-vod-tag">${vsrc}</div>
+          </div>
+          <div class="mas-pair" style="grid-column:1;grid-row:5/7;">
+            <div class="mas-pair-top" style="align-items:flex-start;padding-top:0.4cqw;"><span>▲</span><span style="line-height:1.1;">INDIVIDUAL<br>MONITOR</span></div>
+            <div class="mas-pair-bot"><span>▼</span></div>
+          </div>
+          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:7;"><span class="mas-btn3d" style="min-width:8cqw;">MONITOR</span><span class="mas-btn3d${curMon.deployed ? ' lit-green' : ''}">${curMon.deployed ? 'ON' : 'OFF'}</span></div>
+          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:8;"><span class="mas-btn3d" style="min-width:8cqw;">DISABLED</span><span class="mas-btn3d${curMon.disabled ? ' lit-dark' : ''}">${curMon.disabled ? 'YES' : 'NO'}</span></div>
+          <div class="mc-preview-col">
+            ${renderDonicaFeedPreview(isPlayingFeed)}
+            <div class="mas-field" style="width:100%;">${vsrc}</div>
+          </div>
+          <div class="mas-pair right" style="grid-column:3;grid-row:5/7;">
+            <div class="mas-pair-top"><span>VIDEO ▲</span></div>
+            <div class="mas-pair-mid"><span class="mas-field" style="min-width:8cqw;margin-right:1.3cqw;">${vsrc}</span></div>
+            <div class="mas-pair-bot"><span>▼</span></div>
+          </div>
+          <div class="mas-btn3d mas-row-wide" style="grid-column:3;grid-row:7;justify-self:end;">VIDEO SELECT</div>
+          <div class="vc-row mas-row-wide" style="grid-column:3;grid-row:8;justify-self:end;"><span class="mas-btn3d${m.zoneMonitors ? ' lit-green' : ' lit-magenta'}">${m.zoneMonitors ? 'ON' : 'OFF'}</span><span class="mas-btn3d">ZONE MONITORS</span></div>
+        </div>
+      </div>
+      ${footerBlock(defaultBottomLabels('monitor'))}
+    </div>`;
+  }
+
+  function renderMasDonicaLink() {
+    const d = readDonicaState();
+    return `<div class="mas-page">
+      ${topHeader('DONICA VIDEO SOURCE', '&gt;MAIN MENU-&gt;')}
+      <div class="mas-body">
+        <div class="mas-rows8" style="padding:0 2%;">
+          <div style="color:#1e3a8a;">EXTERNAL VIDEO SOURCE: DONICA DIGITAL VIDEO REPRODUCER</div>
+          <div class="mas-row-lr"><span>POWER: <strong>${d.powerOn ? 'ON' : 'OFF'}</strong></span><span>STATUS: <strong>${d.status}</strong></span></div>
+          <div class="mas-row-lr"><span>MEDIA SLOT: <strong>${d.media}</strong></span><span>VOL/CH: <strong>${d.volume}% / ${d.channel}</strong></span></div>
+          <div class="mas-row-lr"><span>FILE: <strong>${d.fileName || 'NONE'}</strong></span><span>TIME: <strong>${d.total ? `${formatSec(d.elapsed)}/${formatSec(d.total)}` : '--:--'}</strong></span></div>
+          <div style="font-size:1.12cqw;">CABIN OVERHEAD MONITORS &amp; VIDEO CONTROL RECEIVE LIVE FEED FROM DONICA.</div>
+          <div></div>
+          <div class="mas-row-lr"><span class="mas-btn3d lit-blue">OPEN DONICA SYSTEM →</span><span class="mas-btn3d">MONITOR CONTROL</span></div>
+          <div></div>
+        </div>
+      </div>
+      ${footerBlock(defaultBottomLabels('donicaLink'))}
+    </div>`;
+  }
+
+  function renderMasCrew() {
+    return `<div class="mas-page">
+      ${topHeader('CREW SERVICES', '&gt;MAIN MENU-&gt;')}
+      <div class="mas-body">
+        <div class="mas-rows8" style="padding:0 2%;">
+          <div class="mas-row-lr"><span class="mas-btn3d">SYSTEM OFF</span><span>HDDA 1 <span class="mas-btn3d lit-green">ON</span></span></div>
+          <div class="mas-row-lr"><span class="mas-btn3d">SEAT CONTROLS</span><span>HDDA 2 <span class="mas-btn3d lit-green">ON</span></span></div>
+          <div class="mas-row-lr"><span class="mas-btn3d">CAB COND LOG</span><span>QMU SERVER 1 <span class="mas-btn3d lit-green">UP</span></span></div>
+          <div class="mas-row-lr"><span class="mas-btn3d">CREW LOG</span><span></span></div>
+          <div></div><div></div><div></div>
+          <div class="mas-row-lr"><span></span><span class="mas-btn3d">MAINTENANCE</span></div>
+        </div>
+      </div>
+      ${footerBlock(defaultBottomLabels('crew'))}
+    </div>`;
+  }
+
+  function renderMasSeat() {
+    const m = state.mas;
+    return `<div class="mas-page">
+      ${topHeader('SEAT CONTROLS', 'MAIN MENU -&gt; MONITOR CONTROL -&gt; CREW SERVICES')}
+      <div class="mas-body">
+        <div class="mas-rows8" style="padding:0 2%;">
+          <div class="mas-row-lr"><span>▲ ROW: <span class="mas-field">ROW ${m.seatRow}</span></span><span>MODE: <span class="mas-field">${SEAT_MODES[m.seatModeIdx]}</span> ▲</span></div>
+          <div class="mas-row-lr"><span>▼</span><span>▼</span></div>
+          <div class="mas-row-lr"><span>▲ SEAT: <span class="mas-field">SEAT ${SEAT_LETTERS[m.seatLetterIdx]}</span></span><span>CHNL: <span class="mas-field">${m.seatChannel}</span> ▲</span></div>
+          <div class="mas-row-lr"><span>▼</span><span>▼</span></div>
+          <div class="mas-row-lr"><span></span><span>VOL ▲ ${segBar(m.seatVolume, 8)}</span></div>
+          <div class="mas-row-lr"><span></span><span>VOL ▼</span></div>
+          <div class="mas-row-lr"><span class="mas-btn3d">RESET SEAT(S)</span><span class="mas-btn3d">SEND MODE/CHNL</span></div>
+          <div></div>
+        </div>
+      </div>
+      ${footerBlock(defaultBottomLabels('seat'))}
+    </div>`;
+  }
+
+  function renderMasHelp() {
+    return `<div class="mas-page">
+      ${topHeader('HELP', '&gt;MAIN MENU-&gt;')}
+      <div class="mas-body" style="padding:2% 4%;font-size:1.35cqw;line-height:1.55;">
+        ${HELP_LINES.map((l) => `<div>• ${l}</div>`).join('')}
+      </div>
+      ${footerBlock(defaultBottomLabels('help'))}
+    </div>`;
+  }
+
+  function renderMasAudVid() {
+    const m = state.mas;
+    const d = readDonicaState();
+    const deployedCount = m.monitors.filter((mon) => mon.deployed && !mon.disabled).length;
+    return `<div class="mas-page">
+      ${topHeader('AUD/VID STATUS', '&gt;MAIN MENU-&gt;IN-FLIGHT ENTERTAINMENT-&gt;')}
+      <div class="mas-body" style="padding:2% 4%;display:flex;flex-direction:column;gap:0.8cqw;font-size:1.38cqw;">
+        <div>ENTERTAINMENT: <strong>${m.entertainmentOn ? 'ON' : 'OFF'}</strong></div>
+        <div>CABIN VIDEO: <strong>${m.cabinOn ? 'ON' : 'OFF'}</strong> / ${VIDEO_SOURCES[m.videoSourceIdx]}</div>
+        <div>OVERHEAD MONITORS DEPLOYED: <strong>${deployedCount} / 12</strong></div>
+        <div>DONICA REPRODUCER: <strong>${d.powerOn ? d.status : 'POWER OFF'}</strong> ${d.fileName ? `(${d.fileName})` : ''}</div>
+        <div>VIDEO ANNOUNCEMENT: <strong>${m.vaOn ? 'ON' : 'OFF'}</strong> / ${VA_PROGRAMS[m.vaIdx].id}</div>
+        <div>CMT AUDIO LEVEL: ${m.cmtAudio}/8</div>
+      </div>
+      ${footerBlock(defaultBottomLabels('audVid'))}
+    </div>`;
+  }
+
+  function renderMasFlightInfo() {
+    const m = state.mas;
+    return `<div class="mas-page">
+      ${topHeader('FLIGHT INFO', '&gt;MAIN MENU-&gt;')}
+      <div class="mas-body" style="padding:3% 6%;font-size:1.5cqw;line-height:1.7;">
+        <div>FLIGHT NUMBER: <strong>${m.flight}</strong></div>
+        <div>ORIGIN: <strong>${m.origin}</strong></div>
+        <div>DESTINATION: <strong>${m.dest}</strong></div>
+        <div>PHASE: <strong>${m.onGnd ? 'ON GROUND' : 'IN FLIGHT'}</strong></div>
+        <div>AIRSHOW: <strong>${m.airshowOk ? 'OK' : 'FAIL'}</strong></div>
+        <div>GMT: <strong>${m.gmt}</strong> &nbsp; DATE: <strong>${m.date}</strong></div>
+      </div>
+      ${footerBlock(['PREVIOUS MENU', '', '', '', '', '', 'HELP', 'MAIN MENU'])}
+    </div>`;
+  }
+
+  function renderMasWallpaper() {
+    return `<div class="mas-page"><img src="./assets/mas-wallpaper.jpg" alt="MAS Standby" class="mas-wallpaper-img" /></div>`;
+  }
+
+  function renderMasOff() {
+    return `<div class="mas-page" style="background:#2a2a2a;"></div>`;
+  }
+
+  function renderMasModal() {
+    if (state.mas.modal === 'stopIfe') {
+      return `<div class="mas-modal">
+        <div>WARNING - STOPPING IN-FLIGHT ENTERTAINMENT WILL REWIND ALL MEDIA AND WILL TURN OFF THE INSEAT VIDEO DISPLAYS. PROCEED?</div>
+        <div class="mas-modal-actions">
+          <button class="mas-btn3d" type="button" data-mas-action="modalYes">YES</button>
+          <button class="mas-btn3d" type="button" data-mas-action="modalNo">NO</button>
+        </div>
+      </div>`;
+    }
+    if (state.mas.modal === 'placeMedia') {
+      return `<div class="mas-modal">
+        <div>PLACE THE VIDEO ANNOUNCEMENT MEDIA IN THE SELECTED VIDEO ANNOUNCEMENT SOURCE</div>
+        <div class="mas-modal-actions">
+          <button class="mas-btn3d" type="button" data-mas-action="modalOk">OK</button>
+          <button class="mas-btn3d" type="button" data-mas-action="modalNo">CANCEL</button>
+        </div>
+      </div>`;
+    }
+    return '';
+  }
+
+  function renderMas() {
+    if (!el.masLcd) return;
+    const page = state.mas.page;
+    let html = '';
+    if (page === 'main') html = renderMasMain();
+    else if (page === 'ife') html = renderMasIfe();
+    else if (page === 'videoAnnounce') html = renderMasVideoAnnounce();
+    else if (page === 'videoControl') html = renderMasVideoControl();
+    else if (page === 'monitor') html = renderMasMonitor();
+    else if (page === 'donicaLink') html = renderMasDonicaLink();
+    else if (page === 'crew') html = renderMasCrew();
+    else if (page === 'seat') html = renderMasSeat();
+    else if (page === 'help') html = renderMasHelp();
+    else if (page === 'audVid') html = renderMasAudVid();
+    else if (page === 'flightInfo') html = renderMasFlightInfo();
+    else if (page === 'wallpaper') html = renderMasWallpaper();
+    else if (page === 'off') html = renderMasOff();
+    else html = renderMasMain();
+
+    el.masLcd.innerHTML = html;
+    if (state.mas.modal) {
+      el.masLcd.querySelector('.mas-page')?.insertAdjacentHTML('beforeend', renderMasModal());
+    }
+  }
+
+  /* ==================== 交互：MAS ==================== */
+  function handleBottomSoft(i) {
+    if (state.mas.page === 'wallpaper') {
+      playBeep(880, 0.03, 0.04);
+      state.mas.unlockStep = 0;
+      return;
+    }
+    if (state.mas.page === 'off') {
+      playBeep(880, 0.03, 0.04);
+      goMas('main');
+      addLog('物理底键唤醒 MAS 屏幕');
+      return;
+    }
+    if (state.mas.modal) return;
+    const labels = defaultBottomLabels(state.mas.page);
+    const lab = labels[i];
+    if (!lab) return;
+    playBeep(880, 0.03, 0.04);
+    if (lab === 'MAIN MENU') goMas('main');
+    else if (lab === 'PREVIOUS MENU') previousMas();
+    else if (lab === 'VIDEO CONTROL') goMas('videoControl');
+    else if (lab === 'MONITOR CONTROL') goMas('monitor');
+    else if (lab === 'CREW SERVICES') goMas('crew');
+    else if (lab === 'HELP') goMas('help');
+    else if (lab === 'IN-FLIGHT ENTERTAIN') goMas('ife');
+    else if (lab === 'AUD/VID STATUS') goMas('audVid');
+    else if (lab === 'DONICA SOURCE') goMas('donicaLink');
+    addLog(`MAS 底键 → ${lab}`);
+  }
+
+  function handleSideKey(side, idx) {
+    playBeep(920, 0.03, 0.04);
+    const m = state.mas;
+    const p = m.page;
+
+    if (p === 'wallpaper') {
+      if (side === 'L' && idx === 0) {
+        m.unlockStep = 1;
+        addLog('输入解锁序列：左 1');
+      } else if (side === 'R' && idx === 0 && m.unlockStep === 1) {
+        m.unlockStep = 0;
+        goMas('main');
+        addLog('密码验证通过（左1 → 右1），进入 MAIN MENU');
+      } else {
+        m.unlockStep = 0;
+      }
+      return;
+    }
+
+    if (p === 'off') {
+      goMas('main');
+      addLog('物理按键唤醒 MAS 屏幕');
+      return;
+    }
+
+    if (m.modal) {
+      if (side === 'L' && idx === 4) {
+        if (m.modal === 'stopIfe') {
+          m.entertainmentOn = false;
+          m.cabinOn = false;
+          m.movieState = 'STOPPED';
+          m.transport = 'STOP';
+          m.zoneMonitors = false;
+          m.monitors.forEach((mon) => { mon.deployed = false; });
+          addLog('确认关闭娱乐系统（公屏已收起）');
+        }
+        m.modal = null;
+        renderMas();
+      } else if (side === 'R' && idx === 4) {
+        m.modal = null;
+        renderMas();
+      }
+      return;
+    }
+
+    if (p === 'main') {
+      if (side === 'L') {
+        if (idx === 0) goMas('flightInfo');
+        else if (idx === 3) goMas('videoAnnounce');
+        else if (idx === 4 || idx === 6) goMas('ife');
+      } else if (side === 'R') {
+        if (idx === 0) goMas('crew');
+        else if (idx === 3) { m.modal = 'stopIfe'; renderMas(); }
+        else if (idx === 6) goMas('off');
+      }
+      return;
+    }
+
+    if (p === 'ife') {
+      if (side === 'L') {
+        if (idx === 0) {
+          if (m.entertainmentOn) { m.modal = 'stopIfe'; renderMas(); }
+          else { m.entertainmentOn = true; addLog('ENTERTAINMENT ON'); renderMas(); }
+        } else if (idx === 4) { m.movieState = 'PLAYING'; addLog('MOVIE PLAY'); renderMas(); }
+        else if (idx === 5) { m.movieState = 'STOPPED'; renderMas(); }
+        else if (idx === 6) {
+          m.movieState = 'REWINDING';
+          renderMas();
+          setTimeout(() => { state.mas.movieState = 'STOPPED'; renderMas(); }, 800);
+        } else if (idx === 7) { m.airshowOverheadOn = !m.airshowOverheadOn; renderMas(); }
+      }
+      return;
+    }
+
+    if (p === 'videoAnnounce') {
+      if (side === 'L') {
+        if (idx === 0) { m.vaIdx = (m.vaIdx + VA_PROGRAMS.length - 1) % VA_PROGRAMS.length; renderMas(); }
+        else if (idx === 1) { m.vaIdx = (m.vaIdx + 1) % VA_PROGRAMS.length; renderMas(); }
+        else if (idx === 4) { m.paVolume = Math.min(8, m.paVolume + 1); renderMas(); }
+        else if (idx === 5) { m.paVolume = Math.max(0, m.paVolume - 1); renderMas(); }
+        else if (idx === 6) { m.vaOn = !m.vaOn; addLog(`VIDEO ANNOUNCEMENT ${m.vaOn ? 'ON' : 'OFF'}`); renderMas(); }
+      } else if (side === 'R') {
+        if (idx === 0) { m.cmtAudio = Math.min(8, m.cmtAudio + 1); renderMas(); }
+        else if (idx === 1) { m.cmtAudio = Math.max(0, m.cmtAudio - 1); renderMas(); }
+        else if (idx === 2) { m.vaTransport = 'PLAY'; m.vaOn = true; addLog('VA PLAY'); renderMas(); }
+        else if (idx === 3) { m.vaTransport = 'STOP'; addLog('VA STOP'); renderMas(); }
+        else if (idx === 4) { m.vaTransport = 'FWD'; renderMas(); }
+        else if (idx === 5) { m.vaTransport = 'REW'; renderMas(); }
+        else if (idx === 7) { m.modal = 'placeMedia'; renderMas(); }
+      }
+      return;
+    }
+
+    if (p === 'videoControl') {
+      if (side === 'L') {
+        if (idx === 0) { m.videoSourceIdx = (m.videoSourceIdx + VIDEO_SOURCES.length - 1) % VIDEO_SOURCES.length; renderMas(); }
+        else if (idx === 1) { m.videoSourceIdx = (m.videoSourceIdx + 1) % VIDEO_SOURCES.length; renderMas(); }
+        else if (idx === 2) { m.cabinOn = !m.cabinOn; renderMas(); }
+        else if (idx === 3) { m.previewOn = !m.previewOn; renderMas(); }
+        else if (idx === 4) { m.transport = 'PLAY'; addLog(`VC PLAY ${VIDEO_SOURCES[m.videoSourceIdx]}`); renderMas(); }
+        else if (idx === 5) { m.transport = 'STOP'; renderMas(); }
+        else if (idx === 6) { m.transport = 'FWD'; renderMas(); }
+        else if (idx === 7) { m.transport = 'REW'; renderMas(); }
+      } else if (side === 'R') {
+        if (idx === 0) { m.cmtAudio = Math.min(8, m.cmtAudio + 1); renderMas(); }
+        else if (idx === 1) { m.cmtAudio = Math.max(0, m.cmtAudio - 1); renderMas(); }
+        else if (idx === 2) { m.language = m.language === 'A' ? 'B' : 'A'; renderMas(); }
+        else if (idx === 4) { showToast('AIRSHOW'); addLog('AIRSHOW'); }
+        else if (idx === 7) { m.modal = 'placeMedia'; renderMas(); }
+      }
+      return;
+    }
+
+    if (p === 'monitor') {
+      const curMon = m.monitors[m.monitorIdx];
+      if (side === 'L') {
+        if (idx === 4) { m.monitorIdx = (m.monitorIdx + 11) % 12; renderMas(); }
+        else if (idx === 5) { m.monitorIdx = (m.monitorIdx + 1) % 12; renderMas(); }
+        else if (idx === 6) { curMon.deployed = !curMon.deployed; addLog(`公屏 #${curMon.id} ${curMon.deployed ? '放下' : '收起'}`); renderMas(); }
+        else if (idx === 7) { curMon.disabled = !curMon.disabled; renderMas(); }
+      } else if (side === 'R') {
+        if (idx === 4) { m.monitorVideoIdx = (m.monitorVideoIdx + VIDEO_SOURCES.length - 1) % VIDEO_SOURCES.length; renderMas(); }
+        else if (idx === 5) { m.monitorVideoIdx = (m.monitorVideoIdx + 1) % VIDEO_SOURCES.length; renderMas(); }
+        else if (idx === 6) { addLog('VIDEO SELECT'); showToast('VIDEO SELECT'); }
+        else if (idx === 7) {
+          m.zoneMonitors = !m.zoneMonitors;
+          m.monitors.forEach((mon) => { mon.deployed = m.zoneMonitors; });
+          addLog(m.zoneMonitors ? '全部客舱公屏放下' : '全部客舱公屏收起');
+          renderMas();
+        }
+      }
+      return;
+    }
+
+    if (p === 'donicaLink') {
+      if (side === 'L' && idx === 6) {
+        addLog('免密跳转至 DONICA 复现机');
+        openDonicaPanel();
+      } else if (side === 'R' && idx === 6) {
+        goMas('monitor');
+      }
+      return;
+    }
+
+    if (p === 'crew') {
+      if (side === 'L') {
+        if (idx === 0) { m.modal = 'stopIfe'; renderMas(); }
+        else if (idx === 1) goMas('seat');
+        else if (idx === 2) { showToast('CAB COND LOG'); addLog('CAB COND LOG'); }
+        else if (idx === 3) { showToast('CREW LOG'); addLog('CREW LOG'); }
+      } else if (side === 'R' && idx === 7) {
+        showToast('MAINTENANCE');
+        addLog('MAINTENANCE');
+      }
+      return;
+    }
+
+    if (p === 'seat') {
+      if (side === 'L') {
+        if (idx === 0) { m.seatRow = Math.min(78, m.seatRow + 1); renderMas(); }
+        else if (idx === 1) { m.seatRow = Math.max(1, m.seatRow - 1); renderMas(); }
+        else if (idx === 2) { m.seatLetterIdx = (m.seatLetterIdx + 1) % SEAT_LETTERS.length; renderMas(); }
+        else if (idx === 3) { m.seatLetterIdx = (m.seatLetterIdx + SEAT_LETTERS.length - 1) % SEAT_LETTERS.length; renderMas(); }
+        else if (idx === 6) { addLog(`RESET SEAT ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`); showToast('SEAT RESET'); }
+      } else if (side === 'R') {
+        if (idx === 0) { m.seatModeIdx = (m.seatModeIdx + 1) % SEAT_MODES.length; renderMas(); }
+        else if (idx === 1) { m.seatModeIdx = (m.seatModeIdx + SEAT_MODES.length - 1) % SEAT_MODES.length; renderMas(); }
+        else if (idx === 2) { m.seatChannel = Math.min(24, m.seatChannel + 1); renderMas(); }
+        else if (idx === 3) { m.seatChannel = Math.max(1, m.seatChannel - 1); renderMas(); }
+        else if (idx === 4) { m.seatVolume = Math.min(8, m.seatVolume + 1); renderMas(); }
+        else if (idx === 5) { m.seatVolume = Math.max(0, m.seatVolume - 1); renderMas(); }
+        else if (idx === 6) { addLog(`SEND MODE/CHNL → ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`); showToast('SENT'); }
+      }
+    }
+  }
+
+  function handleMasAction(action, node) {
+    playBeep();
+    const m = state.mas;
+    switch (action) {
+      case 'flightInfo': goMas('flightInfo'); break;
+      case 'crew': goMas('crew'); break;
+      case 'videoAnnounce': goMas('videoAnnounce'); break;
+      case 'ife': goMas('ife'); break;
+      case 'donicaLink': goMas('donicaLink'); break;
+      case 'goMonitor': goMas('monitor'); break;
+      case 'openDonica':
+        addLog('跳转至 DONICA 复现机');
+        openDonicaPanel();
+        break;
+      case 'screenOff': goMas('off'); addLog('SCREEN OFF'); break;
+      case 'closeFlight': m.modal = 'stopIfe'; renderMas(); break;
+      case 'toggleEntertainment':
+        if (m.entertainmentOn) { m.modal = 'stopIfe'; renderMas(); }
+        else { m.entertainmentOn = true; addLog('ENTERTAINMENT ON'); renderMas(); }
+        break;
+      case 'toggleAirshowOh': m.airshowOverheadOn = !m.airshowOverheadOn; renderMas(); break;
+      case 'moviePlay': m.movieState = 'PLAYING'; addLog('MOVIE PLAY'); renderMas(); break;
+      case 'movieStop': m.movieState = 'STOPPED'; renderMas(); break;
+      case 'movieRew': m.movieState = 'REWINDING'; setTimeout(() => { m.movieState = 'STOPPED'; renderMas(); }, 800); renderMas(); break;
+      case 'pickSource': m.videoSourceIdx = Number(node.dataset.idx) || 0; renderMas(); break;
+      case 'toggleVa': m.vaOn = !m.vaOn; if (m.vaOn) m.vaTransport = 'PLAY'; addLog(`VA ${m.vaOn ? 'ON' : 'OFF'}`); renderMas(); break;
+      case 'vaPreview': showToast('PREVIEW'); break;
+      case 'vaPlay': m.vaTransport = 'PLAY'; m.vaOn = true; renderMas(); break;
+      case 'vaStop': m.vaTransport = 'STOP'; renderMas(); break;
+      case 'vaFwd': m.vaTransport = 'FWD'; renderMas(); break;
+      case 'vaRew': m.vaTransport = 'REW'; renderMas(); break;
+      case 'changeProgram': m.modal = 'placeMedia'; renderMas(); break;
+      case 'cabinOn': m.cabinOn = true; renderMas(); break;
+      case 'cabinOff': m.cabinOn = false; renderMas(); break;
+      case 'previewToggle': m.previewOn = !m.previewOn; renderMas(); break;
+      case 'vcPlay': m.transport = 'PLAY'; addLog(`PLAY ${VIDEO_SOURCES[m.videoSourceIdx]}`); renderMas(); break;
+      case 'vcStop': m.transport = 'STOP'; renderMas(); break;
+      case 'vcFwd': m.transport = 'FWD'; renderMas(); break;
+      case 'vcRew': m.transport = 'REW'; renderMas(); break;
+      case 'language': m.language = m.language === 'A' ? 'B' : 'A'; renderMas(); break;
+      case 'airshow': showToast('AIRSHOW'); addLog('AIRSHOW'); break;
+      case 'pickMonitor': m.monitorIdx = Number(node.dataset.idx) || 0; renderMas(); break;
+      case 'monToggle': {
+        const cur = m.monitors[m.monitorIdx];
+        cur.deployed = !cur.deployed;
+        addLog(`公屏 #${cur.id} ${cur.deployed ? '放下 (ON)' : '收起 (OFF)'}`);
+        renderMas();
+        break;
+      }
+      case 'monDisabled': {
+        const cur = m.monitors[m.monitorIdx];
+        cur.disabled = !cur.disabled;
+        renderMas();
+        break;
+      }
+      case 'videoSelect': addLog('VIDEO SELECT'); showToast('VIDEO SELECT'); break;
+      case 'zoneMonitors':
+        m.zoneMonitors = !m.zoneMonitors;
+        m.monitors.forEach((mon) => { mon.deployed = m.zoneMonitors; });
+        addLog(m.zoneMonitors ? '全部客舱公屏放下' : '全部客舱公屏收起');
+        showToast(m.zoneMonitors ? 'ALL MONITORS DEPLOYED' : 'ALL MONITORS STOWED');
+        renderMas();
+        break;
+      case 'seat': goMas('seat'); break;
+      case 'systemOff': m.modal = 'stopIfe'; renderMas(); break;
+      case 'cabCond': showToast('CAB COND LOG'); addLog('CAB COND LOG'); break;
+      case 'crewLog': showToast('CREW LOG'); addLog('CREW LOG'); break;
+      case 'maint': showToast('MAINTENANCE'); addLog('MAINTENANCE'); break;
+      case 'resetSeat': addLog(`RESET SEAT ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`); showToast('SEAT RESET'); break;
+      case 'sendSeat': addLog(`SEND ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]} ${SEAT_MODES[m.seatModeIdx]} CH${m.seatChannel}`); showToast('SENT'); break;
+      case 'modalYes':
+        m.entertainmentOn = false;
+        m.cabinOn = false;
+        m.movieState = 'STOPPED';
+        m.transport = 'STOP';
+        m.zoneMonitors = false;
+        m.monitors.forEach((mon) => { mon.deployed = false; });
+        m.modal = null;
+        addLog('确认关闭娱乐系统（公屏已收起）');
+        renderMas();
+        break;
+      case 'modalNo':
+      case 'modalOk':
+        m.modal = null;
+        renderMas();
+        break;
+      default: break;
+    }
+  }
+
+  /* ==================== 教员 / 音效 ==================== */
+  function renderInstructor() {
+    if (el.actionLog) {
+      el.actionLog.innerHTML = state.logs.map((l) => `<li>${l}</li>`).join('') || '<li>暂无操作</li>';
+    }
+    if (el.quickNavGrid) {
+      const items = [
+        { label: 'MAS 主菜单', run: () => goMas('main') },
+        { label: 'VIDEO ANNOUNCE', run: () => goMas('videoAnnounce') },
+        { label: 'VIDEO CONTROL', run: () => goMas('videoControl') },
+        { label: 'MONITOR CONTROL', run: () => goMas('monitor') },
+        { label: 'IFE / ENTERTAIN', run: () => goMas('ife') },
+        { label: 'DONICA SOURCE', run: () => goMas('donicaLink') },
+        { label: 'CREW / SEAT', run: () => goMas('seat') },
+        { label: '打开 DONICA 页', run: () => openDonicaPanel() },
+      ];
+      el.quickNavGrid.innerHTML = items.map((it, i) => `<button type="button" class="qnav-btn" data-qnav="${i}">${it.label}</button>`).join('');
+      el.quickNavGrid.querySelectorAll('[data-qnav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = items[Number(btn.dataset.qnav)];
+          addLog(`教员跳转：${item.label}`);
+          item.run();
+        });
+      });
+    }
+  }
+
+  function renderSoundUI() {
+    if (!el.btnSound) return;
+    el.btnSound.innerHTML = `<span class="pill-dot${state.soundOn ? ' active' : ''}"></span> 音效: ${state.soundOn ? '开' : '关'}`;
+  }
+
+  function resetAll() {
+    const keepSound = state.soundOn;
+    state = createInitialState();
+    state.soundOn = keepSound;
+    renderMas();
+    renderInstructor();
+    renderSoundUI();
+    addLog('一键恢复初始教学状态');
+    showToast('已恢复初始状态');
+  }
+
+  function bindEvents() {
+    if (el.btnOpenDonica) {
+      el.btnOpenDonica.addEventListener('click', () => {
+        if (window.CabinPortalAuth && typeof window.CabinPortalAuth.authorizeHandoff === 'function') {
+          window.CabinPortalAuth.authorizeHandoff('donica');
+        }
+      });
+    }
+
+    if (el.btnSound) {
+      el.btnSound.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        renderSoundUI();
+      });
+    }
+    if (el.btnInstructor && el.instructorDrawer) {
+      el.btnInstructor.addEventListener('click', () => {
+        el.instructorDrawer.classList.toggle('hidden');
+        el.instructorDrawer.setAttribute('aria-hidden', el.instructorDrawer.classList.contains('hidden') ? 'true' : 'false');
+      });
+    }
+    if (el.btnCloseDrawer && el.instructorDrawer) {
+      el.btnCloseDrawer.addEventListener('click', () => {
+        el.instructorDrawer.classList.add('hidden');
+        el.instructorDrawer.setAttribute('aria-hidden', 'true');
+      });
+    }
+    if (el.btnClearLog) el.btnClearLog.addEventListener('click', () => { state.logs = []; renderInstructor(); });
+    if (el.btnResetAll) el.btnResetAll.addEventListener('click', resetAll);
+    if (el.faultStopIfe) el.faultStopIfe.addEventListener('click', () => { state.mas.modal = 'stopIfe'; renderMas(); });
+    if (el.faultVaOn) el.faultVaOn.addEventListener('click', () => { state.mas.vaOn = true; state.mas.vaTransport = 'PLAY'; goMas('videoAnnounce'); });
+
+    document.getElementById('mas-unit')?.addEventListener('click', (e) => {
+      const hk = e.target.closest('[data-mas-hk]');
+      if (!hk) return;
+      const [side, idx] = hk.dataset.masHk.split(':');
+      if (side === 'B') handleBottomSoft(Number(idx));
+      else handleSideKey(side, Number(idx));
+    });
+
+    // 监听 DONICA 在另一标签页或返回时的实时状态更新
+    window.addEventListener('storage', (e) => {
+      if (e.key === DONICA_STORAGE_KEY) renderMas();
+    });
+    window.addEventListener('focus', renderMas);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) renderMas();
+    });
+  }
+
+  function init() {
+    buildHardkeys();
+    bindEvents();
+    renderMas();
+    renderInstructor();
+    renderSoundUI();
+    addLog('MAS 主控制面板已就绪');
+  }
+
+  init();
+})();

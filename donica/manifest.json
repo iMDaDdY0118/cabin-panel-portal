@@ -1,0 +1,10 @@
+{
+  "name": "DONICA 数字视频复现机 1:1 数字仿真（开发中）",
+  "short_name": "DONICA",
+  "description": "适用于多种机上娱乐系统辅助播放设备：DONICA Digital Video Reproducer 1:1 纯矢量数字仿真与媒体档案库供片系统（开发中体验版）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111317",
+  "theme_color": "#111317"
+}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MAS CMT" />
+  <meta name="theme-color" content="#111317" />
+  <link rel="manifest" href="manifest.json" />
+  <title>飞机娱乐系统（种类三）MAS 主面板 1:1 数字仿真（开发中）</title>
+  <link rel="stylesheet" href="styles.css?v=6146a926" />
+  <script src="../auth-guard.js"></script>
+</head>
+<body>
+  <script>if (window.CabinPortalAuth) window.CabinPortalAuth.enforceSubpage('ife-type2');</script>
+  <div class="app-shell">
+    <div class="floating-controls">
+      <a href="../" class="pill-btn" style="text-decoration:none">← 返回总览</a>
+      <a id="btn-open-donica" class="pill-btn pill-donica" href="../donica/?from=ife-type2">进入 DONICA 复现机 →</a>
+      <div class="floating-right-group">
+        <span class="pill-btn" style="border-color:rgba(245,158,11,0.5);color:#fcd34d;background:rgba(120,53,15,0.45);cursor:default;">开发中</span>
+        <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
+          <span class="pill-dot active"></span> 音效: 开
+        </button>
+      </div>
+    </div>
+
+    <main class="stage" id="stage">
+      <section id="mas-unit" class="mas-unit" aria-label="MAS Cabin Management Terminal">
+        <div class="mas-chassis">
+          <span class="mas-screw s-tl" aria-hidden="true"></span>
+          <span class="mas-screw s-tm" aria-hidden="true"></span>
+          <span class="mas-screw s-tr" aria-hidden="true"></span>
+          <span class="mas-screw s-bl" aria-hidden="true"></span>
+          <span class="mas-screw s-bm" aria-hidden="true"></span>
+          <span class="mas-screw s-br" aria-hidden="true"></span>
+
+          <!-- 上区：与 LCD 严格等高对齐的左右 8 键 + 中间屏 -->
+          <div class="mas-softkey-col mas-left" id="mas-left-keys"></div>
+          <div class="mas-screen-bezel">
+            <div id="mas-lcd" class="mas-lcd"></div>
+          </div>
+          <div class="mas-softkey-col mas-right" id="mas-right-keys"></div>
+
+          <!-- 下区：正对底栏 8 格的底部 8 键 + 红外窗 + 右下耳机/USB + MAS 标牌 -->
+          <div class="mas-bottom-left" aria-hidden="true"></div>
+          <div class="mas-bottom-center">
+            <div class="mas-softkey-row" id="mas-bottom-keys"></div>
+            <div class="mas-ir-sensor" aria-hidden="true"></div>
+          </div>
+          <div class="mas-bottom-right" aria-hidden="true">
+            <div class="mas-port-panel">
+              <div class="mas-phone-dual" title="Dual Headset Jack">
+                <span class="mas-jack jack-phone"></span>
+                <span class="mas-jack jack-phone"></span>
+              </div>
+              <div class="mas-usb-dual" title="Dual USB Port">
+                <span class="mas-jack jack-usb"></span>
+                <span class="mas-jack jack-usb"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mas-brand" aria-hidden="true">MAS</div>
+          <div class="mas-bottom-vents" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </section>
+      <div id="panel-toast" class="panel-toast hidden"></div>
+    </main>
+  </div>
+  <script src="app.js?v=04035953"></script>
+</body>
+</html>

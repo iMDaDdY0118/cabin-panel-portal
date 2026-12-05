@@ -6,6 +6,7 @@
   const AUTH_SALT = 'cabin-sim-auth-v1:';
   const HANDOFF_KEY = 'cabin_portal_handoff_v1';
   const HANDOFF_TTL_MS = 20000;
+  let pageAuthorized = false;
 
   function sha256(asciiInput) {
     const str = unescape(encodeURIComponent(asciiInput));
@@ -91,6 +92,7 @@
     const digest = sha256(AUTH_SALT + clean);
     if (digest !== EXPECTED_HASH) return false;
 
+    pageAuthorized = true;
     const slug = normalizeSlug(targetPath);
     if (slug) {
       try {
@@ -101,6 +103,21 @@
       } catch {}
     }
     return true;
+  }
+
+  function authorizeHandoff(targetPath) {
+    if (!pageAuthorized) return false;
+    const slug = normalizeSlug(targetPath);
+    if (!slug) return false;
+    try {
+      window.sessionStorage.setItem(
+        HANDOFF_KEY,
+        JSON.stringify({ target: slug, token: EXPECTED_HASH, ts: Date.now() })
+      );
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function consumeHandoffTicket(expectedSlug) {
@@ -132,7 +149,10 @@
 
   function enforceSubpage(pageSlug) {
     const slug = normalizeSlug(pageSlug) || normalizeSlug(window.location && window.location.pathname);
-    if (consumeHandoffTicket(slug)) return;
+    if (consumeHandoffTicket(slug)) {
+      pageAuthorized = true;
+      return;
+    }
     if (document.getElementById('subpage-auth-gate')) return;
 
     // 在面板 DOM 渲染前立即隐藏底层内容，防止直接打开子链接时闪现页面
@@ -251,6 +271,7 @@
 
   window.CabinPortalAuth = {
     verifyPassword,
+    authorizeHandoff,
     consumeHandoffTicket,
     clearHandoff,
     enforceSubpage,
