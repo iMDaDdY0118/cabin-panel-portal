@@ -79,9 +79,9 @@ html, body {
 .donica-unit {
   position: relative;
   aspect-ratio: 1600 / 840;
-  height: min(100%, calc((100vw - 24px) * 840 / 1600));
+  height: min(82%, calc((100vw - 48px) * 840 / 1600), 520px);
   width: auto;
-  max-width: 100%;
+  max-width: min(92%, 980px);
   container-type: size;
   background: linear-gradient(180deg, #5b5a52 0%, #484740 100%);
   padding: 5.5% 1.2% 1.4%;
