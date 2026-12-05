@@ -364,19 +364,19 @@
       <div class="mas-body">
         <div class="mas-3col-8">
           <div class="mas-col8">
-            <div class="vc-row mas-row-wide"><span class="mas-btn3d">ENTERTAINMENT</span><span class="mas-btn3d${m.entertainmentOn ? ' lit-green' : ''}">${m.entertainmentOn ? 'ON' : 'OFF'}</span></div>
+            <div class="vc-row mas-row-wide"><span class="mas-btn3d">ENTERTAINMENT</span><span class="mas-status-box${m.entertainmentOn ? ' lit-green' : ''}">${m.entertainmentOn ? 'ON' : 'OFF'}</span></div>
             <div class="ife-movies-box">
               <div style="font-size:1.12cqw;text-align:center;">IN-SEAT MOVIES</div>
               <div class="mas-field" style="justify-self:center;min-width:9cqw;">${m.movieState}</div>
               <div style="font-size:1.02cqw;text-align:center;line-height:1.05;">MOVIE CYCLE<br>CONTROL</div>
-              <div class="transport-row"><span class="transport-ico">▶</span><span class="mas-btn3d">PLAY</span></div>
-              <div class="transport-row"><span class="led-sq${m.movieState === 'STOPPED' ? ' on' : ''}"></span><span class="mas-btn3d">STOP</span></div>
-              <div class="transport-row"><span class="transport-ico">≪</span><span class="mas-btn3d">REW</span></div>
+              <div class="transport-row"><span class="transport-ico">▶</span><span class="mas-mini-key">PLAY</span></div>
+              <div class="transport-row"><span class="led-sq${m.movieState === 'STOPPED' ? ' on' : ''}"></span><span class="mas-mini-key">STOP</span></div>
+              <div class="transport-row"><span class="transport-ico">≪</span><span class="mas-mini-key">REW</span></div>
             </div>
-            <div class="vc-row mas-row-wide"><span class="mas-btn3d">AIRSHOW-O/HEAD</span><span class="mas-btn3d${m.airshowOverheadOn ? ' lit-green' : ''}">${m.airshowOverheadOn ? 'ON' : 'OFF'}</span></div>
+            <div class="vc-row mas-row-wide"><span class="mas-btn3d">AIRSHOW-O/HEAD</span><span class="mas-status-box${m.airshowOverheadOn ? ' lit-green' : ''}">${m.airshowOverheadOn ? 'ON' : 'OFF'}</span></div>
           </div>
           <div class="mas-col-center" style="justify-content:center;">
-            <div class="vc-source-grid" style="width:92%;">${grid}</div>
+            <div class="vc-source-grid ife-vod-grid">${grid}</div>
           </div>
           <div class="mas-col8 mas-col8-right"></div>
         </div>
@@ -392,7 +392,7 @@
     return `<div class="mas-page">
       ${topHeader('VIDEO ANNOUNCEMENT', '&gt;MAIN MENU -&gt;')}
       <div class="mas-body">
-        <div class="mas-3col-8">
+        <div class="mas-3col-8 va-layout">
           <div class="mas-col8">
             <div class="mas-pair" style="grid-row:1/3;">
               <div class="mas-pair-top"><span>▲ ANNOUNCEMENT</span></div>
@@ -406,13 +406,13 @@
               <div class="mas-pair-mid">${segBar(m.paVolume, 8)}</div>
               <div class="mas-pair-bot"><span>▼</span></div>
             </div>
-            <div class="vc-row mas-row-wide" style="grid-row:7;"><span class="mas-btn3d">VIDEO ANNOUNCEMENT</span><span class="mas-btn3d${m.vaOn ? ' lit-green' : ''}">${m.vaOn ? 'ON' : 'OFF'}</span></div>
+            <div class="vc-row mas-row-wide" style="grid-row:7;"><span class="mas-btn3d">VIDEO ANNOUNCEMENT</span><span class="mas-status-box${m.vaOn ? ' lit-green' : ''}">${m.vaOn ? 'ON' : 'OFF'}</span></div>
             <div style="grid-row:8;"></div>
           </div>
           <div class="mas-col-center" style="justify-content:flex-start;padding-top:0.5cqw;">
-            <div style="flex:0 0 60%;min-height:0;">${renderDonicaFeedPreview(previewActive)}</div>
+            <div class="va-preview-wrap">${renderDonicaFeedPreview(previewActive)}</div>
             <div class="mas-field" style="width:100%;font-size:1.22cqw;">${prog.file}</div>
-            <div class="mas-btn3d" style="align-self:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}</div>
+            <div class="mas-mini-key" style="align-self:center;justify-content:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}</div>
           </div>
           <div class="mas-col8 mas-col8-right">
             <div class="mas-pair right" style="grid-row:1/3;">
@@ -420,10 +420,10 @@
               <div class="mas-pair-mid">${segBar(m.cmtAudio, 8)}</div>
               <div class="mas-pair-bot"><span>VOLUME ▼</span></div>
             </div>
-            <div class="transport-row" style="grid-row:3;position:relative;"><span class="va-preview-cap">PREVIEW CONTROL</span><span class="mas-btn3d">PLAY</span><span class="transport-ico" style="color:${m.vaTransport === 'PLAY' ? '#46ee2a' : '#1e2022'};">▶</span></div>
-            <div class="transport-row" style="grid-row:4;"><span class="mas-btn3d">STOP</span><span class="led-sq${m.vaTransport === 'STOP' ? ' on' : ''}"></span></div>
-            <div class="transport-row" style="grid-row:5;"><span class="mas-btn3d">FWD</span><span class="transport-ico">≫</span></div>
-            <div class="transport-row" style="grid-row:6;"><span class="mas-btn3d">REW</span><span class="transport-ico">≪</span></div>
+            <div class="transport-row" style="grid-row:3;position:relative;"><span class="va-preview-cap">PREVIEW CONTROL</span><span class="mas-mini-key">PLAY</span><span class="transport-ico" style="color:${m.vaTransport === 'PLAY' ? '#46ee2a' : '#1e2022'};">▶</span></div>
+            <div class="transport-row" style="grid-row:4;"><span class="mas-mini-key">STOP</span><span class="led-sq${m.vaTransport === 'STOP' ? ' on' : ''}"></span></div>
+            <div class="transport-row" style="grid-row:5;"><span class="mas-mini-key">FWD</span><span class="transport-ico">≫</span></div>
+            <div class="transport-row" style="grid-row:6;"><span class="mas-mini-key">REW</span><span class="transport-ico">≪</span></div>
             <div style="grid-row:7;"></div>
             <div class="mas-btn3d mas-row-wide" style="grid-row:8;">CHANGE PROGRAM</div>
           </div>
@@ -448,15 +448,15 @@
               <div class="mas-pair-mid"><span class="mas-field" style="min-width:10cqw;margin-left:1.3cqw;">${src}</span></div>
               <div class="mas-pair-bot"><span>▼</span></div>
             </div>
-            <div class="vc-row mas-row-wide" style="grid-row:3;"><span class="mas-btn3d" style="min-width:7.5cqw;">CABIN</span><span class="mas-btn3d${m.cabinOn ? ' lit-green' : ''}">ON</span></div>
-            <div class="vc-row mas-row-wide" style="grid-row:4;"><span class="mas-btn3d" style="min-width:7.5cqw;">PREVIEW</span><span class="mas-btn3d${!m.cabinOn ? ' lit-dark' : ''}">OFF</span></div>
-            <div class="transport-row" style="grid-row:5;"><span class="transport-ico">▶</span><span class="mas-btn3d">PLAY</span></div>
-            <div class="transport-row" style="grid-row:6;"><span class="led-sq${m.transport === 'STOP' ? ' on' : ''}"></span><span class="mas-btn3d">STOP</span></div>
-            <div class="transport-row" style="grid-row:7;"><span class="transport-ico">≫</span><span class="mas-btn3d">FWD</span></div>
-            <div class="transport-row" style="grid-row:8;"><span class="transport-ico">≪</span><span class="mas-btn3d">REW</span></div>
+            <div class="vc-row mas-row-wide" style="grid-row:3;"><span class="mas-btn3d" style="min-width:7.5cqw;">CABIN</span><span class="mas-status-box${m.cabinOn ? ' lit-green' : ''}">ON</span></div>
+            <div class="vc-row mas-row-wide" style="grid-row:4;"><span class="mas-btn3d" style="min-width:7.5cqw;">PREVIEW</span><span class="mas-status-box${!m.cabinOn ? ' lit-dark' : ''}">OFF</span></div>
+            <div class="transport-row" style="grid-row:5;"><span class="transport-ico">▶</span><span class="mas-mini-key">PLAY</span></div>
+            <div class="transport-row" style="grid-row:6;"><span class="led-sq${m.transport === 'STOP' ? ' on' : ''}"></span><span class="mas-mini-key">STOP</span></div>
+            <div class="transport-row" style="grid-row:7;"><span class="transport-ico">≫</span><span class="mas-mini-key">FWD</span></div>
+            <div class="transport-row" style="grid-row:8;"><span class="transport-ico">≪</span><span class="mas-mini-key">REW</span></div>
           </div>
           <div class="mas-col-center">
-            ${renderDonicaFeedPreview(previewActive)}
+            <div class="vc-preview-wrap">${renderDonicaFeedPreview(previewActive)}</div>
             <div class="mas-field" style="width:100%;">${src}</div>
             <div class="vc-source-grid">${grid}</div>
           </div>
@@ -517,8 +517,8 @@
             <div class="mas-pair-top" style="align-items:flex-start;padding-top:0.4cqw;"><span>▲</span><span style="line-height:1.1;">INDIVIDUAL<br>MONITOR</span></div>
             <div class="mas-pair-bot"><span>▼</span></div>
           </div>
-          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:7;"><span class="mas-btn3d" style="min-width:8cqw;">MONITOR</span><span class="mas-btn3d${curMon.deployed ? ' lit-green' : ''}">${curMon.deployed ? 'ON' : 'OFF'}</span></div>
-          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:8;"><span class="mas-btn3d" style="min-width:8cqw;">DISABLED</span><span class="mas-btn3d${curMon.disabled ? ' lit-dark' : ''}">${curMon.disabled ? 'YES' : 'NO'}</span></div>
+          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:7;"><span class="mas-btn3d" style="min-width:8.6cqw;">MONITOR</span><span class="mas-status-box${curMon.deployed ? ' lit-green' : ''}">${curMon.deployed ? 'ON' : 'OFF'}</span></div>
+          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:8;"><span class="mas-btn3d" style="min-width:8.6cqw;">DISABLED</span><span class="mas-status-box${curMon.disabled ? ' lit-dark' : ''}">${curMon.disabled ? 'YES' : 'NO'}</span></div>
           <div class="mc-preview-col">
             ${renderDonicaFeedPreview(isPlayingFeed)}
             <div class="mas-field" style="width:100%;">${vsrc}</div>
@@ -529,7 +529,7 @@
             <div class="mas-pair-bot"><span>▼</span></div>
           </div>
           <div class="mas-btn3d mas-row-wide" style="grid-column:3;grid-row:7;justify-self:end;">VIDEO SELECT</div>
-          <div class="vc-row mas-row-wide" style="grid-column:3;grid-row:8;justify-self:end;"><span class="mas-btn3d${m.zoneMonitors ? ' lit-green' : ' lit-magenta'}">${m.zoneMonitors ? 'ON' : 'OFF'}</span><span class="mas-btn3d">ZONE MONITORS</span></div>
+          <div class="vc-row mas-row-wide" style="grid-column:3;grid-row:8;justify-self:end;"><span class="mas-status-box${m.zoneMonitors ? ' lit-green' : ' lit-magenta'}">${m.zoneMonitors ? 'ON' : 'OFF'}</span><span class="mas-btn3d">ZONE MONITORS</span></div>
         </div>
       </div>
       ${footerBlock(defaultBottomLabels('monitor'))}
@@ -561,9 +561,9 @@
       ${topHeader('CREW SERVICES', '&gt;MAIN MENU-&gt;')}
       <div class="mas-body">
         <div class="mas-rows8" style="padding:0 2%;">
-          <div class="mas-row-lr"><span class="mas-btn3d">SYSTEM OFF</span><span>HDDA 1 <span class="mas-btn3d lit-green">ON</span></span></div>
-          <div class="mas-row-lr"><span class="mas-btn3d">SEAT CONTROLS</span><span>HDDA 2 <span class="mas-btn3d lit-green">ON</span></span></div>
-          <div class="mas-row-lr"><span class="mas-btn3d">CAB COND LOG</span><span>QMU SERVER 1 <span class="mas-btn3d lit-green">UP</span></span></div>
+          <div class="mas-row-lr"><span class="mas-btn3d">SYSTEM OFF</span><span>HDDA 1 <span class="mas-status-box lit-green">ON</span></span></div>
+          <div class="mas-row-lr"><span class="mas-btn3d">SEAT CONTROLS</span><span>HDDA 2 <span class="mas-status-box lit-green">ON</span></span></div>
+          <div class="mas-row-lr"><span class="mas-btn3d">CAB COND LOG</span><span>QMU SERVER 1 <span class="mas-status-box lit-green">UP</span></span></div>
           <div class="mas-row-lr"><span class="mas-btn3d">CREW LOG</span><span></span></div>
           <div></div><div></div><div></div>
           <div class="mas-row-lr"><span></span><span class="mas-btn3d">MAINTENANCE</span></div>

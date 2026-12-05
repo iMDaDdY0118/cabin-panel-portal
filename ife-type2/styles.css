@@ -470,47 +470,91 @@ html, body {
   cursor: default;
 }
 
-/* 3D 浮雕小按钮（细边框、细体字） */
+/* 3D 浮雕小按钮（细边框、细体字、实机内高光与暗边立体感） */
 .mas-btn3d {
   appearance: none;
-  border-top: 1px solid #f7f9f5;
-  border-left: 1px solid #f7f9f5;
-  border-right: 1px solid #6b6e68;
-  border-bottom: 1px solid #6b6e68;
-  background: #d0d4cd;
+  border: 1px solid #484b46;
+  background: #d4d8d0;
+  box-shadow: inset 1.5px 1.5px 0 #fafbf8, inset -1.5px -1.5px 0 #82867f;
   color: #151718;
   font-family: inherit;
-  font-size: 1.32cqw;
+  font-size: 1.42cqw;
   font-weight: 400;
   cursor: pointer;
-  padding: 0.32cqw 0.55cqw;
+  padding: 0.48cqw 0.95cqw;
   line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .mas-btn3d:active {
-  border-top-color: #6b6e68;
-  border-left-color: #6b6e68;
-  border-right-color: #f7f9f5;
-  border-bottom-color: #f7f9f5;
+  box-shadow: inset 1.5px 1.5px 0 #82867f, inset -1.5px -1.5px 0 #fafbf8;
 }
 .mas-btn3d.lit-green {
   background: var(--mas-green);
   color: #102a08;
   border-color: #4ea618;
+  box-shadow: inset 1px 1px 0 #b8ff8a, inset -1px -1px 0 #3f8f14;
 }
 .mas-btn3d.lit-dark {
   background: #1b1d1f;
   color: #f5f5f5;
   border-color: #000;
+  box-shadow: none;
 }
 .mas-btn3d.lit-magenta {
   background: var(--mas-magenta);
   color: #151718;
   border-color: #a43ba4;
+  box-shadow: none;
 }
 .mas-btn3d.lit-blue {
   background: #1d4ed8;
   color: #fff;
   border-color: #1e3a8a;
+  box-shadow: none;
+}
+
+.mas-status-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 6.4cqw;
+  height: 2.95cqw;
+  padding: 0 0.65cqw;
+  border: 1px solid #4a4d47;
+  background: #eaede7;
+  color: #151718;
+  font-size: 1.42cqw;
+  line-height: 1;
+}
+.mas-status-box.lit-green {
+  background: var(--mas-green);
+  color: #102a08;
+  border-color: #3f8f14;
+}
+.mas-status-box.lit-dark {
+  background: #1b1d1f;
+  color: #f5f5f5;
+  border-color: #000;
+}
+.mas-status-box.lit-magenta {
+  background: var(--mas-magenta);
+  color: #151718;
+  border-color: #a43ba4;
+}
+
+.mas-mini-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 5.0cqw;
+  padding: 0.2cqw 0.55cqw;
+  border: 1px solid #555852;
+  background: #f2f4ef;
+  color: #151718;
+  font-size: 1.38cqw;
+  line-height: 1.1;
 }
 
 .mas-field {
@@ -541,9 +585,11 @@ html, body {
 .mas-preview {
   width: 100%;
   height: 100%;
-  background: #0d0e10;
-  border: 1px solid #727670;
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+  background: #141517;
+  border: 1.5px solid #555952;
+  border-right-color: #f4f6f2;
+  border-bottom-color: #f4f6f2;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
   position: relative;
   overflow: hidden;
   display: flex;
@@ -683,6 +729,19 @@ html, body {
   grid-template-columns: 31% 38% 29%;
   gap: 1%;
 }
+.mas-3col-8.va-layout {
+  grid-template-columns: 29% 42% 27%;
+}
+.vc-preview-wrap {
+  flex: 0 0 38%;
+  width: 100%;
+  min-height: 0;
+}
+.va-preview-wrap {
+  flex: 0 0 66%;
+  width: 100%;
+  min-height: 0;
+}
 .mas-col8 {
   height: 100%;
   display: grid;
@@ -807,23 +866,36 @@ html, body {
 .vc-source-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.25cqw 0.35cqw;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 0.25cqw 0.3cqw;
   align-self: center;
-  width: 72%;
+  width: 58%;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.vc-source-grid.ife-vod-grid {
+  width: 56%;
+  height: 64%;
+  flex: 0 0 auto;
 }
 .vc-src {
-  border: 1px solid #767a73;
-  background: #d0d4cd;
-  padding: 0.22cqw 0.28cqw;
+  border: 1px solid #4e524c;
+  background: #d8dcd5;
+  box-shadow: inset 1px 1px 0 #f4f6f2, inset -1px -1px 0 #9aa096;
+  padding: 0.22cqw 0.34cqw;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
-  font-size: 0.95cqw;
+  font-size: 1.08cqw;
+  line-height: 1;
+  min-height: 0;
   cursor: pointer;
 }
 .vc-src .dot {
-  width: 0.55cqw;
-  height: 0.95cqw;
+  align-self: flex-end;
+  width: 0.92cqw;
+  height: 1.3cqw;
   background: var(--mas-green);
   border: 1px solid #3c8c14;
 }
