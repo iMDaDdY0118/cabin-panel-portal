@@ -1349,3 +1349,121 @@ html, body {
   padding: 6px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
+
+/* ==================== 学员操作说明弹窗 ==================== */
+.guide-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  background: rgba(5, 8, 14, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.guide-modal-overlay.hidden {
+  display: none;
+}
+.guide-modal {
+  width: min(760px, 95vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: #141923;
+  color: #e6ecf5;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.guide-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  background: #1a212e;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.guide-modal-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.guide-modal-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.guide-close-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 15px;
+  cursor: pointer;
+}
+.guide-close-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.guide-modal-body {
+  padding: 14px 18px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
+.guide-section {
+  margin-bottom: 16px;
+}
+.guide-section:last-child {
+  margin-bottom: 0;
+}
+.guide-section h3 {
+  margin: 0 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #86efac;
+}
+.guide-item {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 10px;
+}
+.guide-item h4 {
+  margin: 0 0 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.guide-item p {
+  margin: 0 0 5px;
+}
+.guide-modal-body ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.guide-modal-body li {
+  margin-bottom: 4px;
+}
+.guide-modal-body code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}

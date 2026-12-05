@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>MAS 主面板 1:1 数字仿真</title>
-  <link rel="stylesheet" href="styles.css?v=8f11ee79" />
+  <link rel="stylesheet" href="styles.css?v=9ac9a235" />
   <script src="../auth-guard.js"></script>
 </head>
 <body>
@@ -19,6 +19,7 @@
       <a href="../" class="pill-btn" style="text-decoration:none">← 返回总览</a>
       <a id="btn-open-donica" class="pill-btn pill-donica" href="../donica/?from=ife-type2">进入 DONICA 复现机 →</a>
       <div class="floating-right-group">
+        <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
         <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
           <span class="pill-dot active"></span> 音效: 开
         </button>
@@ -69,7 +70,52 @@
       </section>
       <div id="panel-toast" class="panel-toast hidden"></div>
     </main>
+
+    <!-- 学员操作说明弹窗 -->
+    <div id="guide-modal-overlay" class="guide-modal-overlay hidden" aria-hidden="true">
+      <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="guide-modal-header">
+          <div>
+            <h2 id="guide-modal-title">MAS 主面板操作说明（录像播放与屏幕控制）</h2>
+            <p class="guide-modal-sub">点亮屏幕、放屏顺序与 DONICA 配合流程</p>
+          </div>
+          <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="guide-modal-body">
+          <div class="guide-section">
+            <h3>一、点亮屏幕与进入主菜单</h3>
+            <ul>
+              <li><strong>唤醒屏幕</strong>：打开面板时默认为黑屏。按面板边缘<strong>任意一颗白色实体键</strong>，屏幕点亮并进入待机画面。</li>
+              <li><strong>解锁进入 <code>MAIN MENU</code></strong>：在待机画面下，依次按<strong>左上第 1 颗白键</strong> → <strong>右上第 1 颗白键</strong>，即可进入主菜单。</li>
+              <li><strong>交互方式</strong>：进入后，除边缘白色实体键外，屏幕上的凸起功能键、底栏导航键及弹窗 <code>YES</code> / <code>NO</code> / <code>OK</code> / <code>CANCEL</code> 均支持直接触屏点击。</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3>二、放屏幕与视频广播的操作顺序</h3>
+            <div class="guide-item">
+              <h4>正确顺序：先放屏幕，再开视频广播</h4>
+              <ul>
+                <li><strong>1. 先放下客舱屏幕</strong>：进入 <code>MONITOR CONTROL</code> 页面，点击右侧 <code>ZONE MONITORS</code>（全部放下）或先选单个屏幕再点左侧 <code>MONITOR</code> 放下。屏幕状态色：<strong>绿色</strong> = <code>ON</code>（已放下）、<strong>粉色</strong> = <code>OFF</code>（已收起）、<strong>蓝色</strong> = <code>DISABLED</code> 或 4 号故障机。</li>
+                <li><strong>2. 再开启视频广播</strong>：从主菜单点击 <code>VIDEO ANNOUNCE</code> 进入 <code>VIDEO ANNOUNCEMENT</code>，点击左下 <code>VIDEO ANNOUNCEMENT</code> 并点 <code>OK</code> 确认，状态变为绿灯 <code>ON</code>。</li>
+              </ul>
+            </div>
+            <div class="guide-item">
+              <h4>顺序错误时的互锁提示</h4>
+              <p>若先开启了 <code>VIDEO ANNOUNCEMENT</code>（<code>ON</code>），再去 <code>MONITOR CONTROL</code> 按 <code>ZONE MONITORS</code> 或 <code>MONITOR</code> 放屏幕，会弹窗提示 <code>VIDEO ANNOUNCEMENT IS ON / TURN OFF VIDEO ANNOUNCEMENT FIRST</code>；需先将 <code>VIDEO ANNOUNCEMENT</code> 切回 <code>OFF</code> 再放屏幕。</p>
+            </div>
+          </div>
+          <div class="guide-section">
+            <h3>三、与 DONICA 复现机的配合关系</h3>
+            <ul>
+              <li><strong>设备分工</strong>：DONICA 作为外部视频复现机提供录像播放信号，MAS 负责控制客舱屏幕收放与视频广播切换。</li>
+              <li><strong>配合流程</strong>：先在 DONICA 开启并播放录像，再在 MAS 按“先放客舱屏幕 → 再开 <code>VIDEO ANNOUNCEMENT</code>”的顺序输出画面。</li>
+              <li><strong>预览说明</strong>：在 <code>VIDEO ANNOUNCEMENT</code> 页面中，<code>OFF</code> 时中间预览窗为黑屏；调为 <code>ON</code> 后默认显示安全须知预览画面（模拟 DONICA 已开始播放），切回 <code>OFF</code> 恢复黑屏。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-  <script src="app.js?v=511042a7"></script>
+  <script src="app.js?v=0d0e0fe2"></script>
 </body>
 </html>

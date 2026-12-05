@@ -400,6 +400,17 @@
     return '<div class="mas-preview"></div>';
   }
 
+  function renderVideoAnnouncePreview(isActive) {
+    if (!isActive) {
+      return '<div class="mas-preview"></div>';
+    }
+    const d = readDonicaState();
+    if (d.powerOn && (d.status === 'PLAYING' || d.status === 'PAUSED') && d.scene && d.scene !== 'safety') {
+      return renderDonicaFeedPreview(true);
+    }
+    return '<div class="mas-preview"><img src="./assets/safety-video.jpg" alt="DONICA Safety Video" class="mas-preview-img" /></div>';
+  }
+
   /* ==================== MAS 各页渲染 ==================== */
   function renderMasMain() {
     return `<div class="mas-page">
@@ -456,7 +467,6 @@
   function renderMasVideoAnnounce() {
     const m = state.mas;
     const prog = VA_PROGRAMS[m.vaIdx];
-    const previewActive = m.vaOn || m.vaTransport === 'PLAY';
     return `<div class="mas-page">
       ${topHeader('VIDEO ANNOUNCEMENT', '&gt;MAIN MENU -&gt;')}
       <div class="mas-body">
@@ -478,7 +488,7 @@
             <div style="grid-row:8;"></div>
           </div>
           <div class="mas-col-center" style="justify-content:flex-start;padding-top:0.5cqw;">
-            <div class="va-preview-wrap">${renderDonicaFeedPreview(previewActive)}</div>
+            <div class="va-preview-wrap">${renderVideoAnnouncePreview(m.vaOn)}</div>
             <div class="mas-field" style="width:100%;font-size:1.22cqw;">${prog.file}</div>
             <div class="mas-mini-key" data-mas-action="vaPreview" style="align-self:center;justify-content:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}</div>
           </div>
@@ -873,6 +883,17 @@
         </div>
       </div>`;
     }
+    if (state.mas.modal === 'vaBlocksMonitor') {
+      return `<div class="mas-modal">
+        <div class="mas-modal-text">
+          <div>VIDEO ANNOUNCEMENT IS ON</div>
+          <div>TURN OFF VIDEO ANNOUNCEMENT FIRST</div>
+        </div>
+        <div class="mas-modal-actions">
+          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalOk">OK</button>
+        </div>
+      </div>`;
+    }
     return '';
   }
 
@@ -1077,13 +1098,29 @@
       if (side === 'L') {
         if (idx === 4) { m.monitorIdx = (m.monitorIdx + 11) % 12; renderMas(); }
         else if (idx === 5) { m.monitorIdx = (m.monitorIdx + 1) % 12; renderMas(); }
-        else if (idx === 6) { curMon.deployed = !curMon.deployed; addLog(`公屏 #${curMon.id} ${curMon.deployed ? '放下' : '收起'}`); renderMas(); }
+        else if (idx === 6) {
+          if (m.vaOn) {
+            m.modal = 'vaBlocksMonitor';
+            addLog('请先关闭 VIDEO ANNOUNCEMENT 再操作客舱屏幕');
+            renderMas();
+            return;
+          }
+          curMon.deployed = !curMon.deployed;
+          addLog(`公屏 #${curMon.id} ${curMon.deployed ? '放下' : '收起'}`);
+          renderMas();
+        }
         else if (idx === 7) { curMon.disabled = !curMon.disabled; renderMas(); }
       } else if (side === 'R') {
         if (idx === 4) { m.monitorVideoIdx = (m.monitorVideoIdx + VIDEO_SOURCES.length - 1) % VIDEO_SOURCES.length; renderMas(); }
         else if (idx === 5) { m.monitorVideoIdx = (m.monitorVideoIdx + 1) % VIDEO_SOURCES.length; renderMas(); }
         else if (idx === 6) { addLog('VIDEO SELECT'); showToast('VIDEO SELECT'); }
         else if (idx === 7) {
+          if (m.vaOn) {
+            m.modal = 'vaBlocksMonitor';
+            addLog('请先关闭 VIDEO ANNOUNCEMENT 再操作 ZONE MONITORS');
+            renderMas();
+            return;
+          }
           m.zoneMonitors = !m.zoneMonitors;
           m.monitors.forEach((mon) => { mon.deployed = m.zoneMonitors; });
           addLog(m.zoneMonitors ? '全部客舱公屏放下' : '全部客舱公屏收起');
@@ -1215,6 +1252,12 @@
       case 'airshow': showToast('AIRSHOW'); addLog('AIRSHOW'); break;
       case 'pickMonitor': m.monitorIdx = Number(node.dataset.idx) || 0; renderMas(); break;
       case 'monToggle': {
+        if (m.vaOn) {
+          m.modal = 'vaBlocksMonitor';
+          addLog('请先关闭 VIDEO ANNOUNCEMENT 再操作客舱屏幕');
+          renderMas();
+          break;
+        }
         const cur = m.monitors[m.monitorIdx];
         cur.deployed = !cur.deployed;
         addLog(`公屏 #${cur.id} ${cur.deployed ? '放下 (ON)' : '收起 (OFF)'}`);
@@ -1229,6 +1272,12 @@
       }
       case 'videoSelect': addLog('VIDEO SELECT'); showToast('VIDEO SELECT'); break;
       case 'zoneMonitors':
+        if (m.vaOn) {
+          m.modal = 'vaBlocksMonitor';
+          addLog('请先关闭 VIDEO ANNOUNCEMENT 再操作 ZONE MONITORS');
+          renderMas();
+          break;
+        }
         m.zoneMonitors = !m.zoneMonitors;
         m.monitors.forEach((mon) => { mon.deployed = m.zoneMonitors; });
         addLog(m.zoneMonitors ? '全部客舱公屏放下' : '全部客舱公屏收起');
@@ -1378,6 +1427,41 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) renderMas();
     });
+
+    const btnGuide = document.getElementById('btn-guide');
+    const guideOverlay = document.getElementById('guide-modal-overlay');
+    const btnCloseGuide = document.getElementById('btn-close-guide');
+    const toggleGuideModal = (open) => {
+      if (!guideOverlay) return;
+      guideOverlay.classList.toggle('hidden', !open);
+      guideOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (open) {
+        const body = guideOverlay.querySelector('.guide-modal-body');
+        if (body) body.scrollTop = 0;
+      }
+    };
+    if (btnGuide && guideOverlay) {
+      btnGuide.addEventListener('click', () => {
+        playBeep();
+        toggleGuideModal(true);
+      });
+    }
+    if (btnCloseGuide) {
+      btnCloseGuide.addEventListener('click', () => {
+        playBeep();
+        toggleGuideModal(false);
+      });
+    }
+    if (guideOverlay) {
+      guideOverlay.addEventListener('click', (e) => {
+        if (e.target === guideOverlay) toggleGuideModal(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !guideOverlay.classList.contains('hidden')) {
+          toggleGuideModal(false);
+        }
+      });
+    }
   }
 
   function init() {

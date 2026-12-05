@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>DONICA 数字视频复现机 1:1 数字仿真</title>
-  <link rel="stylesheet" href="styles.css?v=7e63cd16" />
+  <link rel="stylesheet" href="styles.css?v=0d97a572" />
   <script src="../auth-guard.js"></script>
 </head>
 <body>
@@ -19,6 +19,7 @@
       <a href="../" class="pill-btn" style="text-decoration:none">← 返回总览</a>
       <div class="floating-left-group" id="floating-left"></div>
       <div class="floating-right-group">
+        <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
         <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
           <span class="pill-dot active"></span> 音效: 开
         </button>
@@ -151,7 +152,50 @@
       </section>
       <div id="panel-toast" class="panel-toast hidden"></div>
     </main>
+
+    <!-- 学员操作说明弹窗 -->
+    <div id="guide-modal-overlay" class="guide-modal-overlay hidden" aria-hidden="true">
+      <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="guide-modal-header">
+          <div>
+            <h2 id="guide-modal-title">DONICA 数字视频复现机操作说明</h2>
+            <p class="guide-modal-sub">录像选片播放控制与 MAS 配合流程</p>
+          </div>
+          <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="guide-modal-body">
+          <div class="guide-section">
+            <h3>一、开机与电源状态</h3>
+            <ul>
+              <li>点击面板右下角金色电源键 <code>ON/OFF</code> 可开启或关闭设备。</li>
+              <li>左侧 <code>POWER</code> 绿灯亮起表示通电就绪，屏幕进入主界面。</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3>二、切换媒体卡与浏览节目</h3>
+            <ul>
+              <li><strong>切换媒体卡</strong>：点击右侧功能键 <code>CF/SD</code>，在 <code>CF</code>（固化节目卡，含安全须知）与 <code>SD</code>（移动节目卡，含专题节目）之间切换。</li>
+              <li><strong>浏览与进入</strong>：用下排 <code>⬆</code> / <code>⬇</code> 移动光标，按 <code>➡</code> 或 <code>▶</code>（<code>PLAY</code>）进入文件夹或选定节目；选中顶部的 <code>..</code> 按 <code>➡</code> 返回上一级目录。</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3>三、录像播放控制</h3>
+            <ul>
+              <li><code>PLAY</code>（<code>▶</code>）：开始播放选中的录像文件并计时。</li>
+              <li><code>PAUSE</code>（<code>❚❚</code>）：暂停或继续播放。</li>
+              <li><code>STOP</code>（<code>■</code>）：停止播放并返回文件列表。</li>
+              <li><code>VOL</code>（<code>−</code> / <code>+</code>）：调节输出音量。</li>
+              <li>右侧 <code>REPEAT</code> 切换循环播放，<code>L/R</code> 切换左右声道。</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3>四、与 MAS 主面板的操作关系</h3>
+            <p>DONICA 作为外部视频复现机提供录像播放信号；通常先在 DONICA 选择媒体卡与节目并按 <code>PLAY</code> 开始播放，再到 MAS 主面板先在 <code>MONITOR CONTROL</code> 放下客舱屏幕，随后开启 <code>VIDEO ANNOUNCEMENT</code> 即可输出画面。</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-  <script src="app.js?v=45d2fcf7"></script>
+  <script src="app.js?v=89915e2f"></script>
 </body>
 </html>
