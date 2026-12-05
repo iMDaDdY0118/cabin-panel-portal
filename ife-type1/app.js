@@ -335,7 +335,8 @@
       monitorsMaster: true,
       monitorsExpanded: false,
       monitorsScrollPage: 0, // 0: forward, 1: aft
-      monitors: ['on', 'on', 'on', 'on', 'on', 'on'],
+      monitors: ['on', 'on', 'on', 'on', 'on', 'disabled'],
+      brokenMonitors: [false, false, false, false, false, true],
       monitorSelectedIdx: null,
       servicesSelected: 'cashier',
       services: {
@@ -1043,7 +1044,7 @@
             </div>
           `}
         </div>
-        ${isOpeningFlight ? '' : renderKeyboard(pf.capsLock, false, false)}
+        ${renderKeyboard(pf.capsLock, false, false)}
       </div>
     `;
   }
@@ -1328,8 +1329,8 @@
         const alignLeft = (idx % 3) === 2;
         const popHtml = isSel ? `
           <div class="ped-popover monitor-popover ${alignLeft ? 'align-left' : ''}">
-            <button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 0.85cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:on">ENABLE</button>
-            <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 0.85cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:off">DISABLE</button>
+            <button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:on">ON</button>
+            <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:off">OFF</button>
             <button class="btn-sq-icon" style="width:2.9cqw;height:3.9cqh;" type="button" data-action="monitor-close-pop">✕</button>
           </div>
         ` : '';
@@ -3061,7 +3062,10 @@
       playTouchBeep();
       const on = monMaster.dataset.monitorsMaster === 'on';
       state.system.monitorsMaster = on;
-      state.system.monitors = state.system.monitors.map((m) => (m === 'disabled' ? 'disabled' : (on ? 'on' : 'off')));
+      state.system.monitors = state.system.monitors.map((_, i) => {
+        const isBroken = Boolean(state.system.brokenMonitors && state.system.brokenMonitors[i]);
+        return on ? (isBroken ? 'disabled' : 'on') : 'off';
+      });
       state.system.monitorsExpanded = false;
       state.system.monitorSelectedIdx = null;
       addLog(`全舱头顶屏幕总开关设为 ${on ? 'ON' : 'OFF'}`);
@@ -3073,9 +3077,13 @@
       playTouchBeep();
       const [idxStr, val] = monSet.dataset.monitorSet.split(':');
       const idx = Number(idxStr);
-      if (state.system.monitors[idx] !== 'disabled') {
-        state.system.monitors[idx] = val === 'on' ? 'on' : 'off';
-        addLog(`头顶屏幕 #${idx + 1} 设为 ${val === 'on' ? 'ENABLE (ON)' : 'DISABLE (OFF)'}`);
+      const isBroken = Boolean(state.system.brokenMonitors && state.system.brokenMonitors[idx]);
+      if (val === 'on') {
+        state.system.monitors[idx] = isBroken ? 'disabled' : 'on';
+        addLog(`头顶屏幕 #${idx + 1} 设为 ON${isBroken ? ' (故障 DISABLED)' : ''}`);
+      } else {
+        state.system.monitors[idx] = 'off';
+        addLog(`头顶屏幕 #${idx + 1} 设为 OFF`);
       }
       state.system.monitorSelectedIdx = null;
       render();
@@ -3084,7 +3092,6 @@
     const monTile = target.closest('[data-monitor-idx]');
     if (monTile) {
       const idx = Number(monTile.dataset.monitorIdx);
-      if (state.system.monitors[idx] === 'disabled') return;
       playTouchBeep();
       state.system.monitorSelectedIdx = state.system.monitorSelectedIdx === idx ? null : idx;
       render();
@@ -3999,6 +4006,8 @@
       state.system.printerFault = true;
       state.system.blockedServiceSeats = [];
       state.system.pedSelectedSeat = null;
+      state.system.monitorsMaster = true;
+      state.system.monitors = ['on', 'on', 'on', 'on', 'on', 'disabled'];
       state.system.monitorSelectedIdx = null;
       state.connectivity.comLinkConnected = true;
       state.connectivity.wifiOn = true;
