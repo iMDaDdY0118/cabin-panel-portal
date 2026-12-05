@@ -31,12 +31,13 @@
     { id: '4R', side: 'R', y: 594, h: 28, x: 84.25, tilt: 6.1 },
   ];
 
-  const DOCK1_PAGES = ['lights', 'doors', 'temp', 'water', 'smoke', 'seat', 'sysinfo'];
-  const DOCK2_PAGES = ['prog', 'layout', 'level', 'mcdu', 'swload', 'setup'];
+  const DOCK1_PAGES = ['audio', 'lights', 'doors', 'temp', 'water', 'smoke', 'seat', 'sysinfo'];
+  const DOCK2_PAGES = ['prog', 'layout', 'level', 'swload', 'setup'];
   const PAGE_ORDER = [...DOCK1_PAGES, ...DOCK2_PAGES];
 
   const PAGE_LABELS = {
     status: 'CABIN STATUS',
+    audio: 'AUDIO',
     lights: 'CABIN LIGHTING',
     doors: 'DOORS / SLIDES',
     temp: 'CABIN TEMPERATURE',
@@ -47,21 +48,20 @@
     prog: 'CABIN PROGRAMMING',
     layout: 'LAYOUT SELECTION',
     level: 'LEVEL ADJUSTMENT',
-    mcdu: 'CIDS MCDU MENU',
     swload: 'SOFTWARE LOADING',
     setup: 'FAP SET-UP',
   };
 
   const PAGE_SUBTITLES = {
-    prog: 'ACTIVE LAYOUT: 1 MODIFIED - COUNT 002',
-    level: 'ACTIVE LAYOUT: 1 MODIFIED - COUNT 002',
+    prog: 'ACTIVE LAYOUT: 1 MODIFIED - COUNT 003',
+    level: 'ACTIVE LAYOUT: 1 MODIFIED - COUNT 003',
     swload: 'CIDS SOFTWARE CONFIGURATION',
   };
 
   const DOCK_SLOTS = {
     1: [
       { type: 'arrow', action: 'prev' },
-      { type: 'blank' },
+      { type: 'page', page: 'audio', lines: ['Audio'] },
       { type: 'page', page: 'lights', lines: ['Lights'] },
       { type: 'page', page: 'doors', lines: ['Doors/', 'Slides'] },
       { type: 'page', page: 'temp', lines: ['Temp.'] },
@@ -80,7 +80,7 @@
       { type: 'blank' },
       { type: 'blank' },
       { type: 'blank' },
-      { type: 'page', page: 'mcdu', lines: ['CIDS', 'MCDU'] },
+      { type: 'blank' },
       { type: 'page', page: 'swload', lines: ['SW', 'Load.'] },
       { type: 'page', page: 'setup', lines: ['FAP', 'Set-up'] },
       { type: 'arrow', action: 'next' },
@@ -142,23 +142,32 @@
     },
     sysInfoTab: 'cids',
     layoutView: 'CIDS',
+    audio: {
+      bgmOn: false,
+      bgmVol: 50,
+      bgmChan: 1,
+      pramSelect: '',
+      pramMemo: [],
+      pramSelectedIdx: 0,
+      pramOnAnnounce: '',
+      pramMode: 'stop',
+    },
     swLoading: {
       stage: 'ready',
       progress: 0,
     },
     setup: {
-      brightness: 0,
-      loudspeaker: 30,
+      brightness: 80,
+      loudspeaker: 25,
       headphone: 30,
       touchClick: true,
-      camInSlot: 'Z054H6045370',
-      obrmInSlot: 'Z064H000034D',
+      camInSlot: 'Z053H0045250',
+      obrmInSlot: 'Z063H000065B',
     },
     keypad: {
       prog: { code: '', unlocked: false, error: false },
       layout: { code: '', unlocked: false, error: false },
       level: { code: '', unlocked: false, error: false },
-      mcdu: { code: '', unlocked: false, error: false },
     },
     hardkeys: {
       emer: false,
@@ -227,11 +236,11 @@
   let evacStarting = false;
 
   function volumeScale() {
-    return Math.max(0.25, state.setup.loudspeaker / 30);
+    return Math.max(0.25, state.setup.loudspeaker / 25);
   }
 
   function applyLcdBrightness() {
-    const b = 1 + (state.setup.brightness / 100) * 0.22;
+    const b = 0.72 + (state.setup.brightness / 100) * 0.35;
     if (el.lcdSurface) {
       el.lcdSurface.style.setProperty('--lcd-brightness', b.toFixed(3));
     }
@@ -613,17 +622,43 @@
           <text x="${ox + 60}" y="587" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">SMOKE</text>
         `;
       }
-    } else if (mode === 'prog') {
-      const divs = [152, 232, 312, 410, 492];
+    } else if (mode === 'audio') {
+      const barX = ox + 44;
+      const barY = 240;
+      const barW = 32;
+      const barH = 88;
+      const inset = 1.3;
+      const innerH = barH - inset * 2;
+      const fillH = state.audio.bgmOn ? (state.audio.bgmVol / 100) * innerH : 0;
+      const fillY = barY + inset + innerH - fillH;
+      const dividers = Array.from({ length: 9 }, (_, i) => {
+        const y = (barY + ((i + 1) * barH) / 10).toFixed(2);
+        return `<line x1="${barX}" y1="${y}" x2="${barX + barW}" y2="${y}" stroke="#7b8794" stroke-width="0.9"/>`;
+      }).join('');
+      const chanText = state.audio.bgmOn ? state.audio.bgmChan : 'OFF';
       overlay = `
-        <rect x="${ox + 36}" y="106" width="48" height="476" fill="#cdeaf8" stroke="#45657a" stroke-width="1.2"/>
-        ${divs.map((dy) => `<line x1="${ox + 36}" y1="${dy}" x2="${ox + 84}" y2="${dy}" stroke="#45657a" stroke-width="1"/>`).join('')}
-        <text x="${ox + 60}" y="135" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 6</text>
-        <text x="${ox + 60}" y="198" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 11</text>
-        <text x="${ox + 60}" y="278" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 26</text>
-        <text x="${ox + 60}" y="366" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 37</text>
-        <text x="${ox + 60}" y="456" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 61</text>
-        <text x="${ox + 60}" y="544" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">SR 78</text>
+        <text x="${ox + 60}" y="162" text-anchor="middle" font-size="13" font-weight="600" font-family="Arial,sans-serif" fill="#ffffff">BGM</text>
+        <rect x="${ox + 36}" y="174" width="48" height="34" fill="#dceee6" stroke="#3c5060" stroke-width="1.3"/>
+        <text x="${ox + 60}" y="196" text-anchor="middle" font-size="14" font-weight="700" font-family="Arial,sans-serif" fill="#14222c">${chanText}</text>
+        <text x="${ox + 60}" y="228" text-anchor="middle" font-size="11.5" font-family="Arial,sans-serif" fill="#ffffff">CHAN.</text>
+        <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" fill="#e8ece6" stroke="#3c5060" stroke-width="1.3"/>
+        ${fillH > 0 ? `<rect x="${barX + inset}" y="${fillY.toFixed(2)}" width="${barW - inset * 2}" height="${fillH.toFixed(2)}" fill="#2350e0"/>` : ''}
+        ${dividers}
+        <text x="${ox + 60}" y="346" text-anchor="middle" font-size="11.5" font-family="Arial,sans-serif" fill="#ffffff">VOL.</text>
+      `;
+    } else if (mode === 'prog') {
+      const zoneLabel = (label, y) =>
+        `<text x="${ox + 60}" y="${y}" text-anchor="middle" font-size="12" font-family="Arial,sans-serif" font-weight="600" fill="#132b3a">${label}</text>`;
+      overlay = `
+        <rect x="${ox + 36}" y="114" width="48" height="120" fill="#e8f1eb" stroke="#455566" stroke-width="1.2"/>
+        ${zoneLabel('SR 6', 134)}
+        ${zoneLabel('SR 9', 224)}
+        <rect x="${ox + 36}" y="264" width="48" height="188" fill="#e8f1eb" stroke="#455566" stroke-width="1.2"/>
+        ${zoneLabel('SR 31', 284)}
+        ${zoneLabel('SR 46', 442)}
+        <rect x="${ox + 36}" y="482" width="48" height="122" fill="#e8f1eb" stroke="#455566" stroke-width="1.2"/>
+        ${zoneLabel('SR 61', 502)}
+        ${zoneLabel('SR 74', 594)}
       `;
     }
 
@@ -1069,7 +1104,97 @@
     `;
   }
 
-  // ==================== 共享密码键盘 & Dock 第 2 页（6 个工程与系统配置页面） ====================
+  function renderAudioPage() {
+    const a = state.audio;
+    const upSvg = buildSetupArrowSvg(true);
+    const downSvg = buildSetupArrowSvg(false);
+    const volDis = a.bgmOn ? '' : 'disabled-key';
+    const volAttr = a.bgmOn ? '' : 'disabled';
+    const upEnabled = a.pramSelectedIdx > 0;
+    const downEnabled = a.pramSelectedIdx < 4;
+    const upTriFill = upEnabled ? '#1b222a' : '#9aa4b2';
+    const downTriFill = downEnabled ? '#1b222a' : '#9aa4b2';
+
+    const memoRows = Array.from({ length: 5 }, (_, i) => {
+      const item = a.pramMemo[i];
+      const text = item ? `${item} Found` : '';
+      const selected = i === a.pramSelectedIdx ? ' selected' : '';
+      return `<div class="audio-memo-row${selected}" data-pram-memo="${i}">${text}</div>`;
+    }).join('');
+
+    const selectKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'enter'];
+    const selectGrid = selectKeys.map((k) => {
+      if (k === 'clear') {
+        return `<button class="fap-btn audio-key-word" data-pram-key="clear" type="button">Clear</button>`;
+      }
+      if (k === 'enter') {
+        return `<button class="fap-btn audio-key-word" data-pram-key="enter" type="button">Enter</button>`;
+      }
+      return `<button class="fap-btn" data-pram-key="${k}" type="button">${k}</button>`;
+    }).join('');
+
+    return `
+      <div class="audio-fuselage-wrap">${buildFuselageSvg({ mode: 'audio' })}</div>
+
+      <div class="audio-section-title audio-bgm-title">BOARDING MUSIC</div>
+      <div class="fap-card audio-bgm-card">
+        <div class="fap-card-header">BGM</div>
+        <div class="audio-bgm-grid">
+          <div class="audio-bgm-col">
+            <button class="fap-btn audio-bgm-btn ${a.bgmOn ? 'active-green' : ''}" data-audio-bgm="toggle" type="button"><span>ON/</span><span>OFF</span></button>
+          </div>
+          <div class="audio-bgm-col">
+            <button class="fap-btn audio-bgm-btn ${volDis}" data-audio-bgm="volUp" ${volAttr} type="button" aria-label="Volume Up">${upSvg}</button>
+            <button class="fap-btn audio-bgm-btn ${volDis}" data-audio-bgm="volDown" ${volAttr} type="button" aria-label="Volume Down">${downSvg}</button>
+            <div class="audio-bgm-lbl">VOL</div>
+          </div>
+          <div class="audio-bgm-col">
+            <button class="fap-btn audio-bgm-btn ${volDis}" data-audio-bgm="chanUp" ${volAttr} type="button" aria-label="Channel Up">${upSvg}</button>
+            <button class="fap-btn audio-bgm-btn ${volDis}" data-audio-bgm="chanDown" ${volAttr} type="button" aria-label="Channel Down">${downSvg}</button>
+            <div class="audio-bgm-lbl">CHAN</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="audio-section-title audio-pram-title">PRERECORDED ANNOUNCEMENT</div>
+      <div class="fap-card audio-pram-card">
+        <div class="audio-pram-pane">
+          <div class="audio-field-lbl">ON ANNOUNCE</div>
+          <div class="audio-display-box">${a.pramOnAnnounce}</div>
+          <div class="audio-field-lbl">MEMO</div>
+          <div class="audio-memo-area">
+            <div class="audio-memo-nums">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+            </div>
+            <div class="audio-memo-table">${memoRows}</div>
+            <div class="audio-memo-btns">
+              <button class="fap-btn ${upEnabled ? '' : 'disabled-key'}" data-pram="memoUp" ${upEnabled ? '' : 'disabled'} type="button" aria-label="Memo Up">
+                <svg viewBox="0 0 24 24" class="layout-arrow-svg"><polygon points="12,5 4,18 20,18" fill="${upTriFill}"/></svg>
+              </button>
+              <button class="fap-btn" data-pram="clearMemo" type="button"><span>Clear</span><span>Memo</span></button>
+              <button class="fap-btn" data-pram="clearAll" type="button"><span>Clear</span><span>All</span></button>
+              <button class="fap-btn ${downEnabled ? '' : 'disabled-key'}" data-pram="memoDown" ${downEnabled ? '' : 'disabled'} type="button" aria-label="Memo Down">
+                <svg viewBox="0 0 24 24" class="layout-arrow-svg"><polygon points="4,6 20,6 12,19" fill="${downTriFill}"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="audio-play-row">
+            <button class="fap-btn ${a.pramMode === 'stop' ? 'active-green' : ''}" data-pram="stop" type="button">Stop</button>
+            <button class="fap-btn ${a.pramMode === 'next' ? 'active-green' : ''}" data-pram="playNext" type="button"><span>Play</span><span>Next</span></button>
+            <button class="fap-btn ${a.pramMode === 'all' ? 'active-green' : ''}" data-pram="playAll" type="button"><span>Play</span><span>All</span></button>
+          </div>
+        </div>
+        <div class="audio-pram-divider"></div>
+        <div class="audio-pram-pane">
+          <div class="audio-field-lbl">SELECT</div>
+          <div class="audio-display-box">${a.pramSelect}</div>
+          <div class="audio-select-grid">${selectGrid}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==================== 共享密码键盘 & Dock 第 2 页（工程与系统配置页面） ====================
   const KEYPAD_MAX_LEN = 3;
 
   function buildKeypadCard({ pageKey, titleLines, footerText = '', cardStyle }) {
@@ -1080,7 +1205,7 @@
     const displayText = '*'.repeat(len);
     const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
     const headerHtml = kp.error
-      ? `<div class="keypad-header is-error"><div class="keypad-err-red">ACCESS CODE INCORRECT</div><div class="keypad-err-white">ENTER ACCESS CODE AGAIN</div></div>`
+      ? `<div class="keypad-header is-error"><div class="keypad-err-line">ACCESS CODE INCORRECT</div><div class="keypad-err-line">ENTER ACCESS CODE AGAIN</div></div>`
       : `<div class="keypad-header"><div class="keypad-title">${titleLines.join('<br/>')}</div></div>`;
 
     return `
@@ -1099,12 +1224,14 @@
   }
 
   function renderProgPage() {
-    const unlocked = state.keypad.prog.unlocked;
-    const disCls = unlocked ? '' : 'disabled-key';
+    const smokeBtn = (action) => `
+      <button class="fap-btn prog-smoke-btn disabled-key" data-prog-action="${action}" disabled type="button">
+        <span>Smoke</span><span>Prog.</span>
+      </button>`;
     return `
       ${buildKeypadCard({
         pageKey: 'prog',
-        titleLines: ['ENTER ACCESS CODE', 'FOR CABIN PROGRAMMING'],
+        titleLines: ['ENTER ACCESS CODE'],
         footerText: 'ACTIVE LAYOUT: 1 MODIFIED',
         cardStyle: 'left:33.5%; top:24.0%; width:23.8%; height:46.5%;',
       })}
@@ -1112,21 +1239,31 @@
       <div class="prog-er-tag">ER</div>
       <div class="prog-fuselage-wrap">${buildFuselageSvg({ mode: 'prog' })}</div>
 
-      <button class="fap-btn prog-zones-btn ${disCls}" data-prog-action="Cabin Zones" type="button">
+      <button class="fap-btn prog-zones-btn prog-zones-btn-top disabled-key" data-prog-action="Cabin Zones" disabled type="button">
+        <span>Cabin</span><span>Zones</span>
+      </button>
+      <button class="fap-btn prog-zones-btn prog-zones-btn-bot disabled-key" data-prog-action="Cabin Zones" disabled type="button">
         <span>Cabin</span><span>Zones</span>
       </button>
 
-      <div class="fap-card prog-smoke-card" style="top:14.2%;">
-        <div class="fap-card-header">FWD CABIN</div>
-        <button class="fap-btn prog-smoke-btn ${disCls}" data-prog-action="FWD Smoke Prog." type="button"><span>Smoke</span><span>Prog.</span></button>
+      <div class="fap-card prog-right-panel">
+        <div class="prog-zone-block">
+          <div class="fap-card-header">BUSINESS CLASS</div>
+          ${smokeBtn('BUSINESS CLASS Smoke Prog.')}
+        </div>
+        <div class="prog-zone-divider"></div>
+        <div class="prog-zone-block">
+          <div class="fap-card-header">TOURIST CLASS F</div>
+          ${smokeBtn('TOURIST CLASS F Smoke Prog.')}
+        </div>
+        <div class="prog-zone-divider"></div>
+        <div class="prog-zone-block">
+          <div class="fap-card-header">TOURIST CLASS A</div>
+          ${smokeBtn('TOURIST CLASS A Smoke Prog.')}
+        </div>
       </div>
 
-      <div class="fap-card prog-smoke-card" style="top:28.8%;">
-        <div class="fap-card-header">AFT CABIN</div>
-        <button class="fap-btn prog-smoke-btn ${disCls}" data-prog-action="AFT Smoke Prog." type="button"><span>Smoke</span><span>Prog.</span></button>
-      </div>
-
-      <button class="fap-btn prog-save-btn ${disCls}" data-prog-action="Save" type="button">Save</button>
+      <button class="fap-btn prog-save-btn disabled-key" data-prog-action="Save" disabled type="button">Save</button>
     `;
   }
 
@@ -1145,15 +1282,15 @@
 
         <div class="layout-body">
           <div class="layout-table-box">
-            <div class="layout-row">
+            <div class="layout-row layout-row-selected">
               <div>
                 <strong>LAYOUT 1</strong><br/>
-                CHINA EASTERN<br/>
-                TestCAM Z054H604537A<br/>
-                A330-200/300
+                CHINA EASTERN AIRLINES<br/>
+                264SEATS &nbsp; 24B/C 240T/C<br/>
+                A330-200 CES CAM 25 HC
               </div>
               <div class="layout-row-meta">
-                <span>09.10.2025</span>
+                <span>26.06.2017</span>
               </div>
             </div>
             <div class="layout-row">
@@ -1162,7 +1299,7 @@
                 AUDIO LEVEL MODIFIED
               </div>
               <div class="layout-row-meta">
-                <span>11.12.2025</span>
+                <span>01.02.2026</span>
                 <span class="layout-active-tag">ACTIVE</span>
               </div>
             </div>
@@ -1176,9 +1313,6 @@
               <button class="fap-btn ${unlocked ? '' : 'disabled-key'}" type="button" aria-label="Scroll Down">
                 <svg viewBox="0 0 24 24" class="layout-arrow-svg"><polygon points="4,6 20,6 12,19" fill="${arrowFill}"/></svg>
               </button>
-              <div class="layout-view-lbl">View<br/>Selection:</div>
-              <button class="fap-btn ${state.layoutView === 'CIDS' ? 'active-green' : ''} ${unlocked ? '' : 'disabled-key'}" data-layout-view="CIDS" type="button">CIDS</button>
-              <button class="fap-btn ${state.layoutView === 'SDF' ? 'active-green' : ''} ${unlocked ? '' : 'disabled-key'}" data-layout-view="SDF" type="button">SDF</button>
             </div>
             <div class="layout-side-group">
               <button class="fap-btn ${unlocked ? '' : 'disabled-key'}" data-layout-load="true" type="button">Load</button>
@@ -1207,50 +1341,21 @@
         cardStyle: 'left:37.5%; top:21.5%; width:24.2%; height:46.5%;',
       })}
 
-      <div class="fap-card level-card" style="top:13.8%;">
+      <div class="fap-card level-card" style="top:13.5%;">
         <div class="fap-card-header">CABIN ZONES</div>
         <button class="fap-btn level-adjust-btn ${disCls}" data-level-action="CABIN ZONES" type="button">Adjust</button>
       </div>
-      <div class="fap-card level-card" style="top:28.4%;">
+      <div class="fap-card level-card" style="top:28.0%;">
+        <div class="fap-card-header">ROOMS</div>
+        <button class="fap-btn level-adjust-btn ${disCls}" data-level-action="ROOMS" type="button">Adjust</button>
+      </div>
+      <div class="fap-card level-card" style="top:42.5%;">
         <div class="fap-card-header">ATTENDANT AREAS</div>
         <button class="fap-btn level-adjust-btn ${disCls}" data-level-action="ATTENDANT AREAS" type="button">Adjust</button>
       </div>
-      <div class="fap-card level-card" style="top:43.0%;">
+      <div class="fap-card level-card" style="top:57.0%;">
         <div class="fap-card-header">LAVATORIES</div>
         <button class="fap-btn level-adjust-btn ${disCls}" data-level-action="LAVATORIES" type="button">Adjust</button>
-      </div>
-    `;
-  }
-
-  function renderMcduPage() {
-    const unlocked = state.keypad.mcdu.unlocked;
-    return `
-      <div class="fap-card mcdu-chassis">
-        <div class="mcdu-header-lbl">MCDU</div>
-        <div class="mcdu-main-row">
-          <div class="mcdu-lsk-col">
-            ${Array.from({ length: 6 }, () => `<button class="fap-btn mcdu-lsk-btn ${unlocked ? '' : 'disabled-key'}" type="button"></button>`).join('')}
-          </div>
-          <div class="mcdu-crt">
-            <div>&lt;CIDS</div>
-            <div>${unlocked ? 'MCDU INTERFACE READY<br/>SYSTEM NORMAL' : ''}</div>
-            <div style="font-size:1.2cqw;color:#8aa2bc;">${unlocked ? '&lt;RETURN' : ''}</div>
-          </div>
-          <div class="mcdu-lsk-col">
-            ${Array.from({ length: 6 }, () => `<button class="fap-btn mcdu-lsk-btn ${unlocked ? '' : 'disabled-key'}" type="button"></button>`).join('')}
-          </div>
-        </div>
-      </div>
-
-      ${buildKeypadCard({
-        pageKey: 'mcdu',
-        titleLines: ['ENTER ACCESS CODE', 'FOR MCDU'],
-        cardStyle: 'left:37.5%; top:21.5%; width:24.2%; height:44.5%;',
-      })}
-
-      <div class="fap-card mcdu-page-box">
-        <button class="fap-btn disabled-key" type="button"><span>Prev.</span><span>Page</span></button>
-        <button class="fap-btn disabled-key" type="button"><span>Next</span><span>Page</span></button>
       </div>
     `;
   }
@@ -1263,7 +1368,9 @@
             WAIT UNTIL ALL CIDS COMPONENTS<br/>HAVE SENT THEIR CONFIGURATION
           </div>
           <div class="swload-progress-bar">
-            <div class="swload-progress-fill" style="width:${state.swLoading.progress}%;"></div>
+            <div class="swload-progress-track">
+              <div class="swload-progress-fill" style="width:${state.swLoading.progress}%;"></div>
+            </div>
           </div>
         </div>
       `;
@@ -1369,8 +1476,8 @@
               <div class="setup-slider-pair">
                 <div class="setup-vtrack"><div class="setup-vfill" style="height:${s.loudspeaker}%;"></div></div>
                 <div class="setup-step-col">
-                  <button class="fap-btn setup-step-btn" data-setup-step="loudspeaker:10" type="button" aria-label="Increase Loudspeaker">${upSvg}</button>
-                  <button class="fap-btn setup-step-btn" data-setup-step="loudspeaker:-10" type="button" aria-label="Decrease Loudspeaker">${downSvg}</button>
+                  <button class="fap-btn setup-step-btn" data-setup-step="loudspeaker:5" type="button" aria-label="Increase Loudspeaker">${upSvg}</button>
+                  <button class="fap-btn setup-step-btn" data-setup-step="loudspeaker:-5" type="button" aria-label="Decrease Loudspeaker">${downSvg}</button>
                 </div>
               </div>
             </div>
@@ -1381,8 +1488,8 @@
               <div class="setup-slider-pair">
                 <div class="setup-vtrack"><div class="setup-vfill" style="height:${s.headphone}%;"></div></div>
                 <div class="setup-step-col">
-                  <button class="fap-btn setup-step-btn" data-setup-step="headphone:10" type="button" aria-label="Increase Headphone">${upSvg}</button>
-                  <button class="fap-btn setup-step-btn" data-setup-step="headphone:-10" type="button" aria-label="Decrease Headphone">${downSvg}</button>
+                  <button class="fap-btn setup-step-btn" data-setup-step="headphone:5" type="button" aria-label="Increase Headphone">${upSvg}</button>
+                  <button class="fap-btn setup-step-btn" data-setup-step="headphone:-5" type="button" aria-label="Decrease Headphone">${downSvg}</button>
                 </div>
               </div>
             </div>
@@ -1410,7 +1517,7 @@
       <div class="fap-card setup-slot-card" style="left:62.8%;">
         <div class="setup-sub-lbl">IN SLOT</div>
         <div class="setup-slot-id">${s.obrmInSlot}</div>
-        <div class="setup-slot-badge">OBRM</div>
+        <div class="setup-slot-badge setup-slot-badge-obrm">OBRM</div>
         <button class="fap-btn setup-remove-btn ${state.momentary.obrmRemove ? 'active-green' : ''}" data-slot-remove="obrmRemove" data-momentary="obrmRemove" type="button">Remove</button>
       </div>
     `;
@@ -1533,6 +1640,115 @@
       });
     });
 
+    // AUDIO — Boarding Music + PRAM
+    el.lcdContent.querySelectorAll('[data-audio-bgm]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled || btn.classList.contains('disabled-key')) return;
+        const action = btn.dataset.audioBgm;
+        const a = state.audio;
+        if (action === 'toggle') {
+          a.bgmOn = !a.bgmOn;
+          logAction(`AUDIO BGM → ${a.bgmOn ? 'ON' : 'OFF'}`);
+        } else if (!a.bgmOn) {
+          return;
+        } else if (action === 'volUp') {
+          a.bgmVol = Math.min(100, a.bgmVol + 10);
+          logAction(`AUDIO BGM VOL → ${a.bgmVol}`);
+        } else if (action === 'volDown') {
+          a.bgmVol = Math.max(0, a.bgmVol - 10);
+          logAction(`AUDIO BGM VOL → ${a.bgmVol}`);
+        } else if (action === 'chanUp') {
+          a.bgmChan = a.bgmChan >= 9 ? 1 : a.bgmChan + 1;
+          logAction(`AUDIO BGM CHAN → ${a.bgmChan}`);
+        } else if (action === 'chanDown') {
+          a.bgmChan = a.bgmChan <= 1 ? 9 : a.bgmChan - 1;
+          logAction(`AUDIO BGM CHAN → ${a.bgmChan}`);
+        }
+        playTouchBeep();
+        render();
+      });
+    });
+
+    el.lcdContent.querySelectorAll('[data-pram-key]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.pramKey;
+        const a = state.audio;
+        if (k === 'clear') {
+          a.pramSelect = '';
+          logAction('AUDIO PRAM SELECT Clear');
+        } else if (k === 'enter') {
+          if (a.pramSelect && a.pramMemo.length < 5) {
+            a.pramMemo.push(a.pramSelect);
+            a.pramSelectedIdx = Math.min(4, a.pramMemo.length);
+            logAction(`AUDIO PRAM MEMO 加入 ${a.pramSelect} Found`);
+          }
+          a.pramSelect = '';
+        } else {
+          if (a.pramSelect.length >= 3) return;
+          a.pramSelect += k;
+        }
+        playTouchBeep();
+        render();
+      });
+    });
+
+    el.lcdContent.querySelectorAll('[data-pram-memo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.pramMemo, 10);
+        state.audio.pramSelectedIdx = idx;
+        playTouchBeep();
+        logAction(`AUDIO PRAM MEMO 选中第 ${idx + 1} 行`);
+        render();
+      });
+    });
+
+    el.lcdContent.querySelectorAll('[data-pram]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled || btn.classList.contains('disabled-key')) return;
+        const action = btn.dataset.pram;
+        const a = state.audio;
+        if (action === 'memoUp') {
+          if (a.pramSelectedIdx <= 0) return;
+          a.pramSelectedIdx -= 1;
+        } else if (action === 'memoDown') {
+          if (a.pramSelectedIdx >= 4) return;
+          a.pramSelectedIdx += 1;
+        } else if (action === 'clearMemo') {
+          if (a.pramMemo[a.pramSelectedIdx]) {
+            a.pramMemo.splice(a.pramSelectedIdx, 1);
+          } else if (a.pramMemo.length > 0) {
+            a.pramMemo.pop();
+          }
+          a.pramSelectedIdx = Math.min(4, a.pramMemo.length);
+          logAction('AUDIO PRAM Clear Memo');
+        } else if (action === 'clearAll') {
+          a.pramMemo = [];
+          a.pramSelectedIdx = 0;
+          logAction('AUDIO PRAM Clear All');
+        } else if (action === 'stop') {
+          a.pramMode = 'stop';
+          a.pramOnAnnounce = '';
+          logAction('AUDIO PRAM Stop');
+        } else if (action === 'playNext') {
+          if (a.pramMemo.length === 0) return;
+          const item = a.pramMemo.shift();
+          a.pramOnAnnounce = item;
+          a.pramMode = 'next';
+          a.pramSelectedIdx = Math.min(4, a.pramMemo.length);
+          logAction(`AUDIO PRAM Play Next → ${item}`);
+        } else if (action === 'playAll') {
+          if (a.pramMemo.length === 0) return;
+          const item = a.pramMemo.shift();
+          a.pramOnAnnounce = item;
+          a.pramMode = 'all';
+          a.pramSelectedIdx = Math.min(4, a.pramMemo.length);
+          logAction(`AUDIO PRAM Play All → ${item}`);
+        }
+        playTouchBeep();
+        render();
+      });
+    });
+
     // Access Code Keypads (Dock Page 2)
     el.lcdContent.querySelectorAll('[data-keypad-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1569,22 +1785,10 @@
           state.keypad[p].unlocked = false;
           state.keypad[p].code = '';
           state.keypad[p].error = false;
-          if (p === 'layout') state.layoutView = 'CIDS';
           playTouchBeep();
           logAction(`${PAGE_LABELS[p]} 已重新锁定`);
           render();
         }
-      });
-    });
-
-    // Layout Selection view toggle (locked until access code verified)
-    el.lcdContent.querySelectorAll('[data-layout-view]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!state.keypad.layout.unlocked) return;
-        state.layoutView = btn.dataset.layoutView;
-        playTouchBeep();
-        logAction(`Layout Selection View → ${state.layoutView}`);
-        render();
       });
     });
 
@@ -1625,14 +1829,14 @@
     const setupDefault = document.getElementById('btn-setup-default');
     if (setupDefault) {
       setupDefault.addEventListener('click', () => {
-        state.setup.brightness = 0;
-        state.setup.loudspeaker = 30;
+        state.setup.brightness = 80;
+        state.setup.loudspeaker = 25;
         state.setup.headphone = 30;
         state.setup.touchClick = true;
         applyLcdBrightness();
         triggerMomentaryFlash('setupDefault');
         playTouchBeep();
-        logAction('FAP Set-up 恢复出厂默认 (0% / 30% / 30% / ON)');
+        logAction('FAP Set-up 恢复出厂默认 (80% / 25% / 30% / ON)');
         render();
       });
     }
@@ -1779,6 +1983,7 @@
     let html = '';
     switch (state.page) {
       case 'status': html = renderStatusPage(); break;
+      case 'audio': html = renderAudioPage(); break;
       case 'lights': html = renderLightsPage(); break;
       case 'doors': html = renderDoorsPage(); break;
       case 'temp': html = renderTempPage(); break;
@@ -1789,7 +1994,6 @@
       case 'prog': html = renderProgPage(); break;
       case 'layout': html = renderLayoutPage(); break;
       case 'level': html = renderLevelPage(); break;
-      case 'mcdu': html = renderMcduPage(); break;
       case 'swload': html = renderSwLoadPage(); break;
       case 'setup': html = renderSetupPage(); break;
     }
@@ -1812,10 +2016,10 @@
   function startSwLoadSequence() {
     clearSwLoadTimer();
     state.swLoading.stage = 'loading';
-    state.swLoading.progress = 18;
+    state.swLoading.progress = 0;
     render();
     swLoadTimer = setInterval(() => {
-      state.swLoading.progress += 14;
+      state.swLoading.progress += 10;
       if (state.swLoading.progress >= 100) {
         clearSwLoadTimer();
         state.swLoading.progress = 100;
@@ -1825,7 +2029,7 @@
       }
       const fill = el.lcdContent.querySelector('.swload-progress-fill');
       if (fill) fill.style.width = `${state.swLoading.progress}%`;
-    }, 180);
+    }, 220);
   }
 
   function goToPage(page) {

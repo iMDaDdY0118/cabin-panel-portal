@@ -23,12 +23,13 @@
     { id: '4R', side: 'R', y: 590, h: 28, x: 78.1, tilt: 5.5, label: '4R', canDisarm: true },
   ];
 
-  const DOCK1_PAGES = ['lights', 'doors', 'temp', 'water', 'smoke', 'seat', 'sysinfo'];
+  const DOCK1_PAGES = ['audio', 'lights', 'doors', 'temp', 'water', 'smoke', 'seat', 'sysinfo'];
   const DOCK2_PAGES = ['prog', 'layout', 'level', 'mcdu', 'swload', 'setup'];
   const PAGE_ORDER = [...DOCK1_PAGES, ...DOCK2_PAGES];
 
   const PAGE_LABELS = {
     status: 'CABIN STATUS',
+    audio: 'AUDIO',
     lights: 'CABIN LIGHTING',
     doors: 'DOORS / SLIDES',
     temp: 'CABIN TEMPERATURE',
@@ -53,7 +54,7 @@
   const DOCK_SLOTS = {
     1: [
       { type: 'arrow', action: 'prev' },
-      { type: 'blank' },
+      { type: 'page', page: 'audio', lines: ['Audio'] },
       { type: 'page', page: 'lights', lines: ['Lights'] },
       { type: 'page', page: 'doors', lines: ['Doors/', 'Slides'] },
       { type: 'page', page: 'temp', lines: ['Temp.'] },
@@ -132,6 +133,16 @@
     },
     sysInfoTab: 'cids',
     layoutView: 'CIDS',
+    audio: {
+      bgmOn: false,
+      bgmVol: 50,
+      bgmChan: 1,
+      pramSelect: '',
+      pramMemo: [],
+      pramSelectedIdx: 0,
+      pramOnAnnounce: '',
+      pramMode: 'stop',
+    },
     swLoading: {
       stage: 'ready', // 'loading' | 'ready'
       progress: 0,
@@ -646,6 +657,30 @@
           <text x="${ox + 60}" y="585" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">SMOKE</text>
         `;
       }
+    } else if (mode === 'audio') {
+      const barX = ox + 45;
+      const barY = 240;
+      const barW = 30;
+      const barH = 88;
+      const inset = 1.3;
+      const innerH = barH - inset * 2;
+      const fillH = state.audio.bgmOn ? (state.audio.bgmVol / 100) * innerH : 0;
+      const fillY = barY + inset + innerH - fillH;
+      const dividers = Array.from({ length: 9 }, (_, i) => {
+        const y = (barY + ((i + 1) * barH) / 10).toFixed(2);
+        return `<line x1="${barX}" y1="${y}" x2="${barX + barW}" y2="${y}" stroke="#7b8794" stroke-width="0.9"/>`;
+      }).join('');
+      const chanText = state.audio.bgmOn ? state.audio.bgmChan : 'OFF';
+      overlay = `
+        <text x="${ox + 60}" y="162" text-anchor="middle" font-size="13" font-weight="600" font-family="Arial,sans-serif" fill="#ffffff">BGM</text>
+        <rect x="${ox + 40}" y="174" width="40" height="34" fill="#dceee6" stroke="#3c5060" stroke-width="1.3"/>
+        <text x="${ox + 60}" y="196" text-anchor="middle" font-size="13.5" font-weight="700" font-family="Arial,sans-serif" fill="#14222c">${chanText}</text>
+        <text x="${ox + 60}" y="228" text-anchor="middle" font-size="11.5" font-family="Arial,sans-serif" fill="#ffffff">CHAN.</text>
+        <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" fill="#e8ece6" stroke="#3c5060" stroke-width="1.3"/>
+        ${fillH > 0 ? `<rect x="${barX + inset}" y="${fillY.toFixed(2)}" width="${barW - inset * 2}" height="${fillH.toFixed(2)}" fill="#2350e0"/>` : ''}
+        ${dividers}
+        <text x="${ox + 60}" y="346" text-anchor="middle" font-size="11.5" font-family="Arial,sans-serif" fill="#ffffff">VOL.</text>
+      `;
     } else if (mode === 'prog') {
       overlay = `
         <rect x="${ox + 41}" y="114" width="38" height="476" fill="#cdeaf8" stroke="#45657a" stroke-width="1.2"/>
@@ -1066,6 +1101,96 @@
         <div class="seat-cabin-row">
           <button class="fap-btn ${state.momentary.callReset ? 'active-green' : ''}" id="btn-call-reset" data-momentary="callReset" type="button"><span>Call</span><span>Reset</span></button>
           <button class="fap-btn ${state.seat.chimeInhibit ? 'active-green' : ''}" data-seat-toggle="chimeInhibit" type="button"><span>Chime</span><span>Inhibit</span></button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAudioPage() {
+    const a = state.audio;
+    const upSvg = buildSetupArrowSvg(true);
+    const downSvg = buildSetupArrowSvg(false);
+    const volDis = a.bgmOn ? '' : 'disabled-key';
+    const volAttr = a.bgmOn ? '' : 'disabled';
+    const upEnabled = a.pramSelectedIdx > 0;
+    const downEnabled = a.pramSelectedIdx < 4;
+    const upTriFill = upEnabled ? '#1b222a' : '#9aa4b2';
+    const downTriFill = downEnabled ? '#1b222a' : '#9aa4b2';
+
+    const memoRows = Array.from({ length: 5 }, (_, i) => {
+      const item = a.pramMemo[i];
+      const text = item ? `${item} Found` : '';
+      const selected = i === a.pramSelectedIdx ? ' selected' : '';
+      return `<div class="audio-memo-row${selected}" data-pram-memo="${i}">${text}</div>`;
+    }).join('');
+
+    const selectKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'enter'];
+    const selectGrid = selectKeys.map((k) => {
+      if (k === 'clear') {
+        return `<button class="fap-btn audio-key-word" data-pram-key="clear" type="button">Clear</button>`;
+      }
+      if (k === 'enter') {
+        return `<button class="fap-btn audio-key-word" data-pram-key="enter" type="button">Enter</button>`;
+      }
+      return `<button class="fap-btn" data-pram-key="${k}" type="button">${k}</button>`;
+    }).join('');
+
+    return `
+      <div class="audio-fuselage-wrap">${buildFuselageSvg({ mode: 'audio' })}</div>
+
+      <div class="audio-section-title audio-bgm-title">BOARDING MUSIC</div>
+      <div class="fap-card audio-bgm-card">
+        <div class="fap-card-header">BGM</div>
+        <div class="audio-bgm-grid">
+          <div class="audio-bgm-col">
+            <button class="fap-btn audio-bgm-btn ${a.bgmOn ? 'active-green' : ''}" data-audio-bgm="toggle" type="button"><span>ON/</span><span>OFF</span></button>
+          </div>
+          <div class="audio-bgm-col">
+            <button class="fap-btn audio-bgm-btn ${volDis}" data-audio-bgm="volUp" ${volAttr} type="button" aria-label="Volume Up">${upSvg}</button>
+            <button class="fap-btn audio-bgm-btn ${volDis}" data-audio-bgm="volDown" ${volAttr} type="button" aria-label="Volume Down">${downSvg}</button>
+            <div class="audio-bgm-lbl">VOL</div>
+          </div>
+          <div class="audio-bgm-col">
+            <button class="fap-btn audio-bgm-btn ${volDis}" data-audio-bgm="chanUp" ${volAttr} type="button" aria-label="Channel Up">${upSvg}</button>
+            <button class="fap-btn audio-bgm-btn ${volDis}" data-audio-bgm="chanDown" ${volAttr} type="button" aria-label="Channel Down">${downSvg}</button>
+            <div class="audio-bgm-lbl">CHAN</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="audio-section-title audio-pram-title">PRERECORDED ANNOUNCEMENT</div>
+      <div class="fap-card audio-pram-card">
+        <div class="audio-pram-pane">
+          <div class="audio-field-lbl">ON ANNOUNCE</div>
+          <div class="audio-display-box">${a.pramOnAnnounce}</div>
+          <div class="audio-field-lbl">MEMO</div>
+          <div class="audio-memo-area">
+            <div class="audio-memo-nums">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+            </div>
+            <div class="audio-memo-table">${memoRows}</div>
+            <div class="audio-memo-btns">
+              <button class="fap-btn ${upEnabled ? '' : 'disabled-key'}" data-pram="memoUp" ${upEnabled ? '' : 'disabled'} type="button" aria-label="Memo Up">
+                <svg viewBox="0 0 24 24" class="layout-arrow-svg"><polygon points="12,5 4,18 20,18" fill="${upTriFill}"/></svg>
+              </button>
+              <button class="fap-btn" data-pram="clearMemo" type="button"><span>Clear</span><span>Memo</span></button>
+              <button class="fap-btn" data-pram="clearAll" type="button"><span>Clear</span><span>All</span></button>
+              <button class="fap-btn ${downEnabled ? '' : 'disabled-key'}" data-pram="memoDown" ${downEnabled ? '' : 'disabled'} type="button" aria-label="Memo Down">
+                <svg viewBox="0 0 24 24" class="layout-arrow-svg"><polygon points="4,6 20,6 12,19" fill="${downTriFill}"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="audio-play-row">
+            <button class="fap-btn ${a.pramMode === 'stop' ? 'active-green' : ''}" data-pram="stop" type="button">Stop</button>
+            <button class="fap-btn ${a.pramMode === 'next' ? 'active-green' : ''}" data-pram="playNext" type="button"><span>Play</span><span>Next</span></button>
+            <button class="fap-btn ${a.pramMode === 'all' ? 'active-green' : ''}" data-pram="playAll" type="button"><span>Play</span><span>All</span></button>
+          </div>
+        </div>
+        <div class="audio-pram-divider"></div>
+        <div class="audio-pram-pane">
+          <div class="audio-field-lbl">SELECT</div>
+          <div class="audio-display-box">${a.pramSelect}</div>
+          <div class="audio-select-grid">${selectGrid}</div>
         </div>
       </div>
     `;
@@ -1516,6 +1641,115 @@
       });
     });
 
+    // AUDIO — Boarding Music + PRAM
+    el.lcdContent.querySelectorAll('[data-audio-bgm]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled || btn.classList.contains('disabled-key')) return;
+        const action = btn.dataset.audioBgm;
+        const a = state.audio;
+        if (action === 'toggle') {
+          a.bgmOn = !a.bgmOn;
+          logAction(`AUDIO BGM → ${a.bgmOn ? 'ON' : 'OFF'}`);
+        } else if (!a.bgmOn) {
+          return;
+        } else if (action === 'volUp') {
+          a.bgmVol = Math.min(100, a.bgmVol + 10);
+          logAction(`AUDIO BGM VOL → ${a.bgmVol}`);
+        } else if (action === 'volDown') {
+          a.bgmVol = Math.max(0, a.bgmVol - 10);
+          logAction(`AUDIO BGM VOL → ${a.bgmVol}`);
+        } else if (action === 'chanUp') {
+          a.bgmChan = a.bgmChan >= 9 ? 1 : a.bgmChan + 1;
+          logAction(`AUDIO BGM CHAN → ${a.bgmChan}`);
+        } else if (action === 'chanDown') {
+          a.bgmChan = a.bgmChan <= 1 ? 9 : a.bgmChan - 1;
+          logAction(`AUDIO BGM CHAN → ${a.bgmChan}`);
+        }
+        playTouchBeep();
+        render();
+      });
+    });
+
+    el.lcdContent.querySelectorAll('[data-pram-key]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.pramKey;
+        const a = state.audio;
+        if (k === 'clear') {
+          a.pramSelect = '';
+          logAction('AUDIO PRAM SELECT Clear');
+        } else if (k === 'enter') {
+          if (a.pramSelect && a.pramMemo.length < 5) {
+            a.pramMemo.push(a.pramSelect);
+            a.pramSelectedIdx = Math.min(4, a.pramMemo.length);
+            logAction(`AUDIO PRAM MEMO 加入 ${a.pramSelect} Found`);
+          }
+          a.pramSelect = '';
+        } else {
+          if (a.pramSelect.length >= 3) return;
+          a.pramSelect += k;
+        }
+        playTouchBeep();
+        render();
+      });
+    });
+
+    el.lcdContent.querySelectorAll('[data-pram-memo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.pramMemo, 10);
+        state.audio.pramSelectedIdx = idx;
+        playTouchBeep();
+        logAction(`AUDIO PRAM MEMO 选中第 ${idx + 1} 行`);
+        render();
+      });
+    });
+
+    el.lcdContent.querySelectorAll('[data-pram]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled || btn.classList.contains('disabled-key')) return;
+        const action = btn.dataset.pram;
+        const a = state.audio;
+        if (action === 'memoUp') {
+          if (a.pramSelectedIdx <= 0) return;
+          a.pramSelectedIdx -= 1;
+        } else if (action === 'memoDown') {
+          if (a.pramSelectedIdx >= 4) return;
+          a.pramSelectedIdx += 1;
+        } else if (action === 'clearMemo') {
+          if (a.pramMemo[a.pramSelectedIdx]) {
+            a.pramMemo.splice(a.pramSelectedIdx, 1);
+          } else if (a.pramMemo.length > 0) {
+            a.pramMemo.pop();
+          }
+          a.pramSelectedIdx = Math.min(4, a.pramMemo.length);
+          logAction('AUDIO PRAM Clear Memo');
+        } else if (action === 'clearAll') {
+          a.pramMemo = [];
+          a.pramSelectedIdx = 0;
+          logAction('AUDIO PRAM Clear All');
+        } else if (action === 'stop') {
+          a.pramMode = 'stop';
+          a.pramOnAnnounce = '';
+          logAction('AUDIO PRAM Stop');
+        } else if (action === 'playNext') {
+          if (a.pramMemo.length === 0) return;
+          const item = a.pramMemo.shift();
+          a.pramOnAnnounce = item;
+          a.pramMode = 'next';
+          a.pramSelectedIdx = Math.min(4, a.pramMemo.length);
+          logAction(`AUDIO PRAM Play Next → ${item}`);
+        } else if (action === 'playAll') {
+          if (a.pramMemo.length === 0) return;
+          const item = a.pramMemo.shift();
+          a.pramOnAnnounce = item;
+          a.pramMode = 'all';
+          a.pramSelectedIdx = Math.min(4, a.pramMemo.length);
+          logAction(`AUDIO PRAM Play All → ${item}`);
+        }
+        playTouchBeep();
+        render();
+      });
+    });
+
     // Access Code Keypads (Dock Page 2)
     el.lcdContent.querySelectorAll('[data-keypad-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1763,6 +1997,7 @@
     let html = '';
     switch (state.page) {
       case 'status': html = renderStatusPage(); break;
+      case 'audio': html = renderAudioPage(); break;
       case 'lights': html = renderLightsPage(); break;
       case 'doors': html = renderDoorsPage(); break;
       case 'temp': html = renderTempPage(); break;
