@@ -442,16 +442,15 @@
       ${topHeader('IN-FLIGHT ENTERTAINMENT', '&gt;MAIN MENU-&gt;')}
       <div class="mas-body">
         <div class="mas-3col-8 ife-layout">
-          <div class="mas-col8">
+          <div class="mas-col8 ife-left">
             <div class="vc-row mas-row-wide ife-toggle-row" style="grid-row:1;"><span class="mas-btn3d ife-main-btn" data-mas-side="L:0">ENTERTAINMENT</span><span class="mas-status-box${m.entertainmentOn ? ' lit-green' : ''}">${m.entertainmentOn ? 'ON' : 'OFF'}</span></div>
-            <div class="ife-movies-box">
-              <div style="font-size:1.15cqw;text-align:center;">IN-SEAT MOVIES</div>
-              <div class="mas-field ife-movie-field">${m.entertainmentOn ? m.movieState : 'OFF'}</div>
-              <div style="font-size:1.12cqw;text-align:center;line-height:1.1;">MOVIE CYCLE<br>CONTROL</div>
-              <div class="ife-ctrl-row"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:4">PLAY</span></div>
-              <div class="ife-ctrl-row"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:5">STOP</span></div>
-              <div class="ife-ctrl-row"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:6">REW</span></div>
-            </div>
+            <div class="ife-box-frame"></div>
+            <div class="ife-movies-title">IN-SEAT MOVIES</div>
+            <div class="ife-slot" style="grid-row:3;"><span class="mas-field ife-movie-field" data-mas-side="L:2">${m.movieState === 'PLAYING' ? 'PLAYING' : 'OFF'}</span></div>
+            <div class="ife-slot" style="grid-row:4;"><div class="ife-cycle-label">MOVIE CYCLE<span>CONTROL</span></div></div>
+            <div class="ife-slot" style="grid-row:5;"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:4">PLAY</span></div>
+            <div class="ife-slot" style="grid-row:6;"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:5">STOP</span></div>
+            <div class="ife-slot" style="grid-row:7;"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:6">REW</span></div>
             <div class="vc-row mas-row-wide ife-toggle-row" style="grid-row:8;"><span class="mas-btn3d ife-main-btn" data-mas-side="L:7">AIRSHOW-O/HEAD</span><span class="mas-status-box${m.airshowOverheadOn ? ' lit-green' : ''}">${m.airshowOverheadOn ? 'ON' : 'OFF'}</span></div>
           </div>
           <div class="mas-col-center ife-center-col">
@@ -1044,6 +1043,10 @@
         if (idx === 0) {
           if (m.entertainmentOn) { m.modal = 'stopIfe'; renderMas(); }
           else { m.entertainmentOn = true; addLog('ENTERTAINMENT ON'); renderMas(); }
+        } else if (idx === 2) {
+          if (m.movieState === 'PLAYING') { m.movieState = 'STOPPED'; addLog('MOVIE OFF'); }
+          else { m.movieState = 'PLAYING'; addLog('MOVIE PLAY'); }
+          renderMas();
         } else if (idx === 4) { m.movieState = 'PLAYING'; addLog('MOVIE PLAY'); renderMas(); }
         else if (idx === 5) { m.movieState = 'STOPPED'; renderMas(); }
         else if (idx === 6) {
