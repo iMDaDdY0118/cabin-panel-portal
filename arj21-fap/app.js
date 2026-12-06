@@ -68,7 +68,7 @@
   ];
 
   const ROTARY_LABELS = ['OFF', 'DIM 1', 'DIM 2', 'BRT'];
-  const ROTARY_ANGLES = [-12, 30, 74, 126]; // 精确指向 OFF / DIM 1 / DIM 2 / BRT 四个实机角度
+  const ROTARY_ANGLES = [8, 48, 86, 128]; // 精确指向 OFF / DIM 1 / DIM 2 / BRT 四个实机角度
   const PAGE_SIZE = 5;
 
   /* ==================== 全局状态 ==================== */
@@ -78,6 +78,8 @@
       view: 'all', // 'all' | 'pram' | 'fap'
       pram: {
         page: 'home', // 'home' | 'annc' | 'music' | 'flight' | 'settings' | 'system'
+        homeFocus: 0, // 0:annc, 1:music, 2:flight, 3:settings, 4:system
+        settingsFocus: 0, // 0:volume, 1:brightness, 2:touchBeep
         volume: 60,
         brightness: 0, // -20 .. +20
         touchBeep: true,
@@ -95,7 +97,7 @@
         entrance: 'OFF', // 'DIM' | 'OFF' | 'BRT'
         galley: 'OFF',
         emerGuardOpen: false,
-        emerPos: 'ARM', // 'ON' | 'ARM' | 'NORMAL'
+        emerPos: 'NORMAL', // 'ON' | 'NORMAL'
         aircomMode: 'SENSOR', // 'GSE' | 'SENSOR' | 'MANUAL'
         attLts: false,
         passPwr: true,
@@ -462,10 +464,11 @@
   }
 
   function renderPramHomeHtml() {
+    const hf = state.pram.homeFocus || 0;
     return `
       <div class="pram-home">
         <div class="pram-home-card">
-          <button type="button" class="pram-home-icon-btn" data-pram-nav="annc">
+          <button type="button" class="pram-home-icon-btn ${hf === 0 ? 'focused' : ''}" data-pram-nav="annc">
             <svg viewBox="0 0 48 48" fill="none">
               <rect x="6" y="10" width="36" height="28" rx="6" fill="rgba(255,255,255,0.22)" stroke="#1b345e" stroke-width="2.2"/>
               <path d="M13 21h5l7-5v16l-7-5h-5v-6z" fill="#1b345e"/>
@@ -473,7 +476,7 @@
             </svg>
             <span>ANNC</span>
           </button>
-          <button type="button" class="pram-home-icon-btn" data-pram-nav="music">
+          <button type="button" class="pram-home-icon-btn ${hf === 1 ? 'focused' : ''}" data-pram-nav="music">
             <svg viewBox="0 0 48 48" fill="none">
               <path d="M20 32V14l16-3v18" stroke="#1b345e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
               <circle cx="16" cy="33" r="4.2" fill="#1b345e"/>
@@ -481,7 +484,7 @@
             </svg>
             <span>Music</span>
           </button>
-          <button type="button" class="pram-home-icon-btn" data-pram-nav="flight">
+          <button type="button" class="pram-home-icon-btn ${hf === 2 ? 'focused' : ''}" data-pram-nav="flight">
             <svg viewBox="0 0 48 48" fill="none">
               <circle cx="24" cy="24" r="16" fill="#1b345e"/>
               <path d="M14 27l9-4 5-10 3 1-3 9 7 2-1 3-7-1-3 7-3-1 2-7-8 3-1-2z" fill="#d8e7ff"/>
@@ -490,7 +493,7 @@
           </button>
         </div>
         <div class="pram-home-bottom-row">
-          <button type="button" class="pram-home-sub-btn" data-pram-nav="settings">
+          <button type="button" class="pram-home-sub-btn ${hf === 3 ? 'focused' : ''}" data-pram-nav="settings">
             <div class="sub-tile sub-tile-green">
               <svg viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="12" r="3.4" stroke="#eef8ee" stroke-width="2.2"/>
@@ -499,7 +502,7 @@
             </div>
             <span>设定</span>
           </button>
-          <button type="button" class="pram-home-sub-btn" data-pram-nav="system">
+          <button type="button" class="pram-home-sub-btn ${hf === 4 ? 'focused' : ''}" data-pram-nav="system">
             <div class="sub-tile sub-tile-blue">
               <svg viewBox="0 0 24 24" fill="none">
                 <rect x="4" y="5" width="16" height="11" rx="1.8" stroke="#eef5ff" stroke-width="2"/>
@@ -640,6 +643,7 @@
 
   function renderPramSettingsHtml() {
     const p = state.pram;
+    const sf = p.settingsFocus || 0;
     return `
       <div class="pram-topbar">
         <button type="button" class="pram-top-btn" data-pram-nav="home">返回</button>
@@ -647,7 +651,7 @@
         <button type="button" class="pram-top-btn" data-pram-action="settings-reset">默认</button>
       </div>
       <div class="pram-subpage-body">
-        <div class="pram-setting-row">
+        <div class="pram-setting-row ${sf === 0 ? 'focused' : ''}">
           <span>广播音量 (VOL)</span>
           <div class="pram-bar-wrap">
             <button type="button" class="pram-mini-btn" data-setting="vol-down">−</button>
@@ -655,7 +659,7 @@
             <button type="button" class="pram-mini-btn" data-setting="vol-up">+</button>
           </div>
         </div>
-        <div class="pram-setting-row">
+        <div class="pram-setting-row ${sf === 1 ? 'focused' : ''}">
           <span>屏幕亮度</span>
           <div class="pram-bar-wrap">
             <button type="button" class="pram-mini-btn" data-setting="bri-down">−</button>
@@ -663,8 +667,8 @@
             <button type="button" class="pram-mini-btn" data-setting="bri-up">+</button>
           </div>
         </div>
-        <div class="pram-setting-row">
-          <span>触摸按键提示音</span>
+        <div class="pram-setting-row ${sf === 2 ? 'focused' : ''}">
+          <span>按键提示音</span>
           <div class="pram-bar-wrap">
             <button type="button" class="pram-mini-btn ${p.touchBeep ? 'active' : ''}" data-setting="beep-on">开</button>
             <button type="button" class="pram-mini-btn ${!p.touchBeep ? 'active' : ''}" data-setting="beep-off">关</button>
@@ -873,10 +877,10 @@
       const idx = Number(seg.dataset.seg);
       seg.classList.toggle('lit', idx <= litCount);
     });
-    el.btnWasteTest.classList.toggle('test-ok', f.wasteTestState === 'ok');
+    el.btnWasteTest.classList.toggle('test-inop', f.wasteTestState === 'inop');
     el.btnWasteTest.classList.toggle('test-fault', f.wasteTestState === 'fault');
-    if (f.wasteTestState === 'ok') {
-      el.wasteBtnLamp.textContent = 'OK';
+    if (f.wasteTestState === 'inop') {
+      el.wasteBtnLamp.textContent = 'WASTE INOP';
     } else if (f.wasteTestState === 'fault') {
       el.wasteBtnLamp.textContent = 'FULL';
     } else {
@@ -898,7 +902,7 @@
         { k: 'CEILING LTS', v: ROTARY_LABELS[f.ceilingPos], cls: f.ceilingPos > 0 ? 'is-on' : '' },
         { k: 'SIDEWALL LTS', v: ROTARY_LABELS[f.sidewallPos], cls: f.sidewallPos > 0 ? 'is-on' : '' },
         { k: 'ENTRANCE / GALLEY', v: `${f.entrance} / ${f.galley}`, cls: f.entrance !== 'OFF' || f.galley !== 'OFF' ? 'is-on' : '' },
-        { k: 'EMER LIGHTS', v: f.emerPos, cls: f.emerPos === 'ON' ? 'is-alert' : f.emerPos === 'ARM' ? 'is-on' : 'is-warn' },
+        { k: 'EMER LIGHTS', v: f.emerPos, cls: f.emerPos === 'ON' ? 'is-alert' : 'is-on' },
         { k: 'ATT LTS / PASS PWR', v: `${f.attLts ? 'ON' : 'OFF'} / ${f.passPwr ? 'ON' : 'OFF'}`, cls: f.passPwr || f.attLts ? 'is-on' : '' },
         { k: 'WATER / WASTE', v: `${f.waterPct}% · ${f.wasteFullFault ? 'FULL' : 'NORM'}`, cls: f.wasteFullFault ? 'is-warn' : 'is-on' },
         { k: 'AIR COM. CON.', v: f.aircomMode, cls: '' },
@@ -966,126 +970,7 @@
       });
     }
 
-    // PRAM LCD 委托点击
-    el.pramLcd.addEventListener('click', (e) => {
-      const navBtn = e.target.closest('[data-pram-nav]');
-      if (navBtn) {
-        playTouchBeep();
-        state.pram.page = navBtn.dataset.pramNav;
-        state.pram.numBuffer = '';
-        addLog(`PRAM 进入页面: ${state.pram.page.toUpperCase()}`);
-        renderPram();
-        renderInstructor();
-        return;
-      }
-
-      const actBtn = e.target.closest('[data-pram-action]');
-      if (actBtn) {
-        playTouchBeep();
-        const act = actBtn.dataset.pramAction;
-        if (act === 'play') startPlayback();
-        else if (act === 'stop') stopPlayback();
-        else if (act === 'settings-reset') {
-          state.pram.volume = 60;
-          state.pram.brightness = 0;
-          state.pram.touchBeep = true;
-          addLog('PRAM 设定恢复默认值');
-          renderPram();
-          renderInstructor();
-        } else if (act === 'sys-test') {
-          playPaChime();
-          addLog('PRAM 系统自检通过: SYSTEM NORMAL');
-          showToast('PRAM SELF TEST: SYSTEM NORMAL');
-        }
-        return;
-      }
-
-      const ctlBtn = e.target.closest('[data-player-ctl]');
-      if (ctlBtn && state.pram.playing) {
-        playTouchBeep();
-        const ctl = ctlBtn.dataset.playerCtl;
-        if (ctl === 'prev') stepPlayerTrack(-1);
-        else if (ctl === 'next') stepPlayerTrack(1);
-        else if (ctl === 'toggle') {
-          state.pram.playing.paused = !state.pram.playing.paused;
-          addLog(`PRAM ${state.pram.playing.paused ? '暂停' : '继续'}播放: ${state.pram.playing.label}`);
-          renderPram();
-        }
-        return;
-      }
-
-      const volTrack = e.target.closest('[data-player-vol]');
-      if (volTrack) {
-        const rect = volTrack.getBoundingClientRect();
-        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-        state.pram.volume = Math.round((ratio * 100) / 5) * 5;
-        playTouchBeep();
-        const fill = document.getElementById('pram-player-vol-fill');
-        const thumb = document.getElementById('pram-player-vol-thumb');
-        if (fill) fill.style.width = `${state.pram.volume}%`;
-        if (thumb) thumb.style.left = `${state.pram.volume}%`;
-        addLog(`PRAM 音量滑块调整至 ${state.pram.volume}%`);
-        renderInstructor();
-        return;
-      }
-
-      const anncRow = e.target.closest('[data-annc-idx]');
-      if (anncRow) {
-        playTouchBeep();
-        state.pram.anncSelected = Number(anncRow.dataset.anncIdx);
-        renderPram();
-        return;
-      }
-
-      const musicRow = e.target.closest('[data-music-idx]');
-      if (musicRow) {
-        playTouchBeep();
-        state.pram.musicSelected = Number(musicRow.dataset.musicIdx);
-        renderPram();
-        return;
-      }
-
-      const flightRow = e.target.closest('[data-flight-idx]');
-      if (flightRow) {
-        playTouchBeep();
-        state.pram.flightSelected = Number(flightRow.dataset.flightIdx);
-        renderPram();
-        return;
-      }
-
-      const scrollBtn = e.target.closest('[data-pram-scroll]');
-      if (scrollBtn) {
-        playTouchBeep();
-        const dir = scrollBtn.dataset.pramScroll === 'up' ? -PAGE_SIZE : PAGE_SIZE;
-        state.pram.anncOffset = Math.min(
-          Math.max(0, ANNC_ITEMS.length - PAGE_SIZE),
-          Math.max(0, state.pram.anncOffset + dir)
-        );
-        renderPram();
-        return;
-      }
-
-      const numKey = e.target.closest('[data-pram-num]');
-      if (numKey) {
-        playTouchBeep();
-        handlePramNumericInput(numKey.dataset.pramNum);
-        return;
-      }
-
-      const setBtn = e.target.closest('[data-setting]');
-      if (setBtn) {
-        playTouchBeep();
-        const s = setBtn.dataset.setting;
-        if (s === 'vol-up') state.pram.volume = Math.min(100, state.pram.volume + 10);
-        if (s === 'vol-down') state.pram.volume = Math.max(0, state.pram.volume - 10);
-        if (s === 'bri-up') state.pram.brightness = Math.min(20, state.pram.brightness + 5);
-        if (s === 'bri-down') state.pram.brightness = Math.max(-20, state.pram.brightness - 5);
-        if (s === 'beep-on') state.pram.touchBeep = true;
-        if (s === 'beep-off') state.pram.touchBeep = false;
-        renderPram();
-        renderInstructor();
-      }
-    });
+    // PRAM LCD 为纯显示非触摸屏，所有交互由下方物理按键驱动
 
     // PRAM 物理模式键 (ANNC / MUSIC / FLIGHT)
     [el.hwModeAnnc, el.hwModeMusic, el.hwModeFlight].forEach((btn) => {
@@ -1118,13 +1003,26 @@
 
     // PRAM 十字方向键（▲/▼ 支持单击与长按连续快速滚动）
     function stepListFocus(delta) {
-      if (state.pram.page === 'annc') {
-        moveAnncSelection(delta);
-      } else if (state.pram.page === 'music') {
-        state.pram.musicSelected = Math.min(MUSIC_ITEMS.length, Math.max(0, state.pram.musicSelected + delta));
+      const p = state.pram;
+      if (p.page === 'home') {
+        if (p.homeFocus <= 2 && delta > 0) {
+          p.homeFocus = p.homeFocus === 2 ? 4 : 3;
+        } else if (p.homeFocus >= 3 && delta < 0) {
+          p.homeFocus = p.homeFocus === 4 ? 2 : 0;
+        }
         renderPram();
-      } else if (state.pram.page === 'flight' && state.pram.flightDemoEnabled) {
-        state.pram.flightSelected = Math.min(DEMO_FLIGHTS.length - 1, Math.max(0, state.pram.flightSelected + delta));
+      } else if (p.page === 'annc') {
+        moveAnncSelection(delta);
+      } else if (p.page === 'music') {
+        p.musicSelected = Math.min(MUSIC_ITEMS.length, Math.max(0, p.musicSelected + delta));
+        renderPram();
+      } else if (p.page === 'flight' && p.flightDemoEnabled) {
+        p.flightSelected = Math.min(DEMO_FLIGHTS.length - 1, Math.max(0, p.flightSelected + delta));
+        renderPram();
+      } else if (p.page === 'player') {
+        stepPlayerTrack(delta);
+      } else if (p.page === 'settings') {
+        p.settingsFocus = (p.settingsFocus + delta + 3) % 3;
         renderPram();
       }
     }
@@ -1159,34 +1057,92 @@
 
     el.hwDpadLeft.addEventListener('click', () => {
       playHardkeyClick();
-      if (state.pram.page === 'player' && state.pram.playing) {
-        state.pram.page = state.pram.playing.sourcePage || 'home';
+      const p = state.pram;
+      if (p.page === 'home') {
+        if (p.homeFocus <= 2) {
+          p.homeFocus = (p.homeFocus + 2) % 3;
+        } else {
+          p.homeFocus = p.homeFocus === 3 ? 4 : 3;
+        }
         renderPram();
-      } else if (state.pram.page !== 'home') {
-        state.pram.page = 'home';
+      } else if (p.page === 'settings') {
+        if (p.settingsFocus === 0) p.volume = Math.max(0, p.volume - 10);
+        else if (p.settingsFocus === 1) p.brightness = Math.max(-20, p.brightness - 5);
+        else if (p.settingsFocus === 2) p.touchBeep = false;
+        renderPram();
+        renderInstructor();
+      } else if (p.page === 'player' && p.playing) {
+        p.page = p.playing.sourcePage || 'home';
+        renderPram();
+      } else if (p.page !== 'home') {
+        p.page = 'home';
         renderPram();
       }
     });
 
     el.hwDpadRight.addEventListener('click', () => {
       playHardkeyClick();
-      if (state.pram.page === 'home') {
-        state.pram.page = 'annc';
+      const p = state.pram;
+      if (p.page === 'home') {
+        if (p.homeFocus <= 2) {
+          p.homeFocus = (p.homeFocus + 1) % 3;
+        } else {
+          p.homeFocus = p.homeFocus === 3 ? 4 : 3;
+        }
         renderPram();
-      } else if (state.pram.page === 'annc' || state.pram.page === 'music') {
+      } else if (p.page === 'settings') {
+        if (p.settingsFocus === 0) p.volume = Math.min(100, p.volume + 10);
+        else if (p.settingsFocus === 1) p.brightness = Math.min(20, p.brightness + 5);
+        else if (p.settingsFocus === 2) p.touchBeep = true;
+        renderPram();
+        renderInstructor();
+      } else if (p.page === 'annc') {
+        moveAnncSelection(PAGE_SIZE);
+      } else if (p.page === 'music' || p.page === 'flight') {
         startPlayback();
       }
     });
 
     // PRAM START / STOP
+    const HOME_NAV_PAGES = ['annc', 'music', 'flight', 'settings', 'system'];
     el.hwStart.addEventListener('click', () => {
       playHardkeyClick();
-      startPlayback();
+      const p = state.pram;
+      if (p.page === 'home') {
+        p.page = HOME_NAV_PAGES[p.homeFocus] || 'annc';
+        p.numBuffer = '';
+        addLog(`PRAM 进入页面: ${p.page.toUpperCase()}`);
+        renderPram();
+        renderInstructor();
+      } else if (p.page === 'player' && p.playing) {
+        p.playing.paused = !p.playing.paused;
+        addLog(`PRAM ${p.playing.paused ? '暂停' : '继续'}播放: ${p.playing.label}`);
+        renderPram();
+      } else if (p.page === 'settings') {
+        p.volume = 60;
+        p.brightness = 0;
+        p.touchBeep = true;
+        addLog('PRAM 设定恢复默认值');
+        showToast('PRAM SETTINGS RESET', 1400);
+        renderPram();
+        renderInstructor();
+      } else if (p.page === 'system') {
+        playPaChime();
+        addLog('PRAM 系统自检通过: SYSTEM NORMAL');
+        showToast('PRAM SELF TEST: SYSTEM NORMAL');
+      } else {
+        startPlayback();
+      }
     });
 
     el.hwStop.addEventListener('click', () => {
       playHardkeyClick();
-      stopPlayback();
+      if (state.pram.playing) {
+        stopPlayback();
+      } else if (state.pram.page !== 'home') {
+        state.pram.page = 'home';
+        renderPram();
+      }
     });
 
     // ==================== 下方 FAP 旋钮 ====================
@@ -1230,10 +1186,10 @@
       playGuardFlip();
       state.fap.emerGuardOpen = !state.fap.emerGuardOpen;
       if (!state.fap.emerGuardOpen && state.fap.emerPos === 'ON') {
-        // 实机保护盖合上时会将 ON 拨杆机械压回 ARM 位
-        state.fap.emerPos = 'ARM';
-        addLog('EMER 红色保护盖合上（自动复位至 ARM）');
-        showToast('EMER GUARD CLOSED · AUTO ARM', 1600);
+        // 实机保护盖合上时会将 ON 拨杆机械压回 NORMAL 位
+        state.fap.emerPos = 'NORMAL';
+        addLog('EMER 红色保护盖合上（自动复位至 NORMAL）');
+        showToast('EMER GUARD CLOSED · AUTO NORMAL', 1600);
       } else {
         addLog(`EMER 红色保护盖${state.fap.emerGuardOpen ? '掀开' : '合上'}`);
       }
@@ -1282,14 +1238,14 @@
     el.btnWasteTest.addEventListener('click', () => {
       playHardkeyClick();
       clearTimeout(wasteTestTimer);
-      state.fap.wasteTestState = state.fap.wasteFullFault ? 'fault' : 'ok';
-      addLog(`按下 WASTE TEST：${state.fap.wasteFullFault ? '污水箱满告警 (FULL)' : '自检正常 (OK)'}`);
-      showToast(state.fap.wasteFullFault ? 'WASTE TANK FULL / FAULT' : 'WASTE SYSTEM TEST OK', 1700);
+      state.fap.wasteTestState = 'inop';
+      addLog('按下 WASTE TEST：显示 WASTE INOP（2 秒后自动熄灭）');
+      showToast('WASTE INOP', 2000);
       renderFap();
       wasteTestTimer = setTimeout(() => {
         state.fap.wasteTestState = 'idle';
         renderFap();
-      }, 1700);
+      }, 2000);
     });
 
     // ==================== 5 颗黑色方键 ====================
@@ -1374,6 +1330,42 @@
         renderPram();
         renderFap();
         renderInstructor();
+      });
+    }
+
+    // 学员操作说明弹窗
+    const btnGuide = document.getElementById('btn-guide');
+    const guideOverlay = document.getElementById('guide-modal-overlay');
+    const btnCloseGuide = document.getElementById('btn-close-guide');
+    const toggleGuideModal = (open) => {
+      if (!guideOverlay) return;
+      guideOverlay.classList.toggle('hidden', !open);
+      guideOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (open) {
+        const body = guideOverlay.querySelector('.guide-modal-body');
+        if (body) body.scrollTop = 0;
+      }
+    };
+    if (btnGuide && guideOverlay) {
+      btnGuide.addEventListener('click', () => {
+        playTouchBeep();
+        toggleGuideModal(true);
+      });
+    }
+    if (btnCloseGuide) {
+      btnCloseGuide.addEventListener('click', () => {
+        playTouchBeep();
+        toggleGuideModal(false);
+      });
+    }
+    if (guideOverlay) {
+      guideOverlay.addEventListener('click', (e) => {
+        if (e.target === guideOverlay) toggleGuideModal(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !guideOverlay.classList.contains('hidden')) {
+          toggleGuideModal(false);
+        }
       });
     }
   }

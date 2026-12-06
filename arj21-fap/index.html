@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>ARJ21 (C909) 乘务员面板 1:1 数字仿真（开发中）</title>
-  <link rel="stylesheet" href="styles.css?v=5a48b408" />
+  <link rel="stylesheet" href="styles.css?v=171516c0" />
   <script src="../auth-guard.js"></script>
 </head>
 <body>
@@ -28,6 +28,7 @@
         <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
           <span class="pill-dot active"></span> 音效: 开
         </button>
+        <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
       </div>
     </div>
 
@@ -43,7 +44,7 @@
         <section id="pram-unit" class="pram-unit" aria-label="ARJ21 PRAM Pre-Recorded Announcement Panel">
           <div class="pram-outer-bezel">
             <div class="pram-inner-plate">
-              <!-- 上部 4:3 LCD 触摸屏 -->
+              <!-- 上部 4:3 非触摸 LCD 显示屏 -->
               <div class="pram-lcd-frame">
                 <div id="pram-lcd" class="pram-lcd">
                   <!-- 动态渲染主菜单 / ANNC / Music / Flight / 设定 / 系统 -->
@@ -127,7 +128,34 @@
                 <button type="button" class="rotary-tick tick-brt" data-rotary-target="ceiling" data-pos="3">BRT</button>
                 <div class="rotary-knob-base">
                   <div class="rotary-knob-pointer" id="knob-ceiling">
-                    <span class="knob-white-bar"></span>
+                    <svg class="rotary-knob-svg" viewBox="0 0 120 120" aria-hidden="true">
+                      <defs>
+                        <radialGradient id="knobBaseCeil" cx="36%" cy="32%" r="68%">
+                          <stop offset="0%" stop-color="#6b7078" />
+                          <stop offset="55%" stop-color="#454950" />
+                          <stop offset="100%" stop-color="#24272c" />
+                        </radialGradient>
+                        <linearGradient id="knobWingLeftCeil" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#7d828a" />
+                          <stop offset="100%" stop-color="#5b6068" />
+                        </linearGradient>
+                        <linearGradient id="knobWingRightCeil" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#40444a" />
+                          <stop offset="100%" stop-color="#26292e" />
+                        </linearGradient>
+                      </defs>
+                      <!-- 外圈斜面倒角基座 -->
+                      <circle cx="60" cy="60" r="54" fill="url(#knobBaseCeil)" stroke="#1d2024" stroke-width="2" />
+                      <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.4" />
+                      <!-- 6 点钟方向宽圆尾肩至 12 点钟方向收窄尖端翼状指针本体（左右棱面） -->
+                      <path d="M 60 12 L 49 20 L 38 78 A 24 24 0 0 0 60 104 Z" fill="url(#knobWingLeftCeil)" stroke="#1a1d21" stroke-width="1.2" stroke-linejoin="round" />
+                      <path d="M 60 12 L 71 20 L 82 78 A 24 24 0 0 1 60 104 Z" fill="url(#knobWingRightCeil)" stroke="#1a1d21" stroke-width="1.2" stroke-linejoin="round" />
+                      <!-- 中间脊线折面高光 -->
+                      <line x1="60" y1="14" x2="60" y2="102" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+                      <!-- 尖端白色指针刻度线（带暗槽边） -->
+                      <rect x="56.5" y="13.5" width="7" height="36" rx="2" fill="#181a1d" />
+                      <rect x="57.6" y="14.5" width="4.8" height="34" rx="1.6" fill="#f4f6f8" />
+                    </svg>
                   </div>
                 </div>
               </div>
@@ -143,7 +171,34 @@
                 <button type="button" class="rotary-tick tick-brt" data-rotary-target="sidewall" data-pos="3">BRT</button>
                 <div class="rotary-knob-base">
                   <div class="rotary-knob-pointer" id="knob-sidewall">
-                    <span class="knob-white-bar"></span>
+                    <svg class="rotary-knob-svg" viewBox="0 0 120 120" aria-hidden="true">
+                      <defs>
+                        <radialGradient id="knobBaseSide" cx="36%" cy="32%" r="68%">
+                          <stop offset="0%" stop-color="#6b7078" />
+                          <stop offset="55%" stop-color="#454950" />
+                          <stop offset="100%" stop-color="#24272c" />
+                        </radialGradient>
+                        <linearGradient id="knobWingLeftSide" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#7d828a" />
+                          <stop offset="100%" stop-color="#5b6068" />
+                        </linearGradient>
+                        <linearGradient id="knobWingRightSide" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#40444a" />
+                          <stop offset="100%" stop-color="#26292e" />
+                        </linearGradient>
+                      </defs>
+                      <!-- 外圈斜面倒角基座 -->
+                      <circle cx="60" cy="60" r="54" fill="url(#knobBaseSide)" stroke="#1d2024" stroke-width="2" />
+                      <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.4" />
+                      <!-- 6 点钟方向宽圆尾肩至 12 点钟方向收窄尖端翼状指针本体（左右棱面） -->
+                      <path d="M 60 12 L 49 20 L 38 78 A 24 24 0 0 0 60 104 Z" fill="url(#knobWingLeftSide)" stroke="#1a1d21" stroke-width="1.2" stroke-linejoin="round" />
+                      <path d="M 60 12 L 71 20 L 82 78 A 24 24 0 0 1 60 104 Z" fill="url(#knobWingRightSide)" stroke="#1a1d21" stroke-width="1.2" stroke-linejoin="round" />
+                      <!-- 中间脊线折面高光 -->
+                      <line x1="60" y1="14" x2="60" y2="102" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+                      <!-- 尖端白色指针刻度线（带暗槽边） -->
+                      <rect x="56.5" y="13.5" width="7" height="36" rx="2" fill="#181a1d" />
+                      <rect x="57.6" y="14.5" width="4.8" height="34" rx="1.6" fill="#f4f6f8" />
+                    </svg>
                   </div>
                 </div>
               </div>
@@ -154,21 +209,23 @@
               <div class="silk-title">EMER</div>
               <div class="emer-housing" id="emer-housing">
                 <div class="emer-label emer-label-top">ON</div>
-                <div class="emer-label emer-label-mid">ARM</div>
-                <div class="emer-label emer-label-bot">NORMAL</div>
 
-                <!-- 内部三档拨动开关 -->
+                <!-- 内部两位拨动开关（ON / NORMAL） -->
                 <div class="emer-switch-well">
                   <button type="button" class="emer-pos-zone" data-emer-pos="ON" aria-label="EMER ON"></button>
-                  <button type="button" class="emer-pos-zone" data-emer-pos="ARM" aria-label="EMER ARM"></button>
                   <button type="button" class="emer-pos-zone" data-emer-pos="NORMAL" aria-label="EMER NORMAL"></button>
+                  <div class="emer-nut-ring" aria-hidden="true"></div>
                   <div class="emer-toggle-bat" id="emer-toggle-bat"></div>
                 </div>
+
+                <div class="emer-label emer-label-bot">NORMAL</div>
 
                 <!-- 红色防误触保护盖 -->
                 <button type="button" class="emer-red-guard" id="emer-red-guard" aria-label="EMER Switch Guard">
                   <span class="guard-hinge"></span>
-                  <span class="guard-body"></span>
+                  <span class="guard-body">
+                    <span class="guard-cavity" aria-hidden="true"></span>
+                  </span>
                   <span class="guard-tip"></span>
                 </button>
               </div>
@@ -183,7 +240,11 @@
                   <button type="button" class="rocker-hit hit-top" data-rocker-target="entrance" data-pos="DIM" aria-label="Entrance Lights DIM"></button>
                   <button type="button" class="rocker-hit hit-mid" data-rocker-target="entrance" data-pos="OFF" aria-label="Entrance Lights OFF"></button>
                   <button type="button" class="rocker-hit hit-bot" data-rocker-target="entrance" data-pos="BRT" aria-label="Entrance Lights BRT"></button>
-                  <div class="rocker-paddle"></div>
+                  <div class="rocker-paddle">
+                    <span class="rocker-face-top"></span>
+                    <span class="rocker-crease"></span>
+                    <span class="rocker-face-bot"></span>
+                  </div>
                 </div>
                 <span class="mini-screw screw-r-bot" aria-hidden="true"></span>
                 <div class="rocker-labels">
@@ -203,7 +264,11 @@
                   <button type="button" class="rocker-hit hit-top" data-rocker-target="galley" data-pos="DIM" aria-label="Galley Lights DIM"></button>
                   <button type="button" class="rocker-hit hit-mid" data-rocker-target="galley" data-pos="OFF" aria-label="Galley Lights OFF"></button>
                   <button type="button" class="rocker-hit hit-bot" data-rocker-target="galley" data-pos="BRT" aria-label="Galley Lights BRT"></button>
-                  <div class="rocker-paddle"></div>
+                  <div class="rocker-paddle">
+                    <span class="rocker-face-top"></span>
+                    <span class="rocker-crease"></span>
+                    <span class="rocker-face-bot"></span>
+                  </div>
                 </div>
                 <span class="mini-screw screw-r-bot" aria-hidden="true"></span>
                 <div class="rocker-labels">
@@ -361,8 +426,64 @@
         <div id="panel-toast" class="panel-toast hidden"></div>
       </div>
     </main>
+
+    <!-- 学员操作说明弹窗 -->
+    <div id="guide-modal-overlay" class="guide-modal-overlay hidden" aria-hidden="true">
+      <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="guide-modal-header">
+          <div>
+            <h2 id="guide-modal-title">ARJ21（C909）FAP &amp; PRAM 操作说明</h2>
+            <p class="guide-modal-sub">前乘务员综合操作面板快速使用指南（开发体验版）</p>
+          </div>
+          <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="guide-modal-body">
+          <div class="guide-section">
+            <h3>一、面板布局与基本操作规则</h3>
+            <ul>
+              <li><strong>上方 PRAM 广播面板</strong>：4:3 屏幕为<strong>非触摸 LCD 显示屏</strong>，点击屏幕内部无效；下方全部物理按键底层<strong>常亮浅黄色背光</strong>（并非按压才亮），所有操作均靠物理按键完成。</li>
+              <li><strong>下方 FAP 照明与应急面板</strong>：包含旋钮、白色翘板、红色护盖应急开关、水/污水模块及 5 颗黑色方键（右侧 <code>AIR COM. GSE</code> 与 <code>PA MIC</code> 为纯展示接口）。</li>
+              <li><strong>视角切换</strong>：顶部可切换 <code>全景总成</code> / <code>PRAM 广播</code> / <code>FAP 照明控制</code>。</li>
+            </ul>
+          </div>
+
+          <div class="guide-section">
+            <h3>二、PRAM 物理按键作用 &amp; 音乐/广播播放方法</h3>
+            <div class="guide-item">
+              <h4>1. 下方 4 列物理按键作用</h4>
+              <ul>
+                <li><strong>模式键（<code>ANNC</code> / <code>MUSIC</code> / <code>FLIGHT</code>）</strong>：任意页面直达 50 条预录广播、背景音乐或航段广播列表。</li>
+                <li><strong>音量键（<code>VOL +</code> / <code>VOL −</code>）</strong>：任意页面以 <code>10%</code> 步进增减音量（<code>0%</code>–<code>100%</code>）。</li>
+                <li><strong>十字方向键（<code>▲ ▼ ◀ ▶</code>）</strong>：主菜单移动蓝框焦点；列表页上/下选行（<code>▲/▼</code> 长按连滚，<code>ANNC</code> 页按 <code>▶</code> 快翻 5 条）；播放页 <code>▲/▼</code> 切曲、<code>◀</code> 返回列表保持后台播放；设定页 <code>▲/▼</code> 选行、<code>◀/▶</code> 调参数。</li>
+                <li><strong><code>START</code>（同心圆）</strong>：主菜单进入焦点页；列表页开始播放；播放页暂停/继续；设定页恢复默认；系统页执行自检。</li>
+                <li><strong><code>STOP</code>（实心方块）</strong>：播放中停止并返回列表页；未播放时返回主菜单。</li>
+              </ul>
+            </div>
+            <div class="guide-item">
+              <h4>2. 播放预录广播（ANNC）与背景音乐（Music）</h4>
+              <ul>
+                <li><strong>播放广播</strong>：按 <code>ANNC</code> 键 → 用 <code>▲</code> / <code>▼</code>（或 <code>▶</code> 快翻 5 条）选中条目 → 按 <code>START</code> 播放 → 按 <code>STOP</code> 停止。</li>
+                <li><strong>播放音乐</strong>：按 <code>MUSIC</code> 键 → 用 <code>▲</code> / <code>▼</code> 选 <code>播放全部</code>（三首循环）或单曲（Boarding / Delay / Landing）→ 按 <code>START</code>（或 <code>▶</code>）播放 → 按 <code>STOP</code> 停止。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>三、下方 FAP 面板各控件作用</h3>
+            <ul>
+              <li><strong><code>CEILING LTS</code> / <code>SIDEWALL LTS</code> 旋钮</strong>：分别控制客舱顶灯与侧壁灯，四档 <code>OFF</code> / <code>DIM 1</code> / <code>DIM 2</code> / <code>BRT</code>。</li>
+              <li><strong><code>ENTRANCE LTS</code> / <code>GALLEY LTS</code> 白色翘板</strong>：分别控制登机门区与厨房照明，三档 <code>DIM</code>（上）/ <code>OFF</code>（中）/ <code>BRT</code>（下）。</li>
+              <li><strong><code>EMER</code> 红色护盖应急开关</strong>：两位开关（上 <code>ON</code> / 下 <code>NORMAL</code>）。合盖时完全遮蔽内部金属拨杆；点击红盖掀开（遮住上方 <code>ON</code>），再拨至 <code>ON</code> 或 <code>NORMAL</code>；<code>ON</code> 位直接合盖会自动复位回 <code>NORMAL</code>。</li>
+              <li><strong><code>AIR COM. CON.</code></strong>：三位金属拨动开关（<code>GSE</code> / <code>SENSOR</code> / <code>MANUAL</code>）。</li>
+              <li><strong><code>WATER / WASTE STATUS</code></strong>：右侧 8 格绿灯显示清水箱液位；按下左下 <code>PRESS FOR WASTE TEST</code> 亮起红色 <code>WASTE INOP</code>，<strong>2 秒后自动熄灭</strong>。</li>
+              <li><strong>竖排 5 颗黑键</strong>：<code>NO USE</code>（×2 备用无功能）、<code>ATT LTS</code>（乘务员工作灯 <code>ON</code>）、<code>PASS PWR</code>（旅客电源，默认 <code>ON</code>）、<code>READING LT TEST</code>（阅读灯测试，亮琥珀色 <code>TEST</code> 约 1.8 秒）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="app.js?v=e5a52bbb"></script>
+  <script src="app.js?v=926e6c7d"></script>
 </body>
 </html>
