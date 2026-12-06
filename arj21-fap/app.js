@@ -99,6 +99,8 @@
         emerGuardOpen: false,
         emerPos: 'NORMAL', // 'ON' | 'NORMAL'
         aircomMode: 'SENSOR', // 'GSE' | 'SENSOR' | 'MANUAL'
+        nouse1: false,
+        nouse2: false,
         attLts: false,
         passPwr: true,
         readingTestActive: false,
@@ -115,7 +117,6 @@
   let toastTimer = null;
   let numClearTimer = null;
   let wasteTestTimer = null;
-  let readingTestTimer = null;
 
   /* ==================== DOM 引用（教员节点允许为空） ==================== */
   const el = {
@@ -887,10 +888,14 @@
       el.wasteBtnLamp.textContent = '';
     }
 
-    // 6. 5 颗黑色方键
+    // 6. 5 颗黑色方键（按一下凹陷、再按一下凸起）
+    el.pbNouse1.classList.toggle('is-pressed', f.nouse1);
+    el.pbNouse2.classList.toggle('is-pressed', f.nouse2);
+    el.pbAttLts.classList.toggle('is-pressed', f.attLts);
     el.pbAttLts.classList.toggle('lit-green', f.attLts);
+    el.pbPassPwr.classList.toggle('is-pressed', f.passPwr);
     el.pbPassPwr.classList.toggle('lit-green', f.passPwr);
-    el.pbReadingTest.classList.toggle('lit-amber', f.readingTestActive);
+    el.pbReadingTest.classList.toggle('is-pressed', f.readingTestActive);
   }
 
   /* ==================== 教员控制台渲染（空值安全） ==================== */
@@ -1248,11 +1253,16 @@
       }, 2000);
     });
 
-    // ==================== 5 颗黑色方键 ====================
-    [el.pbNouse1, el.pbNouse2].forEach((btn, i) => {
+    // ==================== 5 颗黑色方键（按一下凹陷、再按一下凸起） ====================
+    [
+      { btn: el.pbNouse1, key: 'nouse1', idx: 1 },
+      { btn: el.pbNouse2, key: 'nouse2', idx: 2 },
+    ].forEach(({ btn, key, idx }) => {
       btn.addEventListener('click', () => {
         playHardkeyClick();
-        addLog(`按下备用空白键 NO USE #${i + 1}（无功能）`);
+        state.fap[key] = !state.fap[key];
+        addLog(`备用空白键 NO USE #${idx} ${state.fap[key] ? '按下（凹陷）' : '弹起（凸起）'}`);
+        renderFap();
       });
     });
 
@@ -1276,15 +1286,11 @@
 
     el.pbReadingTest.addEventListener('click', () => {
       playHardkeyClick();
-      clearTimeout(readingTestTimer);
-      state.fap.readingTestActive = true;
-      addLog('触发 READING LT TEST 客舱阅读灯测试');
-      showToast('READING LIGHT TEST ACTIVE', 1700);
+      state.fap.readingTestActive = !state.fap.readingTestActive;
+      addLog(`READING LT TEST ${state.fap.readingTestActive ? '按下（测试开启）' : '弹起（测试关闭）'}`);
+      showToast(`READING LIGHT TEST: ${state.fap.readingTestActive ? 'ON' : 'OFF'}`, 1300);
       renderFap();
-      readingTestTimer = setTimeout(() => {
-        state.fap.readingTestActive = false;
-        renderFap();
-      }, 1800);
+      renderInstructor();
     });
 
     // ==================== 教员控制台事件 ====================

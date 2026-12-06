@@ -1969,20 +1969,31 @@ html, body {
   height: 8.6cqw;
   border-radius: 0.7cqw;
   border: 0.35cqw solid #131518;
-  background: linear-gradient(180deg, #32363c 0%, #1d2025 58%, #131518 100%);
+  background: linear-gradient(180deg, #373c43 0%, #21252b 58%, #15181c 100%);
   box-shadow:
-    0 0.45cqw 0.9cqw rgba(0, 0, 0, 0.42),
-    inset 0 0.25cqw 0.35cqw rgba(255, 255, 255, 0.14);
+    0 0.6cqw 1.05cqw rgba(0, 0, 0, 0.52),
+    0 0.2cqw 0.3cqw rgba(0, 0, 0, 0.45),
+    inset 0 0.28cqw 0.4cqw rgba(255, 255, 255, 0.2),
+    inset 0 -0.25cqw 0.35cqw rgba(0, 0, 0, 0.45);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  transition: transform 0.08s;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+}
+
+.pb-key.is-pressed {
+  transform: translateY(0.18cqw) scale(0.94);
+  background: linear-gradient(180deg, #181b20 0%, #22262c 58%, #15171b 100%);
+  box-shadow:
+    inset 0 0.45cqw 0.85cqw rgba(0, 0, 0, 0.82),
+    inset 0 0.14cqw 0.28cqw rgba(0, 0, 0, 0.68),
+    0 0.08cqw 0.18cqw rgba(255, 255, 255, 0.14);
 }
 
 .pb-key:active {
-  transform: scale(0.95);
+  transform: translateY(0.2cqw) scale(0.92);
 }
 
 .pb-legend {
@@ -2000,11 +2011,6 @@ html, body {
 .pb-key.lit-green .pb-legend {
   color: #eef4f8;
   text-shadow: 0 0 0.75cqw rgba(220, 240, 255, 0.75);
-}
-
-.pb-key.lit-amber .pb-legend {
-  color: #ffbe3b;
-  text-shadow: 0 0 0.9cqw rgba(255, 190, 59, 0.85);
 }
 
 /* ---------- 右侧：AIR COM. GSE 航插 & PA MIC 接口（纯展示） ---------- */

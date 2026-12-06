@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>ARJ21 (C909) 乘务员面板 1:1 数字仿真（开发中）</title>
-  <link rel="stylesheet" href="styles.css?v=171516c0" />
+  <link rel="stylesheet" href="styles.css?v=4f30d8e2" />
   <script src="../auth-guard.js"></script>
 </head>
 <body>
@@ -355,9 +355,7 @@
               </div>
               <div class="pb-item">
                 <div class="pb-label pb-label-two">READING LT<br />TEST</div>
-                <button type="button" class="pb-key" id="pb-readingtest" data-pb="readingTest" aria-label="READING LT TEST">
-                  <span class="pb-legend">TEST</span>
-                </button>
+                <button type="button" class="pb-key" id="pb-readingtest" data-pb="readingTest" aria-label="READING LT TEST"></button>
               </div>
             </div>
 
@@ -476,7 +474,7 @@
               <li><strong><code>EMER</code> 红色护盖应急开关</strong>：两位开关（上 <code>ON</code> / 下 <code>NORMAL</code>）。合盖时完全遮蔽内部金属拨杆；点击红盖掀开（遮住上方 <code>ON</code>），再拨至 <code>ON</code> 或 <code>NORMAL</code>；<code>ON</code> 位直接合盖会自动复位回 <code>NORMAL</code>。</li>
               <li><strong><code>AIR COM. CON.</code></strong>：三位金属拨动开关（<code>GSE</code> / <code>SENSOR</code> / <code>MANUAL</code>）。</li>
               <li><strong><code>WATER / WASTE STATUS</code></strong>：右侧 8 格绿灯显示清水箱液位；按下左下 <code>PRESS FOR WASTE TEST</code> 亮起红色 <code>WASTE INOP</code>，<strong>2 秒后自动熄灭</strong>。</li>
-              <li><strong>竖排 5 颗黑键</strong>：<code>NO USE</code>（×2 备用无功能）、<code>ATT LTS</code>（乘务员工作灯 <code>ON</code>）、<code>PASS PWR</code>（旅客电源，默认 <code>ON</code>）、<code>READING LT TEST</code>（阅读灯测试，亮琥珀色 <code>TEST</code> 约 1.8 秒）。</li>
+              <li><strong>竖排 5 颗黑键（按一下凹陷、再按一下凸起）</strong>：<code>NO USE</code>（×2 备用无功能）、<code>ATT LTS</code>（乘务员工作灯 <code>ON</code>）、<code>PASS PWR</code>（旅客电源，默认 <code>ON</code>）、<code>READING LT TEST</code>（客舱阅读灯测试，按下凹陷、不亮灯）。</li>
             </ul>
           </div>
         </div>
@@ -484,6 +482,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=926e6c7d"></script>
+  <script src="app.js?v=734abf5d"></script>
 </body>
 </html>
