@@ -1117,8 +1117,8 @@ html, body {
   border-color: #0b0c0d;
 }
 .mc-mon.selected .mc-mon-box {
-  outline: 0.22cqw solid #39e61c;
-  outline-offset: 0.04cqw;
+  outline: 0.24cqw solid #1a8cff;
+  outline-offset: 0.06cqw;
 }
 
 /* CREW SERVICES / MAINTENANCE / SEAT CONTROLS / VOD BROADCAST 专用布局 */

@@ -34,7 +34,7 @@
     return Array.from({ length: 12 }, (_, i) => ({
       id: i + 1,
       deployed: false,
-      disabled: i === 3,
+      disabled: false,
       faulty: i === 3,
     }));
   }
@@ -601,7 +601,11 @@
       return `<div class="${cls}" style="left:${left}%;top:${top}%;"><span class="mc-mon-box"></span><span>${i + 1}</span></div>`;
     });
     const vsrc = VIDEO_SOURCES[m.monitorVideoIdx];
-    const isPlayingFeed = m.entertainmentOn && curMon.deployed && !curMon.disabled && !curMon.faulty;
+    const monitorIsOn = curMon.deployed && !curMon.disabled;
+    const isPlayingFeed = m.entertainmentOn && monitorIsOn && !curMon.faulty;
+    const monStatusCls = curMon.faulty
+      ? (monitorIsOn ? ' lit-dark' : '')
+      : (monitorIsOn ? ' lit-green' : ' lit-magenta');
     return `<div class="mas-page">
       ${topHeader('MONITOR CONTROL', '&gt;MAIN MENU-&gt;VIDEO ANNOUNCEMENT-&gt;VIDEO CONTROL-&gt;')}
       <div class="mas-body">
@@ -619,7 +623,7 @@
             <div class="mas-pair-top" data-mas-side="L:4" style="align-items:flex-start;padding-top:0.4cqw;"><span>▲</span><span style="line-height:1.1;">INDIVIDUAL<br>MONITOR</span></div>
             <div class="mas-pair-bot" data-mas-side="L:5"><span>▼</span></div>
           </div>
-          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:7;"><span class="mas-btn3d" data-mas-side="L:6" style="min-width:8.6cqw;">MONITOR</span><span class="mas-status-box${curMon.deployed ? ' lit-dark' : ''}">${curMon.deployed ? 'ON' : 'OFF'}</span></div>
+          <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:7;"><span class="mas-btn3d" data-mas-side="L:6" style="min-width:8.6cqw;">MONITOR</span><span class="mas-status-box${monStatusCls}">${monitorIsOn ? 'ON' : 'OFF'}</span></div>
           <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:8;"><span class="mas-btn3d" data-mas-side="L:7" style="min-width:8.6cqw;">DISABLED</span><span class="mas-status-box${curMon.disabled ? ' lit-dark' : ''}">${curMon.disabled ? 'YES' : 'NO'}</span></div>
           <div class="mc-preview-col">
             ${renderDonicaFeedPreview(isPlayingFeed)}
@@ -1124,11 +1128,22 @@
             renderMas();
             return;
           }
+          if (curMon.disabled) {
+            curMon.deployed = false;
+            addLog(`公屏 #${curMon.id} 已 DISABLED，保持 OFF`);
+            renderMas();
+            return;
+          }
           curMon.deployed = !curMon.deployed;
           addLog(`公屏 #${curMon.id} ${curMon.deployed ? '放下' : '收起'}`);
           renderMas();
         }
-        else if (idx === 7) { curMon.disabled = !curMon.disabled; renderMas(); }
+        else if (idx === 7) {
+          curMon.disabled = !curMon.disabled;
+          if (curMon.disabled) curMon.deployed = false;
+          addLog(curMon.disabled ? `公屏 #${curMon.id} DISABLED，保持 OFF` : `公屏 #${curMon.id} 解除 DISABLED`);
+          renderMas();
+        }
       } else if (side === 'R') {
         if (idx === 4) { m.monitorVideoIdx = (m.monitorVideoIdx + VIDEO_SOURCES.length - 1) % VIDEO_SOURCES.length; renderMas(); }
         else if (idx === 5) { m.monitorVideoIdx = (m.monitorVideoIdx + 1) % VIDEO_SOURCES.length; renderMas(); }
@@ -1141,7 +1156,7 @@
             return;
           }
           m.zoneMonitors = !m.zoneMonitors;
-          m.monitors.forEach((mon) => { mon.deployed = m.zoneMonitors; });
+          m.monitors.forEach((mon) => { mon.deployed = mon.disabled ? false : m.zoneMonitors; });
           addLog(m.zoneMonitors ? '全部客舱公屏放下' : '全部客舱公屏收起');
           renderMas();
         }
@@ -1279,6 +1294,12 @@
           break;
         }
         const cur = m.monitors[m.monitorIdx];
+        if (cur.disabled) {
+          cur.deployed = false;
+          addLog(`公屏 #${cur.id} 已 DISABLED，保持 OFF`);
+          renderMas();
+          break;
+        }
         cur.deployed = !cur.deployed;
         addLog(`公屏 #${cur.id} ${cur.deployed ? '放下 (ON)' : '收起 (OFF)'}`);
         renderMas();
@@ -1287,6 +1308,8 @@
       case 'monDisabled': {
         const cur = m.monitors[m.monitorIdx];
         cur.disabled = !cur.disabled;
+        if (cur.disabled) cur.deployed = false;
+        addLog(cur.disabled ? `公屏 #${cur.id} DISABLED，保持 OFF` : `公屏 #${cur.id} 解除 DISABLED`);
         renderMas();
         break;
       }
@@ -1299,7 +1322,7 @@
           break;
         }
         m.zoneMonitors = !m.zoneMonitors;
-        m.monitors.forEach((mon) => { mon.deployed = m.zoneMonitors; });
+        m.monitors.forEach((mon) => { mon.deployed = mon.disabled ? false : m.zoneMonitors; });
         addLog(m.zoneMonitors ? '全部客舱公屏放下' : '全部客舱公屏收起');
         showToast(m.zoneMonitors ? 'ALL MONITORS DEPLOYED' : 'ALL MONITORS STOWED');
         renderMas();
