@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const EXPECTED_HASH = 'dcac1d814b36e6e2c3fb81818d2da1b2b7358053e7f9fbff531cfa043190d968';
+  const EXPECTED_HASH = '222249d85b920a80db31fc1680dfb560f56b5c8ba28396b0f8da435f2e3895fb';
   const AUTH_SALT = 'cabin-sim-auth-v1:';
   const HANDOFF_KEY = 'cabin_portal_handoff_v1';
   const HANDOFF_TTL_MS = 20000;
