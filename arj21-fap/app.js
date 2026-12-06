@@ -888,7 +888,7 @@
       el.wasteBtnLamp.textContent = '';
     }
 
-    // 6. 5 颗黑色方键（按一下凹陷、再按一下凸起）
+    // 6. 5 颗黑色方键（按压打开回弹至约 50% 高度，再按回弹至原位）
     el.pbNouse1.classList.toggle('is-pressed', f.nouse1);
     el.pbNouse2.classList.toggle('is-pressed', f.nouse2);
     el.pbAttLts.classList.toggle('is-pressed', f.attLts);

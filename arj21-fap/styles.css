@@ -1975,25 +1975,31 @@ html, body {
     0 0.2cqw 0.3cqw rgba(0, 0, 0, 0.45),
     inset 0 0.28cqw 0.4cqw rgba(255, 255, 255, 0.2),
     inset 0 -0.25cqw 0.35cqw rgba(0, 0, 0, 0.45);
+  transform: translateY(0) scale(1);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+  transition: transform 0.12s cubic-bezier(0.25, 0.9, 0.3, 1.15), box-shadow 0.12s, background 0.12s;
 }
 
 .pb-key.is-pressed {
-  transform: translateY(0.18cqw) scale(0.94);
-  background: linear-gradient(180deg, #181b20 0%, #22262c 58%, #15171b 100%);
+  transform: translateY(0.09cqw) scale(0.97);
+  background: linear-gradient(180deg, #2d3138 0%, #1c2026 58%, #13161a 100%);
   box-shadow:
-    inset 0 0.45cqw 0.85cqw rgba(0, 0, 0, 0.82),
-    inset 0 0.14cqw 0.28cqw rgba(0, 0, 0, 0.68),
-    0 0.08cqw 0.18cqw rgba(255, 255, 255, 0.14);
+    0 0.28cqw 0.52cqw rgba(0, 0, 0, 0.46),
+    0 0.1cqw 0.16cqw rgba(0, 0, 0, 0.38),
+    inset 0 0.18cqw 0.28cqw rgba(255, 255, 255, 0.14),
+    inset 0 -0.15cqw 0.22cqw rgba(0, 0, 0, 0.42);
 }
 
-.pb-key:active {
-  transform: translateY(0.2cqw) scale(0.92);
+.pb-key:active,
+.pb-key.is-pressed:active {
+  transform: translateY(0.24cqw) scale(0.925);
+  box-shadow:
+    inset 0 0.38cqw 0.72cqw rgba(0, 0, 0, 0.78),
+    0 0.06cqw 0.12cqw rgba(0, 0, 0, 0.3);
 }
 
 .pb-legend {
