@@ -369,6 +369,10 @@
     'VOD 2': './assets/vod2.jpg',
     'VOD 3': './assets/vod3.jpg',
     'VOD 4': './assets/vod4.jpg',
+    'VOD 5': './assets/vod5.jpg',
+    'VOD 6': './assets/vod6.jpg',
+    'VOD 7': './assets/vod7.jpg',
+    'VOD 8': './assets/vod8.jpg',
   };
 
   function renderCeaLogoPreview() {
@@ -396,7 +400,7 @@
     if (d.scene === 'safety') {
       return '<div class="mas-preview"><img src="./assets/safety-video.jpg" alt="Safety Video" class="mas-preview-img" /></div>';
     }
-    if (d.scene === 'vod1' || d.scene === 'vod2' || d.scene === 'vod3' || d.scene === 'vod4') {
+    if (/^vod[1-8]$/.test(d.scene)) {
       return `<div class="mas-preview"><img src="./assets/${d.scene}.jpg" alt="${d.scene.toUpperCase()} Preview" class="mas-preview-img" /></div>`;
     }
     return renderCeaLogoPreview();

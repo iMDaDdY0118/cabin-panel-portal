@@ -40,9 +40,10 @@
           type: 'folder',
           children: [
             { name: '..', type: 'up' },
-            avi('Variety_01', 'vod1', '320MBytes', '2026/12/01'),
-            avi('Variety_02', 'vod2', '280MBytes', '2026/12/01'),
-            avi('Variety_03', 'vod3', '300MBytes', '2026/12/01'),
+            avi('Variety_01', 'vod5', '320MBytes', '2026/12/01'),
+            avi('Variety_02', 'vod6', '280MBytes', '2026/12/01'),
+            avi('Variety_03', 'vod7', '300MBytes', '2026/12/01'),
+            avi('Variety_04', 'vod8', '260MBytes', '2026/12/01'),
           ],
         },
         {
@@ -285,8 +286,8 @@
   }
 
   function durationFor(scene) {
-    if (scene === 'variety' || scene === 'vod1' || scene === 'vod2') return 240;
     if (scene === 'promo' || scene === 'vod3' || scene === 'vod4') return 150;
+    if (scene === 'variety' || /^vod[1-8]$/.test(scene)) return 240;
     return 180;
   }
 
@@ -347,6 +348,10 @@
     vod2: { src: './assets/vod2.jpg', alt: 'VOD 2 Preview' },
     vod3: { src: './assets/vod3.jpg', alt: 'VOD 3 Preview' },
     vod4: { src: './assets/vod4.jpg', alt: 'VOD 4 Preview' },
+    vod5: { src: './assets/vod5.jpg', alt: 'VOD 5 Preview' },
+    vod6: { src: './assets/vod6.jpg', alt: 'VOD 6 Preview' },
+    vod7: { src: './assets/vod7.jpg', alt: 'VOD 7 Preview' },
+    vod8: { src: './assets/vod8.jpg', alt: 'VOD 8 Preview' },
   };
 
   function imageScene(p, src, alt) {
