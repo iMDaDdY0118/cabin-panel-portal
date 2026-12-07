@@ -10,13 +10,22 @@
   <link rel="manifest" href="manifest.json" />
   <title>MAS 主面板 1:1 数字仿真</title>
   <link rel="stylesheet" href="styles.css?v=2291f97f" />
+  <style id="portal-nav-style">
+    .floating-controls { justify-content: flex-start; }
+    .floating-right-group { margin-left: auto; }
+    .portal-nav-left { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .portal-nav-left .pill-btn { text-decoration: none; }
+  </style>
   <script src="../auth-guard.js"></script>
 </head>
 <body>
   <script>if (window.CabinPortalAuth) window.CabinPortalAuth.enforceSubpage('ife-type2');</script>
   <div class="app-shell">
     <div class="floating-controls">
-      <a href="../" class="pill-btn" style="text-decoration:none">← 返回总览</a>
+      <nav class="portal-nav-left" aria-label="页面导航">
+  <a href="../#home" class="pill-btn">返回首页</a>
+  <a href="../#ife" class="pill-btn">返回上级</a>
+</nav>
       <a id="btn-open-donica" class="pill-btn pill-donica" href="../donica/?from=ife-type2">进入 DONICA 复现机 →</a>
       <div class="floating-right-group">
         <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>

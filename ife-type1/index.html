@@ -10,14 +10,32 @@
   <link rel="manifest" href="manifest.json" />
   <title>飞机娱乐系统（种类一）1:1 数字仿真教学系统</title>
   <link rel="stylesheet" href="styles.css?v=3d12d544" />
+  <style id="portal-nav-style">
+    .portal-nav-left {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top, 10px));
+      left: 12px;
+      z-index: 41;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .portal-nav-left .pill-btn { text-decoration: none; }
+    @media (max-width: 720px) {
+      .portal-nav-left { top: 6px; left: 6px; gap: 5px; }
+    }
+  </style>
   <script src="../auth-guard.js"></script>
 </head>
 <body>
   <script>if (window.CabinPortalAuth) window.CabinPortalAuth.enforceSubpage('ife-type1');</script>
   <div class="app-shell">
     <!-- 顶部极简控制条（不遮挡面板本体） -->
+    <nav class="portal-nav-left" aria-label="页面导航">
+  <a href="../#home" class="pill-btn">返回首页</a>
+  <a href="../#ife" class="pill-btn">返回上级</a>
+</nav>
     <div class="floating-controls">
-      <a href="../" class="pill-btn" style="text-decoration:none">← 返回总览</a>
       <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
       <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
         <span class="pill-dot active"></span> 音效: 开
