@@ -4034,7 +4034,6 @@
     });
   }
 
-  document.addEventListener('gesturestart', (e) => e.preventDefault());
 
   const btnGuide = document.getElementById('btn-guide');
   const guideOverlay = document.getElementById('guide-modal-overlay');

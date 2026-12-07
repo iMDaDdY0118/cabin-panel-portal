@@ -70,6 +70,7 @@
         monitorIdx: 3, // 0-based -> monitor 4
         monitors: createDefaultMonitors(),
         monitorVideoIdx: 2,
+        monitorSelectedVideo: null,
         zoneMonitors: false,
         vodInsertIdx: 0,
         vodSelected: [],
@@ -363,46 +364,44 @@
   }
 
   /* ==================== 预览渲染（联动 DONICA，纯画面无叠加字） ==================== */
-  function renderDonicaFeedPreview(isActive) {
-    const d = readDonicaState();
-    if (!isActive || !d.powerOn || (d.status !== 'PLAYING' && d.status !== 'PAUSED')) {
-      return '<div class="mas-preview"></div>';
-    }
-    const svg = (d.scene === 'safety')
-      ? `<img src="./assets/safety-video.jpg" alt="Safety Video" style="width:100%;height:100%;object-fit:cover;display:block;"/>`
-      : (d.scene === 'promo')
-        ? `<svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="320" height="180" fill="#f1f5f9"/>
-            <circle cx="84" cy="86" r="22" fill="#dc2626"/>
-            <path d="M66 86 Q84 71 104 82 Q89 87 101 97 Q82 91 66 86 Z" fill="#1d4ed8"/>
-            <text x="118" y="83" font-size="16" font-weight="800" fill="#dc2626" font-family="Microsoft YaHei, sans-serif">中國東方航空</text>
-            <text x="118" y="100" font-size="10.5" font-weight="700" fill="#1e3a8a" font-family="Arial, sans-serif">CHINA EASTERN</text>
-          </svg>`
-        : `<svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="320" height="180" fill="#2b7cd3"/>
-            <path d="M0 135 L55 82 L115 118 L175 68 L235 110 L290 78 L320 105 L320 180 L0 180 Z" fill="#1e6f4c"/>
-            <path d="M0 150 L75 102 L140 132 L210 92 L285 130 L320 118 L320 180 L0 180 Z" fill="#15803d"/>
-            <rect x="132" y="34" width="56" height="82" rx="28" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5"/>
-          </svg>`;
-    return `<div class="mas-preview">${svg}</div>`;
+  function renderCeaLogoPreview() {
+    return '<div class="mas-preview mas-preview-cea"><img src="./assets/china-eastern-logo.svg" alt="China Eastern Airlines" class="mas-preview-cea-logo" /></div>';
   }
 
-  function renderVideoControlPreview(src, previewOn) {
-    if (!previewOn) {
-      return '<div class="mas-preview"></div>';
-    }
+  function renderMasSourcePreview(src) {
     if (src === 'VCP-1') {
       return '<div class="mas-preview"><img src="./assets/safety-video.jpg" alt="DONICA Safety Video" class="mas-preview-img" /></div>';
     }
     if (src === 'AIRSHOW') {
       return '<div class="mas-preview"><img src="./assets/map-preview.jpg" alt="Airshow Flight Map" class="mas-preview-img" /></div>';
     }
-    return '<div class="mas-preview"></div>';
+    return renderCeaLogoPreview();
   }
 
-  function renderVideoAnnouncePreview(isActive) {
+  function renderDonicaFeedPreview(isActive) {
+    const d = readDonicaState();
+    if (!isActive || !d.powerOn || (d.status !== 'PLAYING' && d.status !== 'PAUSED')) {
+      return '<div class="mas-preview"></div>';
+    }
+    if (d.scene === 'safety') {
+      return '<div class="mas-preview"><img src="./assets/safety-video.jpg" alt="Safety Video" class="mas-preview-img" /></div>';
+    }
+    return renderCeaLogoPreview();
+  }
+
+  function renderVideoControlPreview(src, previewOn) {
+    if (!previewOn) {
+      return '<div class="mas-preview"></div>';
+    }
+    return renderMasSourcePreview(src);
+  }
+
+  function renderVideoAnnouncePreview(isActive, progId) {
     if (!isActive) {
       return '<div class="mas-preview"></div>';
+    }
+    if (progId === 'VCP-2') {
+      return renderCeaLogoPreview();
     }
     const d = readDonicaState();
     if (d.powerOn && (d.status === 'PLAYING' || d.status === 'PAUSED') && d.scene && d.scene !== 'safety') {
@@ -487,7 +486,7 @@
             <div style="grid-row:8;"></div>
           </div>
           <div class="mas-col-center" style="justify-content:flex-start;padding-top:0.5cqw;">
-            <div class="va-preview-wrap">${renderVideoAnnouncePreview(m.vaOn)}</div>
+            <div class="va-preview-wrap">${renderVideoAnnouncePreview(m.vaOn, prog.id)}</div>
             <div class="mas-field" style="width:100%;font-size:1.22cqw;">${prog.file}</div>
             <div class="mas-mini-key" data-mas-action="vaPreview" style="align-self:center;justify-content:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}</div>
           </div>
@@ -601,8 +600,12 @@
       return `<div class="${cls}" style="left:${left}%;top:${top}%;"><span class="mc-mon-box"></span><span>${i + 1}</span></div>`;
     });
     const vsrc = VIDEO_SOURCES[m.monitorVideoIdx];
+    const activeVideo = m.monitorSelectedVideo || vsrc;
     const monitorIsOn = curMon.deployed && !curMon.disabled;
     const isPlayingFeed = m.entertainmentOn && monitorIsOn && !curMon.faulty;
+    const monitorPreviewHtml = m.monitorSelectedVideo
+      ? renderMasSourcePreview(m.monitorSelectedVideo)
+      : renderDonicaFeedPreview(isPlayingFeed);
     const monStatusCls = curMon.faulty
       ? (monitorIsOn ? ' lit-dark' : '')
       : (monitorIsOn ? ' lit-green' : ' lit-magenta');
@@ -617,7 +620,7 @@
               <line x1="125" y1="6" x2="125" y2="104" stroke="#303330" stroke-width="1"/>
             </svg>
             ${mons.join('')}
-            <div class="mc-vod-tag">${vsrc}</div>
+            <div class="mc-vod-tag">${activeVideo}</div>
           </div>
           <div class="mas-pair" style="grid-column:1;grid-row:5/7;">
             <div class="mas-pair-top" data-mas-side="L:4" style="align-items:flex-start;padding-top:0.4cqw;"><span>▲</span><span style="line-height:1.1;">INDIVIDUAL<br>MONITOR</span></div>
@@ -626,8 +629,8 @@
           <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:7;"><span class="mas-btn3d" data-mas-side="L:6" style="min-width:8.6cqw;">MONITOR</span><span class="mas-status-box${monStatusCls}">${monitorIsOn ? 'ON' : 'OFF'}</span></div>
           <div class="vc-row mas-row-wide" style="grid-column:1;grid-row:8;"><span class="mas-btn3d" data-mas-side="L:7" style="min-width:8.6cqw;">DISABLED</span><span class="mas-status-box${curMon.disabled ? ' lit-dark' : ''}">${curMon.disabled ? 'YES' : 'NO'}</span></div>
           <div class="mc-preview-col">
-            ${renderDonicaFeedPreview(isPlayingFeed)}
-            <div class="mas-field" style="width:100%;">${vsrc}</div>
+            ${monitorPreviewHtml}
+            <div class="mas-field" style="width:100%;">${activeVideo}</div>
           </div>
           <div class="mas-pair right" style="grid-column:3;grid-row:5/7;">
             <div class="mas-pair-top" data-mas-side="R:4"><span>VIDEO ▲</span></div>
@@ -1147,7 +1150,11 @@
       } else if (side === 'R') {
         if (idx === 4) { m.monitorVideoIdx = (m.monitorVideoIdx + VIDEO_SOURCES.length - 1) % VIDEO_SOURCES.length; renderMas(); }
         else if (idx === 5) { m.monitorVideoIdx = (m.monitorVideoIdx + 1) % VIDEO_SOURCES.length; renderMas(); }
-        else if (idx === 6) { addLog('VIDEO SELECT'); showToast('VIDEO SELECT'); }
+        else if (idx === 6) {
+          m.monitorSelectedVideo = VIDEO_SOURCES[m.monitorVideoIdx];
+          addLog(`VIDEO SELECT → ${m.monitorSelectedVideo}`);
+          renderMas();
+        }
         else if (idx === 7) {
           if (m.vaOn) {
             m.modal = m.zoneMonitors ? 'vaBlocksMonitorOff' : 'vaBlocksMonitorOn';

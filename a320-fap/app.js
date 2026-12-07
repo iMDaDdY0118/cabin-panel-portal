@@ -306,7 +306,7 @@
         })
         .catch(() => false);
 
-    tryLoadUrl('./assets/evac.wav').then((loaded) => {
+    tryLoadUrl('./assets/evac.wav?v=48937144').then((loaded) => {
       if (loaded || evacHasCustomAudio) return;
       fetch('/api/has-evac-audio')
         .then((res) => (res.ok ? res.json() : null))
@@ -2347,7 +2347,6 @@
       });
     }
 
-    document.addEventListener('gesturestart', (e) => e.preventDefault());
 
     const btnGuide = document.getElementById('btn-guide');
     const guideOverlay = document.getElementById('guide-modal-overlay');
