@@ -364,6 +364,13 @@
   }
 
   /* ==================== 预览渲染（联动 DONICA，纯画面无叠加字） ==================== */
+  const VOD_PREVIEW_MAP = {
+    'VOD 1': './assets/vod1.jpg',
+    'VOD 2': './assets/vod2.jpg',
+    'VOD 3': './assets/vod3.jpg',
+    'VOD 4': './assets/vod4.jpg',
+  };
+
   function renderCeaLogoPreview() {
     return '<div class="mas-preview mas-preview-cea"><img src="./assets/china-eastern-logo.svg" alt="China Eastern Airlines" class="mas-preview-cea-logo" /></div>';
   }
@@ -375,6 +382,9 @@
     if (src === 'AIRSHOW') {
       return '<div class="mas-preview"><img src="./assets/map-preview.jpg" alt="Airshow Flight Map" class="mas-preview-img" /></div>';
     }
+    if (VOD_PREVIEW_MAP[src]) {
+      return `<div class="mas-preview"><img src="${VOD_PREVIEW_MAP[src]}" alt="${src} Preview" class="mas-preview-img" /></div>`;
+    }
     return renderCeaLogoPreview();
   }
 
@@ -385,6 +395,9 @@
     }
     if (d.scene === 'safety') {
       return '<div class="mas-preview"><img src="./assets/safety-video.jpg" alt="Safety Video" class="mas-preview-img" /></div>';
+    }
+    if (d.scene === 'vod1' || d.scene === 'vod2' || d.scene === 'vod3' || d.scene === 'vod4') {
+      return `<div class="mas-preview"><img src="./assets/${d.scene}.jpg" alt="${d.scene.toUpperCase()} Preview" class="mas-preview-img" /></div>`;
     }
     return renderCeaLogoPreview();
   }

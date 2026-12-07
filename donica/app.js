@@ -40,9 +40,9 @@
           type: 'folder',
           children: [
             { name: '..', type: 'up' },
-            avi('Variety_01', 'variety', '320MBytes', '2026/12/01'),
-            avi('Variety_02', 'variety', '280MBytes', '2026/12/01'),
-            avi('Variety_03', 'variety', '300MBytes', '2026/12/01'),
+            avi('Variety_01', 'vod1', '320MBytes', '2026/12/01'),
+            avi('Variety_02', 'vod2', '280MBytes', '2026/12/01'),
+            avi('Variety_03', 'vod3', '300MBytes', '2026/12/01'),
           ],
         },
         {
@@ -50,7 +50,22 @@
           type: 'folder',
           children: [
             { name: '..', type: 'up' },
-            avi('Return_Show', 'variety', '210MBytes', '2026/12/02'),
+            {
+              name: '专题回程',
+              type: 'folder',
+              children: [
+                { name: '..', type: 'up' },
+                avi('Return_Feature', 'vod4', '135MBytes', '2026/12/02'),
+              ],
+            },
+            {
+              name: '综艺回程',
+              type: 'folder',
+              children: [
+                { name: '..', type: 'up' },
+                avi('Return_Show', 'vod2', '210MBytes', '2026/12/02'),
+              ],
+            },
           ],
         },
         {
@@ -63,7 +78,7 @@
               type: 'folder',
               children: [
                 { name: '..', type: 'up' },
-                avi('Outbound_Promo', 'promo', '120MBytes', '2026/11/20'),
+                avi('Outbound_Promo', 'vod3', '120MBytes', '2026/11/20'),
               ],
             },
             {
@@ -71,7 +86,7 @@
               type: 'folder',
               children: [
                 { name: '..', type: 'up' },
-                avi('Variety_Outbound', 'variety', '280MBytes', '2026/12/01'),
+                avi('Variety_Outbound', 'vod1', '280MBytes', '2026/12/01'),
               ],
             },
           ],
@@ -270,8 +285,8 @@
   }
 
   function durationFor(scene) {
-    if (scene === 'variety') return 240;
-    if (scene === 'promo') return 150;
+    if (scene === 'variety' || scene === 'vod1' || scene === 'vod2') return 240;
+    if (scene === 'promo' || scene === 'vod3' || scene === 'vod4') return 150;
     return 180;
   }
 
@@ -326,10 +341,18 @@
     </div>`;
   }
 
-  function safetyScene(p) {
+  const SCENE_IMAGES = {
+    safety: { src: './assets/safety-video.jpg', alt: 'Safety Video' },
+    vod1: { src: './assets/vod1.jpg', alt: 'VOD 1 Preview' },
+    vod2: { src: './assets/vod2.jpg', alt: 'VOD 2 Preview' },
+    vod3: { src: './assets/vod3.jpg', alt: 'VOD 3 Preview' },
+    vod4: { src: './assets/vod4.jpg', alt: 'VOD 4 Preview' },
+  };
+
+  function imageScene(p, src, alt) {
     const pct = Math.min(100, (p.elapsed / p.total) * 100);
     return `<div class="d-scene">
-      <img class="d-safety-img" src="./assets/safety-video.jpg" alt="Safety Video" />
+      <img class="d-safety-img" src="${src}" alt="${esc(alt)}" />
       ${osd(p, pct)}
     </div>`;
   }
@@ -469,8 +492,9 @@
       return;
     }
     if (state.screen === 'player' && state.playing) {
-      el.lcd.innerHTML = state.playing.scene === 'safety'
-        ? safetyScene(state.playing)
+      const imgMeta = SCENE_IMAGES[state.playing.scene];
+      el.lcd.innerHTML = imgMeta
+        ? imageScene(state.playing, imgMeta.src, imgMeta.alt)
         : sceneryScene(state.playing);
       return;
     }
