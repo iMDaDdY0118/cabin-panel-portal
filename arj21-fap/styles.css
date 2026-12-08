@@ -1326,6 +1326,10 @@ html, body {
   overflow: hidden;
 }
 
+.emer-housing.guard-open .emer-switch-well {
+  touch-action: none;
+}
+
 .emer-pos-zone {
   flex: 1;
   appearance: none;

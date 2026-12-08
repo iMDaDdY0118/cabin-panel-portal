@@ -1202,22 +1202,71 @@
       renderInstructor();
     });
 
-    el.emerHousing.querySelectorAll('[data-emer-pos]').forEach((zone) => {
-      zone.addEventListener('click', () => {
+    const setEmerPos = (pos) => {
+      if (!state.fap.emerGuardOpen) {
+        showToast('请先掀开 EMER 红色防误触保护盖', 1600);
+        return;
+      }
+      if ((pos !== 'ON' && pos !== 'NORMAL') || state.fap.emerPos === pos) return;
+      playRockerClick();
+      state.fap.emerPos = pos;
+      if (pos === 'ON') playPaChime();
+      addLog(`EMER 应急照明开关切至 ${pos}`);
+      showToast(`EMER LIGHTS: ${pos}`, 1600);
+      renderFap();
+      renderInstructor();
+    };
+
+    const emerSwitchWell = el.emerHousing.querySelector('.emer-switch-well');
+    if (emerSwitchWell) {
+      let emerPointerActive = false;
+      let emerStartY = 0;
+      let emerDragged = false;
+      let suppressClickUntil = 0;
+
+      emerSwitchWell.addEventListener('pointerdown', (e) => {
+        emerPointerActive = true;
+        emerStartY = e.clientY;
+        emerDragged = false;
+        if (state.fap.emerGuardOpen) {
+          emerSwitchWell.setPointerCapture?.(e.pointerId);
+        }
+      });
+
+      emerSwitchWell.addEventListener('pointermove', (e) => {
+        if (!emerPointerActive || !state.fap.emerGuardOpen) return;
+        const dy = e.clientY - emerStartY;
+        if (dy <= -8) {
+          emerDragged = true;
+          emerStartY = e.clientY;
+          setEmerPos('ON');
+        } else if (dy >= 8) {
+          emerDragged = true;
+          emerStartY = e.clientY;
+          setEmerPos('NORMAL');
+        }
+      });
+
+      const endEmerPointer = () => {
+        if (emerDragged) {
+          suppressClickUntil = Date.now() + 250;
+        }
+        emerPointerActive = false;
+        emerDragged = false;
+      };
+
+      emerSwitchWell.addEventListener('pointerup', endEmerPointer);
+      emerSwitchWell.addEventListener('pointercancel', endEmerPointer);
+
+      emerSwitchWell.addEventListener('click', () => {
+        if (Date.now() < suppressClickUntil) return;
         if (!state.fap.emerGuardOpen) {
           showToast('请先掀开 EMER 红色防误触保护盖', 1600);
           return;
         }
-        const pos = zone.dataset.emerPos;
-        playRockerClick();
-        state.fap.emerPos = pos;
-        if (pos === 'ON') playPaChime();
-        addLog(`EMER 应急照明开关切至 ${pos}`);
-        showToast(`EMER LIGHTS: ${pos}`, 1600);
-        renderFap();
-        renderInstructor();
+        setEmerPos(state.fap.emerPos === 'ON' ? 'NORMAL' : 'ON');
       });
-    });
+    }
 
     // ==================== AIR COM. CON. 三位垂直拨动开关 ====================
     const AIRCOM_ORDER = ['GSE', 'SENSOR', 'MANUAL'];
