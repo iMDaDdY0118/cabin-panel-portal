@@ -2,6 +2,14 @@
   'use strict';
 
   const DONICA_STORAGE_KEY = 'cabin_donica_state_v1';
+
+  /* [内测标注] 后续交互维护完成后，将 SHOW_DEV_TODO_TAGS 改为 false 或删除 [内测标注] 区块即可一次性去除 */
+  const SHOW_DEV_TODO_TAGS = true;
+  function devTodoTag(text, pos = 'right') {
+    if (!SHOW_DEV_TODO_TAGS) return '';
+    return `<span class="mas-dev-todo mas-dev-todo-${pos}" aria-hidden="true">${text}</span>`;
+  }
+  /* [/内测标注] */
   const STATUS_GRID_SOURCES = ['VCP-1', 'VCP-2', 'VOD 1', 'VOD 2', 'VOD 3', 'VOD 4', 'VOD 5', 'VOD 6', 'VOD 7', 'VOD 8'];
   const VIDEO_SOURCES = ['VCP-1', 'VCP-2', 'VOD 1', 'VOD 2', 'VOD 3', 'VOD 4', 'VOD 5', 'VOD 6', 'VOD 7', 'VOD 8', 'AIRSHOW', 'P-VIEW-1'];
   const VOD_INSERT_LIST = ['AIRSHOW', 'VCP-1', 'VCP-2', 'VOD 1', 'VOD 2', 'VOD 3', 'VOD 4', 'VOD 5', 'VOD 6', 'VOD 7', 'VOD 8'];
@@ -438,7 +446,7 @@
           <span class="span-empty"></span><span class="span-empty"></span>
           <span class="span-empty"></span><span class="span-empty"></span>
           <div class="mas-btn3d" data-mas-side="L:3">VIDEO ANNOUNCE</div>
-          <div class="mas-btn3d" data-mas-side="R:3">CLOSE FLIGHT</div>
+          <div class="mas-btn3d mas-todo-anchor" data-mas-side="R:3">CLOSE FLIGHT${devTodoTag('待完善: 确认后未跳转OPEN FLIGHT', 'left')}</div>
           <div class="mas-btn3d" data-mas-side="L:4">VOD BROADCAST</div>
           <span class="span-empty"></span>
           <span class="span-empty"></span><span class="span-empty"></span>
@@ -466,7 +474,7 @@
             <div class="ife-slot" style="grid-row:4;"><div class="ife-cycle-label">MOVIE CYCLE<span>CONTROL</span></div></div>
             <div class="ife-slot" style="grid-row:5;"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:4">PLAY</span></div>
             <div class="ife-slot" style="grid-row:6;"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:5">STOP</span></div>
-            <div class="ife-slot" style="grid-row:7;"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:6">REW</span></div>
+            <div class="ife-slot" style="grid-row:7;"><span class="mas-mini-key ife-ctrl-key mas-todo-anchor" data-mas-side="L:6">REW${devTodoTag('待完善: 无倒带显示', 'right')}</span></div>
             <div class="vc-row mas-row-wide ife-toggle-row" style="grid-row:8;"><span class="mas-btn3d ife-main-btn" data-mas-side="L:7">AIRSHOW-O/HEAD</span><span class="mas-status-box${m.airshowOverheadOn ? ' lit-green' : ''}">${m.airshowOverheadOn ? 'ON' : 'OFF'}</span></div>
           </div>
           <div class="mas-col-center ife-center-col">
@@ -505,7 +513,7 @@
           <div class="mas-col-center" style="justify-content:flex-start;padding-top:0.5cqw;">
             <div class="va-preview-wrap">${renderVideoAnnouncePreview(m.vaOn, prog.id)}</div>
             <div class="mas-field" style="width:100%;font-size:1.22cqw;">${prog.file}</div>
-            <div class="mas-mini-key" data-mas-action="vaPreview" style="align-self:center;justify-content:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}</div>
+            <div class="mas-mini-key mas-todo-anchor" data-mas-action="vaPreview" style="align-self:center;justify-content:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}${devTodoTag('待完善: 仅弹窗提示', 'right')}</div>
           </div>
           <div class="mas-col8 mas-col8-right">
             <div class="mas-pair right" style="grid-row:1/3;">
@@ -515,10 +523,10 @@
             </div>
             <div class="transport-row" style="grid-row:3;position:relative;"><span class="va-preview-cap">PREVIEW CONTROL</span><span class="mas-mini-key" data-mas-side="R:2">PLAY</span><span class="transport-ico" style="color:${m.vaTransport === 'PLAY' ? '#46ee2a' : '#1e2022'};">▶</span></div>
             <div class="transport-row" style="grid-row:4;"><span class="mas-mini-key" data-mas-side="R:3">STOP</span><span class="led-sq${m.vaTransport === 'STOP' ? ' on' : ''}"></span></div>
-            <div class="transport-row" style="grid-row:5;"><span class="mas-mini-key" data-mas-side="R:4">FWD</span><span class="transport-ico">≫</span></div>
-            <div class="transport-row" style="grid-row:6;"><span class="mas-mini-key" data-mas-side="R:5">REW</span><span class="transport-ico">≪</span></div>
+            <div class="transport-row" style="grid-row:5;"><span class="mas-mini-key mas-todo-anchor" data-mas-side="R:4">FWD${devTodoTag('待完善: 无反馈', 'left')}</span><span class="transport-ico">≫</span></div>
+            <div class="transport-row" style="grid-row:6;"><span class="mas-mini-key mas-todo-anchor" data-mas-side="R:5">REW${devTodoTag('待完善: 无反馈', 'left')}</span><span class="transport-ico">≪</span></div>
             <div style="grid-row:7;"></div>
-            <div class="mas-btn3d mas-row-wide" style="grid-row:8;" data-mas-side="R:7">CHANGE PROGRAM</div>
+            <div class="mas-btn3d mas-row-wide mas-todo-anchor" style="grid-row:8;" data-mas-side="R:7">CHANGE PROGRAM${devTodoTag('待完善: 确认后无换片', 'left')}</div>
           </div>
         </div>
       </div>
@@ -544,8 +552,8 @@
       ? `<div style="grid-row:5;"></div><div style="grid-row:6;"></div><div style="grid-row:7;"></div><div style="grid-row:8;"></div>`
       : `<div class="transport-row" style="grid-row:5;"><span class="transport-ico" style="color:${m.transport === 'PLAY' ? '#46ee2a' : '#1e2022'};">▶</span><span class="mas-mini-key" data-mas-side="L:4">PLAY</span></div>
          <div class="transport-row" style="grid-row:6;"><span class="led-sq${m.transport === 'STOP' ? ' on' : ''}"></span><span class="mas-mini-key" data-mas-side="L:5">STOP</span></div>
-         <div class="transport-row" style="grid-row:7;"><span class="transport-ico">≫</span><span class="mas-mini-key" data-mas-side="L:6">FWD</span></div>
-         <div class="transport-row" style="grid-row:8;"><span class="transport-ico">≪</span><span class="mas-mini-key" data-mas-side="L:7">REW</span></div>`;
+         <div class="transport-row" style="grid-row:7;"><span class="transport-ico">≫</span><span class="mas-mini-key mas-todo-anchor" data-mas-side="L:6">FWD${devTodoTag('待完善: 无反馈', 'right')}</span></div>
+         <div class="transport-row" style="grid-row:8;"><span class="transport-ico">≪</span><span class="mas-mini-key mas-todo-anchor" data-mas-side="L:7">REW${devTodoTag('待完善: 无反馈', 'right')}</span></div>`;
 
     const rightRow3 = isAirshow
       ? `<div style="grid-row:3;"></div>`
@@ -555,10 +563,10 @@
       ? `<div style="grid-row:7;"></div><div style="grid-row:8;"></div>`
       : isPView
         ? `<div class="mas-pair right" style="grid-row:7/9;">
-             <div class="mas-pair-top" data-mas-side="R:6"><span>TITLES ▲</span></div>
+             <div class="mas-pair-top mas-todo-anchor" data-mas-side="R:6"><span>TITLES ▲</span>${devTodoTag('待完善: 仅弹窗提示', 'left')}</div>
              <div class="mas-pair-bot" data-mas-side="R:7"><span>▼</span></div>
            </div>`
-        : `<div style="grid-row:7;"></div><div class="mas-btn3d mas-row-wide" style="grid-row:8;" data-mas-side="R:7">CHANGE PROGRAM</div>`;
+        : `<div style="grid-row:7;"></div><div class="mas-btn3d mas-row-wide mas-todo-anchor" style="grid-row:8;" data-mas-side="R:7">CHANGE PROGRAM${devTodoTag('待完善: 确认后无换片', 'left')}</div>`;
 
     return `<div class="mas-page">
       ${topHeader('VIDEO CONTROL', '&gt;MAIN MENU-&gt;IN-FLIGHT ENTERTAINMENT-&gt;')}
@@ -586,7 +594,7 @@
             </div>
             ${rightRow3}
             <div style="grid-row:4;"></div>
-            <div class="mas-btn3d" style="grid-row:5;" data-mas-side="R:4">AIRSHOW</div>
+            <div class="mas-btn3d mas-todo-anchor" style="grid-row:5;" data-mas-side="R:4">AIRSHOW${devTodoTag('待完善: 仅弹窗提示', 'left')}</div>
             <div style="grid-row:6;"></div>
             ${rightRows78}
           </div>
@@ -688,14 +696,14 @@
       <div class="mas-body">
         <div class="mas-crew-grid">
           <div class="mas-col8">
-            <div style="grid-row:1;"><span class="mas-btn3d crew-btn" data-mas-side="L:0">SYSTEM OFF</span></div>
+            <div style="grid-row:1;"><span class="mas-btn3d crew-btn mas-todo-anchor" data-mas-side="L:0">SYSTEM OFF${devTodoTag('待完善: 确认后无反馈', 'right')}</span></div>
             <div style="grid-row:2;"></div>
             <div style="grid-row:3;"><span class="mas-btn3d crew-btn" data-mas-side="L:2">SEAT CONTROLS</span></div>
             <div style="grid-row:4;"></div>
             <div style="grid-row:5;"></div>
             <div style="grid-row:6;"></div>
-            <div style="grid-row:7;"><span class="mas-btn3d crew-btn" data-mas-side="L:6">CAB COND LOG</span></div>
-            <div style="grid-row:8;"><span class="mas-btn3d crew-btn" data-mas-side="L:7">CREW LOG</span></div>
+            <div style="grid-row:7;"><span class="mas-btn3d crew-btn mas-todo-anchor" data-mas-side="L:6">CAB COND LOG${devTodoTag('待完善: 暂无法交互', 'right')}</span></div>
+            <div style="grid-row:8;"><span class="mas-btn3d crew-btn mas-todo-anchor" data-mas-side="L:7">CREW LOG${devTodoTag('待完善: 暂无法交互', 'right')}</span></div>
           </div>
           <div class="mas-col8 mas-col8-right">
             <div style="grid-row:1/3;width:100%;display:flex;justify-content:flex-end;align-items:flex-start;">
@@ -751,7 +759,7 @@
             <div style="grid-row:5;"></div>
             <div style="grid-row:6;"></div>
             <div style="grid-row:7;"></div>
-            <div style="grid-row:8;"><span class="mas-btn3d" data-mas-side="L:7">RESET SEAT(S)</span></div>
+            <div style="grid-row:8;"><span class="mas-btn3d mas-todo-anchor" data-mas-side="L:7">RESET SEAT(S)${devTodoTag('待完善: 仅弹窗无反馈', 'right')}</span></div>
           </div>
           <div class="mas-col8 mas-col8-right">
             <div class="mas-pair right" style="grid-row:1/3;">
@@ -770,7 +778,7 @@
               <div class="mas-pair-bot" data-mas-side="R:5"><span>▼</span></div>
             </div>
             <div style="grid-row:7;"></div>
-            <div style="grid-row:8;"><span class="mas-btn3d" data-mas-side="R:7">SEND MODE/CHNL</span></div>
+            <div style="grid-row:8;"><span class="mas-btn3d mas-todo-anchor" data-mas-side="R:7">SEND MODE/CHNL${devTodoTag('待完善: 仅弹窗无反馈', 'left')}</span></div>
           </div>
         </div>
       </div>
@@ -791,7 +799,7 @@
         <div class="mas-vod-grid">
           <div class="mas-col8">
             <div style="grid-row:1;"><span class="mas-btn3d vod-btn-left" data-mas-side="L:0">PLAY</span></div>
-            <div style="grid-row:2;"><span class="mas-btn3d vod-btn-left" data-mas-side="L:1">PLAY ALL</span></div>
+            <div style="grid-row:2;"><span class="mas-btn3d vod-btn-left mas-todo-anchor" data-mas-side="L:1">PLAY ALL${devTodoTag('待完善: 与PLAY同逻辑', 'right')}</span></div>
             <div style="grid-row:3;"><span class="mas-btn3d vod-btn-left" data-mas-side="L:2">CANCEL</span></div>
             <div style="grid-row:4;"><span class="mas-btn3d vod-btn-left" data-mas-side="L:3">CLEAR ALL</span></div>
             <div style="grid-row:5;"></div>
@@ -872,7 +880,7 @@
   function renderMasMaintPasscode() {
     return `<div class="mas-page">
       <div class="mas-passcode-header">*** PASSCODE ***</div>
-      <div class="mas-passcode-body">PLEASE ENTER MAINTENANCE PASSCODE</div>
+      <div class="mas-passcode-body"><div>PLEASE ENTER MAINTENANCE PASSCODE</div>${devTodoTag('待完善: 暂无法输入密码', 'inline')}</div>
       <div class="mas-passcode-footer">${softLabels(defaultBottomLabels('maintPasscode'))}</div>
     </div>`;
   }

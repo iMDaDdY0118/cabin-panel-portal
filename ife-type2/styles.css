@@ -1540,3 +1540,46 @@ html, body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12.5px;
 }
+
+/* [内测标注] 维护完成后可一次性删除此区块 */
+.mas-todo-anchor {
+  position: relative !important;
+  overflow: visible !important;
+}
+.mas-dev-todo {
+  background: #fff3cd;
+  color: #b42318;
+  border: 1px solid #f04438;
+  border-radius: 0.3cqw;
+  padding: 0.14cqw 0.42cqw;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 0.86cqw;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.mas-dev-todo-right {
+  position: absolute;
+  left: calc(100% + 0.45cqw);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.mas-dev-todo-left {
+  position: absolute;
+  right: calc(100% + 0.45cqw);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.mas-dev-todo-inline {
+  display: inline-block;
+  margin-top: 1.2cqw;
+  font-size: 1.05cqw;
+}
+.mas-passcode-body {
+  flex-direction: column;
+  gap: 0.8cqw;
+}
+/* [/内测标注] */
