@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Thales i5000" />
+  <meta name="theme-color" content="#111317" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Thales i5000（A33J） 1:1 数字仿真（开发中）</title>
+  <link rel="stylesheet" href="styles.css?v=9276aa01" />
+  <style id="portal-nav-style">
+    .floating-controls { justify-content: flex-start; }
+    .floating-right-group { margin-left: auto; }
+    .portal-nav-left { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .portal-nav-left .pill-btn { text-decoration: none; }
+  </style>
+  <script src="../auth-guard.js"></script>
+</head>
+<body>
+  <script>if (window.CabinPortalAuth) window.CabinPortalAuth.enforceSubpage('ife-type3');</script>
+  <div class="app-shell">
+    <div class="floating-controls">
+      <nav class="portal-nav-left" aria-label="页面导航">
+  <a href="../#home" class="pill-btn">返回首页</a>
+  <a href="../#ife" class="pill-btn">返回上级</a>
+</nav>
+      <div class="floating-right-group">
+        <span class="pill-btn" style="border-color:rgba(245,158,11,0.5);color:#fcd34d;background:rgba(120,53,15,0.45);cursor:default;">开发中</span>
+        <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
+        <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
+          <span class="pill-dot active"></span> 音效: 开
+        </button>
+      </div>
+    </div>
+
+    <main class="stage" id="stage">
+      <section id="i5000-unit" class="i5000-unit" aria-label="Thales i5000 Cabin Management Terminal">
+        <!-- 左侧主机：银灰金属机身 + 4:3 触控屏 + 下方介质槽/接口 -->
+        <div class="i5000-cmt-chassis">
+          <span class="i5000-screw s-tl" aria-hidden="true"></span>
+          <span class="i5000-screw s-tr" aria-hidden="true"></span>
+          <span class="i5000-screw s-bl" aria-hidden="true"></span>
+          <span class="i5000-screw s-br" aria-hidden="true"></span>
+
+          <div class="i5000-top-silk" aria-hidden="true">
+            <span class="thales-wordmark">THALES</span>
+            <span class="cmt-wordmark">Cabin Management Terminal</span>
+          </div>
+
+          <div class="i5000-screen-bezel">
+            <div id="i5000-lcd" class="i5000-lcd"></div>
+          </div>
+
+          <div class="i5000-bottom-deck" aria-hidden="true">
+            <div class="i5000-media-slot">
+              <span class="slot-slit"></span>
+              <span class="slot-label">MEDIA / OFFLOAD</span>
+            </div>
+            <div class="i5000-ports">
+              <span class="port-led" id="bezel-status-led"></span>
+              <span class="port-jack" title="Audio Jack"></span>
+              <span class="port-usb" title="USB Port"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧电源条：VCI MAIN POWER / PAX SYS / PED POWER -->
+        <div class="i5000-power-panel" aria-label="IFE Power Switches">
+          <div class="power-panel-title">IFE POWER</div>
+          <button type="button" class="power-btn" data-power="vciMain" id="pwr-vci">
+            <span class="pwr-led"></span>
+            <span class="pwr-text">VCI MAIN<br>POWER</span>
+            <span class="pwr-state">ON</span>
+          </button>
+          <button type="button" class="power-btn" data-power="paxSys" id="pwr-pax">
+            <span class="pwr-led"></span>
+            <span class="pwr-text">PAX<br>SYS</span>
+            <span class="pwr-state">ON</span>
+          </button>
+          <button type="button" class="power-btn" data-power="pedPower" id="pwr-ped">
+            <span class="pwr-led"></span>
+            <span class="pwr-text">PED<br>POWER</span>
+            <span class="pwr-state">ON</span>
+          </button>
+        </div>
+      </section>
+      <div id="panel-toast" class="panel-toast hidden"></div>
+    </main>
+
+    <!-- 学员操作说明弹窗 -->
+    <div id="guide-modal-overlay" class="guide-modal-overlay hidden" aria-hidden="true">
+      <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="guide-modal-header">
+          <div>
+            <h2 id="guide-modal-title">Thales i5000（A33J）操作说明</h2>
+            <p class="guide-modal-sub">开机解锁、音乐/PRAM 广播、安全须知、自选开启与座椅重置</p>
+          </div>
+          <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="guide-modal-body">
+          <div class="guide-section">
+            <h3>一、启动系统与密码解锁</h3>
+            <ul>
+              <li><strong>开启电源</strong>：确认右侧 <code>VCI MAIN POWER</code>、<code>PAX SYS</code>、<code>PED POWER</code> 均处于绿色 <code>ON</code> 状态。</li>
+              <li><strong>输入密码</strong>：在初始画面点击 <code>Entertainment</code>，使用虚拟数字键盘输入密码 <code>330</code> 并按 <code>OK</code> 进入主界面。</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3>二、登机音乐与预录广播（PRAM）</h3>
+            <ul>
+              <li><strong>登机音乐</strong>：点击左侧 <code>Cabin Services</code> → <code>Boarding Music</code>，选择曲目后点击左下绿色播放键 <code>▶</code>，右侧 <code>- / +</code> 调节客舱音量。</li>
+              <li><strong>预录广播</strong>：点击 <code>Cabin Services</code> → <code>PRAM</code>，可多选广播条目加入 <code>Details</code> 队列（再次点击可取消），按 <code>▶</code> 顺序播放。</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3>三、视频广播（安全须知）与娱乐自选开启</h3>
+            <ul>
+              <li><strong>安全须知</strong>：点击 <code>Cabin Services</code> → <code>Video Announcement</code>，在顶部机身图选择区域（如 <code>All Classes</code>），在 <code>Source Select</code> 选定视频源后点击 <code>VA On</code> 播放，点击 <code>VA Off</code> 停止。</li>
+              <li><strong>开启自选</strong>：点击左侧 <code>ENT Services</code>，可单独点击 <code>On-Demand</code> / <code>Map</code> 开关，或点击底部 <code>All Services</code> 一键全开/全关。</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3>四、座椅通信故障重置（Seat Control）</h3>
+            <ul>
+              <li>点击左侧 <code>System</code> → <code>Seat Control</code>，顶部机身缩略图可切换舱段，中间 <code>▲ / ▼</code> 翻页查找带色块框的故障座椅（蓝色 Display / 绿色 PCU / 橙红 SEB）。</li>
+              <li>点选故障座椅后，在右侧 <code>Control Function</code> 下拉选择对应部件（如 <code>Display/TPCU</code>），点击 <code>Apply</code> 执行重置。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js?v=fcc44ac8"></script>
+</body>
+</html>

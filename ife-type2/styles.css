@@ -1583,3 +1583,91 @@ html, body {
   gap: 0.8cqw;
 }
 /* [/内测标注] */
+
+/* ==========================================================================
+   FLIGHT INFO 表单、置灰按钮与 SEAT CONTROLS 状态反馈
+   ========================================================================== */
+.mas-btn3d.is-disabled {
+  opacity: 0.45;
+  color: #555a60;
+  cursor: not-allowed;
+}
+
+.mas-fi-grid {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0.5cqw 0.8cqw;
+  gap: 0.45cqw;
+}
+
+.mas-fi-row {
+  display: grid;
+  grid-template-columns: 12.5cqw 1fr 12.5cqw;
+  align-items: center;
+  gap: 0.8cqw;
+  min-height: 2.6cqw;
+}
+
+.mas-fi-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+}
+
+.mas-fi-label {
+  font-size: 1.05cqw;
+  font-weight: 700;
+  color: #1f2428;
+  min-width: 7.5cqw;
+}
+
+.mas-fi-input,
+.mas-fi-box {
+  background: #ffffff;
+  border: 0.14cqw solid #384048;
+  color: #11161c;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 1.15cqw;
+  font-weight: 700;
+  padding: 0.2cqw 0.45cqw;
+  min-height: 2.1cqw;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mas-fi-input {
+  width: 9.5cqw;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.mas-fi-input:focus {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 0.15cqw rgba(37, 99, 235, 0.35);
+}
+
+.mas-fi-input-sm {
+  width: 5.2cqw;
+  text-transform: uppercase;
+}
+
+.mas-fi-input-time {
+  width: 5.8cqw;
+}
+
+.mas-seat-feedback {
+  position: absolute;
+  left: 50%;
+  bottom: 1.2cqw;
+  transform: translateX(-50%);
+  background: #eff6ff;
+  border: 0.16cqw solid #1e3a8a;
+  color: #0f172a;
+  padding: 0.45cqw 1.1cqw;
+  font-size: 1.05cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 5;
+}

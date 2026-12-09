@@ -15,6 +15,8 @@
   const VOD_INSERT_LIST = ['AIRSHOW', 'VCP-1', 'VCP-2', 'VOD 1', 'VOD 2', 'VOD 3', 'VOD 4', 'VOD 5', 'VOD 6', 'VOD 7', 'VOD 8'];
 
   const VA_PROGRAMS = [
+    { id: 'VCP-1', file: 'VCP-1 CABIN' },
+    { id: 'VCP-2', file: 'VCP-2 CABIN' },
     { id: 'VODPA 1', file: 'MU_A330_VA_English' },
     { id: 'VODPA 2', file: 'MU_A330_VA_Zho&Eng' },
     { id: 'VODPA 3', file: 'MU_A330_VA_Japanese' },
@@ -23,8 +25,6 @@
     { id: 'VODPA 6', file: 'MU_A330_VA_French' },
     { id: 'VODPA 7', file: 'MU_A330_VA_German' },
     { id: 'VODPA 8', file: 'MU_A330_VA_Spanish' },
-    { id: 'VCP-1', file: 'VCP-1 CABIN' },
-    { id: 'VCP-2', file: 'VCP-2 CABIN' },
   ];
 
   const SEAT_LETTERS = ['A', 'C', 'D', 'F', 'G', 'H', 'J', 'L'];
@@ -55,8 +55,20 @@
         unlockStep: 0, // 0 -> L:0 (step 1) -> R:0 (unlock to main)
         modal: null, // 'stopIfe' | 'placeMedia' | null
         flight: 'CES511',
+        crewId: '012345',
+        acReg: 'B-5968',
+        codeshare: '',
         origin: 'SHA',
         dest: 'PEK',
+        departTime: '13:33',
+        arriveTime: '15:33',
+        timeToDest: '02:00',
+        flightDraft: null,
+        flightEditing: false,
+        seatStatusMsg: '',
+        seatReadLit: false,
+        vccPowerOn: true,
+        paxSysOn: true,
         airshowOk: true,
         onGnd: true,
         gmt: '10:51',
@@ -71,7 +83,7 @@
         transport: 'STOP', // PLAY | STOP | FWD | REW
         cmtAudio: 6, // 0-10
         language: 'A',
-        vaIdx: 1,
+        vaIdx: 0,
         vaOn: false,
         paVolume: 0,
         vaTransport: 'STOP',
@@ -123,6 +135,8 @@
     btnResetAll: document.getElementById('btn-reset-all'),
     faultStopIfe: document.getElementById('fault-stop-ife'),
     faultVaOn: document.getElementById('fault-va-on'),
+    faultVccPower: document.getElementById('fault-vcc-power'),
+    faultClearFlight: document.getElementById('fault-clear-flight'),
   };
 
   /* ==================== DONICA 跨页面状态读取 ==================== */
@@ -245,6 +259,21 @@
     clearMaintTimer();
     pushMasHistory(page);
     state.mas.modal = null;
+    if (page === 'flightInfo') {
+      const m = state.mas;
+      m.flightDraft = {
+        crewId: m.crewId,
+        flight: m.flight,
+        codeshare: m.codeshare,
+        acReg: m.acReg,
+        origin: m.origin,
+        dest: m.dest,
+        departTime: m.departTime,
+        arriveTime: m.arriveTime,
+        timeToDest: m.timeToDest,
+      };
+      m.flightEditing = false;
+    }
     renderMas();
     if (page === 'maintenance') {
       maintTimer = setTimeout(() => {
@@ -280,11 +309,17 @@
     if (el.masBottom) el.masBottom.innerHTML = mk('B', 8);
   }
 
+  function isFlightActive() {
+    const m = state.mas;
+    return Boolean((m.crewId || '').trim() && (m.flight || '').trim() && (m.acReg || '').trim());
+  }
+
   function statusLine() {
     const m = state.mas;
     const clock = nowClock();
     m.gmt = clock.gmt;
     m.date = clock.date;
+    if (!isFlightActive()) return 'NO FLIGHT IN PROGRESS';
     return `FLT #${m.flight} FROM ${m.origin} TO ${m.dest}   AIRSHOW ${m.airshowOk ? 'OK' : 'FAIL'}   ${m.onGnd ? 'ON GND' : 'IN AIR'}   GMT ${m.gmt} DATE ${m.date}`;
   }
 
@@ -345,7 +380,10 @@
 
   function defaultBottomLabels(page) {
     if (page === 'main') {
-      return ['', '', '', '', '', 'CREW SERVICES', 'HELP', ''];
+      return ['', '', '', '', '', isFlightActive() ? 'CREW SERVICES' : '', 'HELP', ''];
+    }
+    if (page === 'flightInfo') {
+      return ['PREVIOUS MENU', '', '', '', '', '', 'HELP', 'MAIN MENU'];
     }
     if (page === 'videoAnnounce') {
       return ['PREVIOUS MENU', '', '', 'VIDEO CONTROL', '', 'CREW SERVICES', 'HELP', 'MAIN MENU'];
@@ -437,20 +475,21 @@
 
   /* ==================== MAS 各页渲染 ==================== */
   function renderMasMain() {
+    const dis = isFlightActive() ? '' : ' is-disabled';
     return `<div class="mas-page">
       ${topHeader('MAIN MENU', '&gt;')}
       <div class="mas-body">
         <div class="mas-main-grid">
           <div class="mas-btn3d" data-mas-side="L:0">FLIGHT INFO</div>
-          <div class="mas-btn3d" data-mas-side="R:0">CREW SERVICES</div>
+          <div class="mas-btn3d${dis}" data-mas-side="R:0">CREW SERVICES</div>
           <span class="span-empty"></span><span class="span-empty"></span>
           <span class="span-empty"></span><span class="span-empty"></span>
-          <div class="mas-btn3d" data-mas-side="L:3">VIDEO ANNOUNCE</div>
-          <div class="mas-btn3d mas-todo-anchor" data-mas-side="R:3">CLOSE FLIGHT${devTodoTag('待完善: 确认后未跳转OPEN FLIGHT', 'left')}</div>
-          <div class="mas-btn3d" data-mas-side="L:4">VOD BROADCAST</div>
+          <div class="mas-btn3d${dis}" data-mas-side="L:3">VIDEO ANNOUNCE</div>
+          <div class="mas-btn3d${dis}" data-mas-side="R:3">CLOSE FLIGHT</div>
+          <div class="mas-btn3d${dis}" data-mas-side="L:4">VOD BROADCAST</div>
           <span class="span-empty"></span>
           <span class="span-empty"></span><span class="span-empty"></span>
-          <div class="mas-btn3d" data-mas-side="L:6">ENTERTAINMENT</div>
+          <div class="mas-btn3d${dis}" data-mas-side="L:6">ENTERTAINMENT</div>
           <div class="mas-btn3d" data-mas-side="R:6">SCREEN OFF</div>
           <span class="span-empty"></span><span class="span-empty"></span>
         </div>
@@ -470,11 +509,11 @@
             <div class="vc-row mas-row-wide ife-toggle-row" style="grid-row:1;"><span class="mas-btn3d ife-main-btn" data-mas-side="L:0">ENTERTAINMENT</span><span class="mas-status-box${m.entertainmentOn ? ' lit-green' : ''}">${m.entertainmentOn ? 'ON' : 'OFF'}</span></div>
             <div class="ife-box-frame"></div>
             <div class="ife-movies-title">IN-SEAT MOVIES</div>
-            <div class="ife-slot" style="grid-row:3;"><span class="mas-field ife-movie-field" data-mas-side="L:2">${m.movieState === 'PLAYING' ? 'PLAYING' : 'OFF'}</span></div>
+            <div class="ife-slot" style="grid-row:3;"><span class="mas-field ife-movie-field" data-mas-side="L:2">${m.movieState === 'STOPPED' ? 'OFF' : m.movieState}</span></div>
             <div class="ife-slot" style="grid-row:4;"><div class="ife-cycle-label">MOVIE CYCLE<span>CONTROL</span></div></div>
             <div class="ife-slot" style="grid-row:5;"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:4">PLAY</span></div>
             <div class="ife-slot" style="grid-row:6;"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:5">STOP</span></div>
-            <div class="ife-slot" style="grid-row:7;"><span class="mas-mini-key ife-ctrl-key mas-todo-anchor" data-mas-side="L:6">REW${devTodoTag('待完善: 无倒带显示', 'right')}</span></div>
+            <div class="ife-slot" style="grid-row:7;"><span class="mas-mini-key ife-ctrl-key" data-mas-side="L:6">REW</span></div>
             <div class="vc-row mas-row-wide ife-toggle-row" style="grid-row:8;"><span class="mas-btn3d ife-main-btn" data-mas-side="L:7">AIRSHOW-O/HEAD</span><span class="mas-status-box${m.airshowOverheadOn ? ' lit-green' : ''}">${m.airshowOverheadOn ? 'ON' : 'OFF'}</span></div>
           </div>
           <div class="mas-col-center ife-center-col">
@@ -743,7 +782,7 @@
     const m = state.mas;
     return `<div class="mas-page">
       ${topHeader('SEAT CONTROLS', '&gt;MAIN MENU-&gt;VIDEO ANNOUNCEMENT-&gt;VIDEO CONTROL-&gt;MONITOR CONTROL-&gt;CREW SERVICES-&gt;')}
-      <div class="mas-body">
+      <div class="mas-body" style="position:relative;">
         <div class="mas-seat-grid">
           <div class="mas-col8">
             <div class="mas-pair" style="grid-row:1/3;">
@@ -756,10 +795,10 @@
               <div class="mas-pair-mid seat-mid-left"><span>SEAT</span><span class="mas-field seat-field-let">${SEAT_LETTERS[m.seatLetterIdx]}</span></div>
               <div class="mas-pair-bot" data-mas-side="L:3"><span>▼</span></div>
             </div>
-            <div style="grid-row:5;"></div>
+            <div style="grid-row:5;"><span class="mas-btn3d${m.seatReadLit ? ' lit-green' : ''}" data-mas-side="L:4">READ TOGGLE</span></div>
             <div style="grid-row:6;"></div>
-            <div style="grid-row:7;"></div>
-            <div style="grid-row:8;"><span class="mas-btn3d mas-todo-anchor" data-mas-side="L:7">RESET SEAT(S)${devTodoTag('待完善: 仅弹窗无反馈', 'right')}</span></div>
+            <div style="grid-row:7;"><span class="mas-btn3d" data-mas-side="L:6">RESET SEAT GROUP</span></div>
+            <div style="grid-row:8;"><span class="mas-btn3d" data-mas-side="L:7">RESET SEAT(S)</span></div>
           </div>
           <div class="mas-col8 mas-col8-right">
             <div class="mas-pair right" style="grid-row:1/3;">
@@ -778,9 +817,10 @@
               <div class="mas-pair-bot" data-mas-side="R:5"><span>▼</span></div>
             </div>
             <div style="grid-row:7;"></div>
-            <div style="grid-row:8;"><span class="mas-btn3d mas-todo-anchor" data-mas-side="R:7">SEND MODE/CHNL${devTodoTag('待完善: 仅弹窗无反馈', 'left')}</span></div>
+            <div style="grid-row:8;"><span class="mas-btn3d" data-mas-side="R:7">SEND MODE/CHNL</span></div>
           </div>
         </div>
+        ${m.seatStatusMsg ? `<div class="mas-seat-feedback">${m.seatStatusMsg}</div>` : ''}
       </div>
       ${footerBlock(defaultBottomLabels('seat'))}
     </div>`;
@@ -855,17 +895,83 @@
 
   function renderMasFlightInfo() {
     const m = state.mas;
+    const d = m.flightDraft || {
+      crewId: m.crewId,
+      flight: m.flight,
+      codeshare: m.codeshare,
+      acReg: m.acReg,
+      origin: m.origin,
+      dest: m.dest,
+      departTime: m.departTime,
+      arriveTime: m.arriveTime,
+      timeToDest: m.timeToDest,
+    };
     return `<div class="mas-page">
       ${topHeader('FLIGHT INFO', '&gt;MAIN MENU-&gt;')}
-      <div class="mas-body" style="padding:3% 6%;font-size:1.5cqw;line-height:1.7;">
-        <div>FLIGHT NUMBER: <strong>${m.flight}</strong></div>
-        <div>ORIGIN: <strong>${m.origin}</strong></div>
-        <div>DESTINATION: <strong>${m.dest}</strong></div>
-        <div>PHASE: <strong>${m.onGnd ? 'ON GROUND' : 'IN FLIGHT'}</strong></div>
-        <div>AIRSHOW: <strong>${m.airshowOk ? 'OK' : 'FAIL'}</strong></div>
-        <div>GMT: <strong>${m.gmt}</strong> &nbsp; DATE: <strong>${m.date}</strong></div>
+      <div class="mas-body">
+        <div class="mas-fi-grid">
+          <div class="mas-fi-row">
+            <span class="mas-btn3d" data-mas-side="L:0">CREW ID</span>
+            <div class="mas-fi-cell">
+              <input class="mas-fi-input" data-fi-input="crewId" value="${d.crewId}" maxlength="10" />
+              <span class="mas-fi-label" style="min-width:4.5cqw;margin-left:1cqw;">A/C330</span>
+            </div>
+            <span class="mas-btn3d" data-mas-side="R:0">AC REG.</span>
+          </div>
+          <div class="mas-fi-row">
+            <span class="mas-btn3d" data-mas-side="L:1">FLIGHT NO.</span>
+            <div class="mas-fi-cell" style="justify-content:space-between;">
+              <input class="mas-fi-input" data-fi-input="flight" value="${d.flight}" maxlength="10" />
+              <input class="mas-fi-input" data-fi-input="acReg" value="${d.acReg}" maxlength="10" />
+            </div>
+            <span></span>
+          </div>
+          <div class="mas-fi-row">
+            <span class="mas-btn3d" data-mas-side="L:2">CODESHARE</span>
+            <div class="mas-fi-cell">
+              <input class="mas-fi-input" data-fi-input="codeshare" value="${d.codeshare}" maxlength="10" />
+            </div>
+            <span class="mas-btn3d" data-mas-side="R:2">SAVE</span>
+          </div>
+          <div class="mas-fi-row">
+            <span></span><span></span>
+            <span class="mas-btn3d" data-mas-side="R:3">CANCEL</span>
+          </div>
+          <div class="mas-fi-row">
+            <span class="mas-fi-label">DATE</span>
+            <div class="mas-fi-cell">
+              <span class="mas-fi-box">${m.date}</span>
+              <span class="mas-fi-label" style="margin-left:1.5cqw;">TIME (GMT)</span>
+              <span class="mas-fi-box">${m.gmt}</span>
+            </div>
+            <span></span>
+          </div>
+          <div class="mas-fi-row">
+            <span class="mas-fi-label">DEPART</span>
+            <div class="mas-fi-cell">
+              <input class="mas-fi-input mas-fi-input-sm" data-fi-input="origin" value="${d.origin}" maxlength="3" />
+              <input class="mas-fi-input mas-fi-input-time" data-fi-input="departTime" value="${d.departTime}" maxlength="5" />
+            </div>
+            <span></span>
+          </div>
+          <div class="mas-fi-row">
+            <span class="mas-fi-label">ARRIVE</span>
+            <div class="mas-fi-cell">
+              <input class="mas-fi-input mas-fi-input-sm" data-fi-input="dest" value="${d.dest}" maxlength="3" />
+              <input class="mas-fi-input mas-fi-input-time" data-fi-input="arriveTime" value="${d.arriveTime}" maxlength="5" />
+            </div>
+            <span class="mas-btn3d${m.flightEditing ? ' lit-green' : ''}" data-mas-side="R:6">MODIFY</span>
+          </div>
+          <div class="mas-fi-row">
+            <span class="mas-fi-label">TIME TO DEST</span>
+            <div class="mas-fi-cell">
+              <input class="mas-fi-input mas-fi-input-time" data-fi-input="timeToDest" value="${d.timeToDest}" maxlength="5" />
+            </div>
+            <span></span>
+          </div>
+        </div>
       </div>
-      ${footerBlock(['PREVIOUS MENU', '', '', '', '', '', 'HELP', 'MAIN MENU'])}
+      ${footerBlock(defaultBottomLabels('flightInfo'))}
     </div>`;
   }
 
@@ -886,6 +992,20 @@
   }
 
   function renderMasModal() {
+    if (state.mas.modal === 'closeFlight') {
+      return `<div class="mas-modal">
+        <div class="mas-modal-text">
+          <div class="mas-modal-line-wide">CLOSE CURRENT FLIGHT?</div>
+          <div>ALL PASSENGER SERVICES WILL STOP</div>
+          <div>AND FLIGHT INFO WILL BE CLEARED.</div>
+          <div>PROCEED?</div>
+        </div>
+        <div class="mas-modal-actions">
+          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalYes">YES</button>
+          <button class="mas-btn3d mas-modal-btn" type="button" data-mas-action="modalNo">NO</button>
+        </div>
+      </div>`;
+    }
     if (state.mas.modal === 'stopIfe') {
       return `<div class="mas-modal">
         <div class="mas-modal-text">
@@ -969,6 +1089,10 @@
       return;
     }
     if (state.mas.page === 'off') {
+      if (!state.mas.vccPowerOn) {
+        showToast('VCC MAIN POWER IS OFF');
+        return;
+      }
       playBeep(880, 0.03, 0.04);
       state.mas.page = 'wallpaper';
       state.mas.unlockStep = 0;
@@ -1020,6 +1144,10 @@
     }
 
     if (p === 'off') {
+      if (!m.vccPowerOn) {
+        showToast('VCC MAIN POWER IS OFF');
+        return;
+      }
       m.page = 'wallpaper';
       m.unlockStep = 0;
       renderMas();
@@ -1034,14 +1162,22 @@
         return;
       }
       if (side === 'L' && idx === 4) {
-        if (m.modal === 'stopIfe') {
+        if (m.modal === 'stopIfe' || m.modal === 'closeFlight') {
           m.entertainmentOn = false;
           m.cabinOn = false;
           m.movieState = 'STOPPED';
           m.transport = 'STOP';
           m.zoneMonitors = false;
           m.monitors.forEach((mon) => { mon.deployed = false; });
-          addLog('确认关闭娱乐系统（公屏已收起）');
+          if (m.modal === 'closeFlight') {
+            m.crewId = '';
+            m.flight = '';
+            m.acReg = '';
+            m.codeshare = '';
+            addLog('确认关闭航班（CLOSE FLIGHT），主菜单已锁定');
+          } else {
+            addLog('确认关闭娱乐系统（公屏已收起）');
+          }
         } else if (m.modal === 'vaConfirm') {
           m.vaOn = true;
           m.vaTransport = 'PLAY';
@@ -1059,13 +1195,64 @@
     if (p === 'main') {
       if (side === 'L') {
         if (idx === 0) goMas('flightInfo');
+        else if (!isFlightActive()) { showToast('ENTER FLIGHT INFO FIRST'); }
         else if (idx === 3) goMas('videoAnnounce');
         else if (idx === 4) goMas('vodBroadcast');
         else if (idx === 6) goMas('ife');
       } else if (side === 'R') {
-        if (idx === 0) goMas('crew');
-        else if (idx === 3) { m.modal = 'stopIfe'; renderMas(); }
-        else if (idx === 6) goMas('off');
+        if (idx === 6) goMas('off');
+        else if (!isFlightActive()) { showToast('ENTER FLIGHT INFO FIRST'); }
+        else if (idx === 0) goMas('crew');
+        else if (idx === 3) { m.modal = 'closeFlight'; renderMas(); }
+      }
+      return;
+    }
+
+    if (p === 'flightInfo') {
+      const d = m.flightDraft || {
+        crewId: m.crewId,
+        flight: m.flight,
+        codeshare: m.codeshare,
+        acReg: m.acReg,
+        origin: m.origin,
+        dest: m.dest,
+        departTime: m.departTime,
+        arriveTime: m.arriveTime,
+        timeToDest: m.timeToDest,
+      };
+      m.flightDraft = d;
+      if (side === 'L' && idx === 0) {
+        el.masLcd?.querySelector('[data-fi-input="crewId"]')?.focus();
+      } else if (side === 'L' && idx === 1) {
+        el.masLcd?.querySelector('[data-fi-input="flight"]')?.focus();
+      } else if (side === 'L' && idx === 2) {
+        el.masLcd?.querySelector('[data-fi-input="codeshare"]')?.focus();
+      } else if (side === 'R' && idx === 0) {
+        el.masLcd?.querySelector('[data-fi-input="acReg"]')?.focus();
+      } else if (side === 'R' && idx === 2) {
+        m.crewId = (d.crewId || '').trim();
+        m.flight = (d.flight || '').trim().toUpperCase();
+        m.codeshare = (d.codeshare || '').trim().toUpperCase();
+        m.acReg = (d.acReg || '').trim().toUpperCase();
+        m.origin = (d.origin || 'SHA').trim().toUpperCase();
+        m.dest = (d.dest || 'PEK').trim().toUpperCase();
+        m.departTime = (d.departTime || '13:33').trim();
+        m.arriveTime = (d.arriveTime || '15:33').trim();
+        m.timeToDest = (d.timeToDest || '02:00').trim();
+        m.flightDraft = null;
+        m.flightEditing = false;
+        addLog(`保存 FLIGHT INFO：${m.flight || 'NO FLIGHT'} / ${m.acReg || '-'}`);
+        goMas('main');
+      } else if (side === 'R' && idx === 3) {
+        m.flightDraft = null;
+        m.flightEditing = false;
+        goMas('main');
+      } else if (side === 'R' && idx === 6) {
+        m.flightEditing = !m.flightEditing;
+        renderMas();
+        if (m.flightEditing) {
+          el.masLcd?.querySelector('[data-fi-input="crewId"]')?.focus();
+        }
       }
       return;
     }
@@ -1219,12 +1406,34 @@
     }
 
     if (p === 'seat') {
+      const seatLabel = `${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`;
       if (side === 'L') {
         if (idx === 0) { m.seatRow = Math.min(78, m.seatRow + 1); renderMas(); }
         else if (idx === 1) { m.seatRow = Math.max(1, m.seatRow - 1); renderMas(); }
         else if (idx === 2) { m.seatLetterIdx = (m.seatLetterIdx + 1) % SEAT_LETTERS.length; renderMas(); }
         else if (idx === 3) { m.seatLetterIdx = (m.seatLetterIdx + SEAT_LETTERS.length - 1) % SEAT_LETTERS.length; renderMas(); }
-        else if (idx === 7) { addLog(`RESET SEAT ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`); showToast('SEAT RESET'); }
+        else if (idx === 4) {
+          m.seatReadLit = !m.seatReadLit;
+          m.seatStatusMsg = `READING LIGHT ${m.seatReadLit ? 'ON' : 'OFF'}: ${seatLabel}`;
+          addLog(m.seatStatusMsg);
+          renderMas();
+        } else if (idx === 6) {
+          m.seatStatusMsg = `RESETTING ROW ${m.seatRow} GROUP...`;
+          renderMas();
+          setTimeout(() => {
+            state.mas.seatStatusMsg = `ROW ${m.seatRow} GROUP RESET COMPLETE`;
+            addLog(state.mas.seatStatusMsg);
+            renderMas();
+          }, 500);
+        } else if (idx === 7) {
+          m.seatStatusMsg = `RESETTING SEAT ${seatLabel}...`;
+          renderMas();
+          setTimeout(() => {
+            state.mas.seatStatusMsg = `SEAT ${seatLabel} RESET COMPLETE`;
+            addLog(state.mas.seatStatusMsg);
+            renderMas();
+          }, 500);
+        }
       } else if (side === 'R') {
         if (idx === 0) { m.seatModeIdx = (m.seatModeIdx + 1) % SEAT_MODES.length; renderMas(); }
         else if (idx === 1) { m.seatModeIdx = (m.seatModeIdx + SEAT_MODES.length - 1) % SEAT_MODES.length; renderMas(); }
@@ -1232,7 +1441,11 @@
         else if (idx === 3) { m.seatChannel = Math.max(1, m.seatChannel - 1); renderMas(); }
         else if (idx === 4) { m.seatVolume = Math.min(12, m.seatVolume + 1); renderMas(); }
         else if (idx === 5) { m.seatVolume = Math.max(0, m.seatVolume - 1); renderMas(); }
-        else if (idx === 7) { addLog(`SEND MODE/CHNL → ${m.seatRow}${SEAT_LETTERS[m.seatLetterIdx]}`); showToast('SENT'); }
+        else if (idx === 7) {
+          m.seatStatusMsg = `SENT ${SEAT_MODES[m.seatModeIdx]} CH${m.seatChannel} -> ${seatLabel}`;
+          addLog(m.seatStatusMsg);
+          renderMas();
+        }
       }
       return;
     }
@@ -1290,7 +1503,7 @@
         openDonicaPanel();
         break;
       case 'screenOff': goMas('off'); addLog('SCREEN OFF'); break;
-      case 'closeFlight': m.modal = 'stopIfe'; renderMas(); break;
+      case 'closeFlight': m.modal = 'closeFlight'; renderMas(); break;
       case 'toggleEntertainment':
         if (m.entertainmentOn) { m.modal = 'stopIfe'; renderMas(); }
         else { m.entertainmentOn = true; addLog('ENTERTAINMENT ON'); renderMas(); }
@@ -1373,8 +1586,16 @@
         m.transport = 'STOP';
         m.zoneMonitors = false;
         m.monitors.forEach((mon) => { mon.deployed = false; });
+        if (m.modal === 'closeFlight') {
+          m.crewId = '';
+          m.flight = '';
+          m.acReg = '';
+          m.codeshare = '';
+          addLog('确认关闭航班（CLOSE FLIGHT），主菜单已锁定');
+        } else {
+          addLog('确认关闭娱乐系统（公屏已收起）');
+        }
         m.modal = null;
-        addLog('确认关闭娱乐系统（公屏已收起）');
         renderMas();
         break;
       case 'modalVaOk':
@@ -1468,8 +1689,34 @@
     if (el.btnResetAll) el.btnResetAll.addEventListener('click', resetAll);
     if (el.faultStopIfe) el.faultStopIfe.addEventListener('click', () => { state.mas.modal = 'stopIfe'; renderMas(); });
     if (el.faultVaOn) el.faultVaOn.addEventListener('click', () => { state.mas.vaOn = true; state.mas.vaTransport = 'PLAY'; goMas('videoAnnounce'); });
+    if (el.faultVccPower) {
+      el.faultVccPower.addEventListener('click', () => {
+        state.mas.vccPowerOn = !state.mas.vccPowerOn;
+        if (!state.mas.vccPowerOn) state.mas.page = 'off';
+        addLog(`VCC MAIN POWER: ${state.mas.vccPowerOn ? 'ON' : 'OFF'}`);
+        showToast(`VCC MAIN POWER: ${state.mas.vccPowerOn ? 'ON' : 'OFF'}`);
+        renderMas();
+      });
+    }
+    if (el.faultClearFlight) {
+      el.faultClearFlight.addEventListener('click', () => {
+        state.mas.crewId = '';
+        state.mas.flight = '';
+        state.mas.acReg = '';
+        state.mas.codeshare = '';
+        goMas('main');
+        addLog('教员注入：未开航状态 (NO FLIGHT)');
+      });
+    }
+
+    el.masLcd?.addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-fi-input]');
+      if (!inp || !state.mas.flightDraft) return;
+      state.mas.flightDraft[inp.dataset.fiInput] = inp.value;
+    });
 
     document.getElementById('mas-unit')?.addEventListener('click', (e) => {
+      if (e.target.closest('[data-fi-input]')) return;
       const hk = e.target.closest('[data-mas-hk]');
       if (hk) {
         const [side, idx] = hk.dataset.masHk.split(':');

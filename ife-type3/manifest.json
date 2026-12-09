@@ -1,0 +1,10 @@
+{
+  "name": "Thales i5000（A33J） 1:1 数字仿真（开发中）",
+  "short_name": "Thales i5000",
+  "description": "适用于 A33J：Thales i5000 客舱娱乐控制终端（CMT）1:1 纯矢量数字仿真（开发中体验版）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111317",
+  "theme_color": "#111317"
+}
