@@ -431,7 +431,7 @@
     }
     const cells = Array.from({ length: 16 }, (_, i) => `<div class="seg-cell ${clsForIdx(i)}"></div>`).join('');
     const scaleHtml = withScale
-      ? `<div class="seg-scale"><span>E</span><span>1/8</span><span>1/4</span><span>3/8</span><span>1/2</span><span>5/8</span><span>3/4</span><span>7/8</span><span>F</span></div>`
+      ? `<div class="seg-scale"><span style="left:0;">E</span><span style="left:12.5%;transform:translateX(-50%);">1/8</span><span style="left:25%;transform:translateX(-50%);">1/4</span><span style="left:37.5%;transform:translateX(-50%);">3/8</span><span style="left:50%;transform:translateX(-50%);">1/2</span><span style="left:62.5%;transform:translateX(-50%);">5/8</span><span style="left:75%;transform:translateX(-50%);">3/4</span><span style="left:87.5%;transform:translateX(-50%);">7/8</span><span style="right:0;">F</span></div>`
       : '';
     return `${scaleHtml}<div class="seg-bar-16">${cells}</div>`;
   }

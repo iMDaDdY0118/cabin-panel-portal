@@ -21,7 +21,7 @@
   --lcd-disabled-text: #7A7E82;
   --lcd-disabled-shadow: #F4F6F8;
   --lcd-green: #52E058;
-  --lcd-amber: #F0CE5E;
+  --lcd-amber: #F5D24A;
   --lcd-red: #E8362B;
   --lcd-sel-bg: #141414;
   --lcd-sel-fg: #FFFFFF;
@@ -1004,22 +1004,18 @@ body {
 }
 
 .seg-scale {
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  position: relative;
+  height: 1.35cqw;
+  border-bottom: 0.12cqw solid #3a3e42;
+  margin-bottom: 0.15cqw;
   font-size: 0.92cqw;
   color: #141414;
 }
 
 .seg-scale span {
-  text-align: center;
-}
-
-.seg-scale span:first-child {
-  text-align: left;
-}
-
-.seg-scale span:last-child {
-  text-align: right;
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
 }
 
 .seg-bar-16 {
