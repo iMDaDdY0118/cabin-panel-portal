@@ -803,11 +803,12 @@
   function getBadges() {
     const sysFaults = state.system.printerFault ? 1 : 0;
     const pssCount = state.seats.pssCalls.length;
+    const resetCount = state.seats.resetList.length;
     return {
       system: sysFaults,
-      seatReset: 0,
+      seatReset: resetCount,
       pss: pssCount,
-      seats: pssCount,
+      seats: pssCount + resetCount,
     };
   }
 
@@ -1298,9 +1299,9 @@
       const isSel = state.pa.overheadSelected === item.title;
       const isPlay = state.pa.overheadPlaying === item.title;
       return `
-        <div class="ex-row ${isSel && !isPlay ? 'selected' : ''}" data-overhead-select="${escHtml(item.title)}">
+        <div class="ex-row ${isSel ? 'selected' : ''}" data-overhead-select="${escHtml(item.title)}">
           <span class="ex-row-title">${escHtml(item.title)}</span>
-          ${isSel && !isPlay ? `
+          ${isSel ? `
             <div style="display:flex;gap:0.6cqw;">
               <button class="ex-btn btn-grey" style="height:4.2cqh;" type="button" data-action="overhead-preview">PREVIEW</button>
               <button class="ex-btn btn-blue" style="height:4.2cqh;" type="button" data-action="overhead-assign">ASSIGN</button>
@@ -1314,7 +1315,7 @@
       ? `<div class="ex-row selected" style="min-height:7.6cqh;">
            <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
              <span class="ex-row-title">${escHtml(activeOv.title)}</span>
-             <span class="ex-row-sub">${escHtml(activeOv.meta)}</span>
+             <span class="ex-row-sub">Economy</span>
            </div>
            <button class="ex-btn btn-grey" style="height:4.2cqh;" type="button" data-action="overhead-stop">STOP</button>
          </div>`
@@ -1371,11 +1372,15 @@
         const alignLeft = (idx % 3) === 2;
         const popHtml = isSel ? `
           <div class="ped-popover monitor-popover ${alignLeft ? 'align-left' : ''}">
-            ${isDis
-              ? `<button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:enable">ENABLE</button>`
-              : `<button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:on">ON</button>
-                 <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:off">OFF</button>
-                 <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:disable">DISABLE</button>`}
+            <div class="monitor-pop-actions">
+              ${isDis
+                ? `<button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:enable">ENABLE</button>`
+                : st === 'on'
+                  ? `<button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:disable">DISABLE</button>
+                     <button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:off">OFF</button>`
+                  : `<button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:disable">DISABLE</button>
+                     <button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:on">ON</button>`}
+            </div>
             <button class="btn-sq-icon" style="width:2.9cqw;height:3.9cqh;" type="button" data-action="monitor-close-pop">✕</button>
           </div>
         ` : '';
@@ -1837,7 +1842,7 @@
               <span>${escHtml(r.timeStr)}</span>
               <span>${escHtml(r.type)}</span>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5cqw;">
-                <span style="color:var(--green-text);font-weight:600;font-size:1.22cqw;">Complete</span>
+                <span style="color:var(--green-text);font-weight:600;font-size:1.22cqw;">Finish</span>
                 <button class="btn-sq-icon" style="width:2.6cqw;height:3.2cqh;" type="button" data-reset-resolve="${idx}:yes">✕</button>
               </div>
             </div>
@@ -2587,19 +2592,22 @@
         : `<div class="ex-preview-placeholder"><span class="ex-preview-spin">⟳</span></div>`;
       return `
         <div class="ex-modal-overlay">
-          <div class="ex-modal" style="width:52cqw;">
+          <div class="ex-modal" style="width:66cqw;">
             <div class="ex-modal-header">Preview</div>
-            <div class="ex-modal-body" style="padding:1.4cqh 1.8cqw;gap:1.2cqh;align-items:center;">
-              <div style="font-size:1.5cqw;font-weight:500;color:#3d4045;">${escHtml(m.title)}</div>
+            <div class="ex-modal-body" style="padding:1.4cqh 1.8cqw;gap:1.4cqh;align-items:center;">
+              <div style="font-size:1.65cqw;font-weight:500;color:#3d4045;">${escHtml(m.title)}</div>
               <div class="ex-preview-stage">${innerPreview}</div>
-              <div style="display:flex;align-items:center;gap:0.8cqw;width:100%;">
-                <button class="ex-btn btn-grey" style="height:4.4cqh;min-width:4.4cqw;" type="button" data-action="preview-seek">◀◀</button>
-                <button class="ex-btn btn-grey" style="height:4.4cqh;min-width:4.4cqw;" type="button" data-action="preview-seek">▶▶</button>
-                <div style="flex:1;min-width:0;">${renderVolumeBar('ct', state.pa.ctVol, `CT VOLUME (${state.pa.ctVol}%)`)}</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:1.4cqw;width:100%;">
+                <div style="display:flex;align-items:center;gap:0.6cqw;">
+                  <button class="ex-btn btn-grey" style="height:5.2cqh;min-width:4.4cqw;" type="button" data-action="preview-seek">◀◀</button>
+                  <button class="ex-btn btn-grey" style="height:5.2cqh;min-width:7.4cqw;" type="button" data-action="preview-seek">▶</button>
+                  <button class="ex-btn btn-grey" style="height:5.2cqh;min-width:4.4cqw;" type="button" data-action="preview-seek">▶▶</button>
+                </div>
+                <div style="width:48%;min-width:0;">${renderVolumeBar('ct', state.pa.ctVol, `CT VOLUME (${state.pa.ctVol}%)`)}</div>
               </div>
             </div>
             <div class="ex-modal-footer">
-              <button class="ex-btn btn-grey" type="button" data-action="modal-close">CLOSE</button>
+              <button class="ex-btn btn-grey" style="height:4.8cqh;min-width:7.5cqw;" type="button" data-action="modal-close">CLOSE</button>
             </div>
           </div>
         </div>
@@ -2635,16 +2643,23 @@
     }
 
     if (m.type === 'assignOverhead') {
+      const canOk = Boolean(m.zones && m.zones.EC);
       return `
         <div class="ex-modal-overlay">
           <div class="ex-modal" style="width:34cqw;">
-            <div class="ex-modal-header">ASSIGN TO CABIN</div>
-            <div class="ex-modal-body" style="align-items:center;text-align:center;padding:3.2cqh 2.4cqw;font-size:1.5cqw;color:#3d4045;">
-              ${escHtml(m.title)}
+            <div class="ex-modal-header">SELECT A ZONE</div>
+            <div class="ex-modal-body" style="padding:1.4cqh 1.8cqw;gap:1.2cqh;">
+              <div style="font-size:1.45cqw;font-weight:700;color:#3d4045;">${escHtml(m.title)}</div>
+              <div class="ex-card" style="min-height:18cqh;background:#fff;">
+                <div class="ex-row" data-modal-zone="EC">
+                  <span class="ex-row-title">Economy</span>
+                  <span class="ex-checkbox ${m.zones && m.zones.EC ? 'checked' : ''}">${m.zones && m.zones.EC ? '✓' : ''}</span>
+                </div>
+              </div>
             </div>
             <div class="ex-modal-footer">
               <button class="ex-btn btn-grey" type="button" data-action="modal-close">CANCEL</button>
-              <button class="ex-btn btn-blue" type="button" data-action="overhead-assign-ok">OK</button>
+              <button class="ex-btn btn-blue ${canOk ? '' : 'disabled'}" type="button" data-action="overhead-assign-ok">OK</button>
             </div>
           </div>
         </div>
@@ -3516,7 +3531,7 @@
       return;
     }
     const modalZone = target.closest('[data-modal-zone]');
-    if (modalZone && state.modal && state.modal.type === 'selectZone') {
+    if (modalZone && state.modal && (state.modal.type === 'selectZone' || state.modal.type === 'assignOverhead')) {
       playTouchBeep();
       const z = modalZone.dataset.modalZone;
       state.modal.zones[z] = !state.modal.zones[z];
@@ -3535,9 +3550,17 @@
       playTouchBeep();
       const wIdx = Number(warnResetBtn.dataset.warnReset);
       const seatRaw = state.system.seatWarnings[wIdx] || '';
-      const seatId = seatRaw.split(/\s+/)[0] || seatRaw;
+      const seatId = (seatRaw.split(/\s+/)[0] || seatRaw).toUpperCase();
       if (seatId) {
-        state.modal = { type: 'confirmReset', seat: seatId, resetType: 'QUICK', dropdownOpen: false };
+        const activeSeats = new Set();
+        state.seats.resetList.forEach((r) => {
+          r.seat.toUpperCase().split(/[\s,;]+/).filter(Boolean).forEach((s) => activeSeats.add(s));
+        });
+        if (activeSeats.has(seatId)) {
+          state.modal = { type: 'alert', title: 'ALERT', message: `Reset already in progress for seat(s): ${seatId}` };
+        } else {
+          state.modal = { type: 'confirmReset', seat: seatId, resetType: 'QUICK', dropdownOpen: false };
+        }
         render();
       }
       return;
@@ -3994,15 +4017,15 @@
       case 'overhead-assign': {
         const title = state.pa.overheadSelected;
         if (!title) break;
-        state.modal = { type: 'assignOverhead', title };
+        state.modal = { type: 'assignOverhead', title, zones: { EC: true } };
         break;
       }
       case 'overhead-assign-ok':
-        if (state.modal && state.modal.type === 'assignOverhead') {
+        if (state.modal && state.modal.type === 'assignOverhead' && state.modal.zones && state.modal.zones.EC) {
           state.pa.overheadPlaying = state.modal.title;
-          state.pa.overheadSelected = null;
+          state.pa.overheadSelected = state.modal.title;
           state.modal = null;
-          addLog(`切换头顶视频：${state.pa.overheadPlaying}`);
+          addLog(`切换头顶视频：${state.pa.overheadPlaying} (Economy)`);
         }
         break;
       case 'overhead-play':
@@ -4109,9 +4132,14 @@
         break;
       case 'seat-reset-trigger': {
         const seatVal = state.seats.resetInput.trim().toUpperCase();
-        const existing = state.seats.resetList.find((r) => r.seat === seatVal);
-        if (existing) {
-          state.modal = { type: 'alert', title: 'ALERT', message: `Reset already in progress for seat(s): ${seatVal}` };
+        const reqSeats = seatVal.split(/[\s,;]+/).filter(Boolean);
+        const activeSeats = new Set();
+        state.seats.resetList.forEach((r) => {
+          r.seat.toUpperCase().split(/[\s,;]+/).filter(Boolean).forEach((s) => activeSeats.add(s));
+        });
+        const dups = reqSeats.filter((s) => activeSeats.has(s));
+        if (dups.length > 0) {
+          state.modal = { type: 'alert', title: 'ALERT', message: `Reset already in progress for seat(s): ${dups.join(', ')}` };
         } else {
           state.modal = { type: 'confirmReset', seat: seatVal, resetType: 'QUICK', dropdownOpen: false };
         }
@@ -4267,14 +4295,8 @@
         if (item.status && item.status !== 'running') continue;
         item.remainingSec -= 1;
         if (item.remainingSec <= 0) {
-          item.remainingSec = 0;
-          if (item.type === 'QUICK') {
-            item.status = 'prompt';
-            addLog(`座椅快速重置完成，待确认：${item.seat}`);
-          } else {
-            item.status = 'done';
-            addLog(`座椅完全重置完成：${item.seat}`);
-          }
+          state.seats.resetList.splice(i, 1);
+          addLog(`座椅重置完成：${item.seat} (${item.type})`);
           changed = true;
         }
       }

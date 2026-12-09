@@ -1075,6 +1075,14 @@ html, body {
 .monitor-popover {
   z-index: 20;
 }
+.monitor-pop-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqh;
+}
+.monitor-pop-actions .ex-btn {
+  min-width: 7.4cqw;
+}
 
 /* PED POWER 座位网格 */
 .ped-grid-box {
@@ -1897,8 +1905,8 @@ html, body {
 /* ==================== 交互增强配套样式（Preview / Search / Seat Reset 提示行） ==================== */
 .ex-preview-stage {
   width: 100%;
-  height: 29cqh;
-  background: #141517;
+  height: 56cqh;
+  background: #000000;
   border: 1px solid #aeb1b7;
   border-radius: 0.2cqw;
   display: flex;
@@ -1913,15 +1921,15 @@ html, body {
   display: block;
 }
 .ex-preview-placeholder {
-  width: 4.8cqw;
-  height: 4.8cqw;
-  border-radius: 0.35cqw;
+  width: 6.8cqw;
+  height: 6.8cqw;
+  border-radius: 0.5cqw;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #55585f;
-  font-size: 2.3cqw;
+  font-size: 2.8cqw;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 .ex-preview-spin {
