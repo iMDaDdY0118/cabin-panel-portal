@@ -1893,3 +1893,53 @@ html, body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12.5px;
 }
+
+/* ==================== 交互增强配套样式（Preview / Search / Seat Reset 提示行） ==================== */
+.ex-preview-stage {
+  width: 100%;
+  height: 29cqh;
+  background: #141517;
+  border: 1px solid #aeb1b7;
+  border-radius: 0.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ex-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ex-preview-placeholder {
+  width: 4.8cqw;
+  height: 4.8cqw;
+  border-radius: 0.35cqw;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #55585f;
+  font-size: 2.3cqw;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.ex-preview-spin {
+  display: inline-block;
+  line-height: 1;
+}
+.ex-search-list {
+  height: 23cqh;
+  flex-shrink: 0;
+}
+.reset-prompt-row {
+  grid-template-columns: 16% 1fr auto !important;
+  gap: 0.8cqw;
+}
+.reset-prompt-msg {
+  font-size: 1.28cqw;
+  color: #3d4045;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -126,6 +126,19 @@
 
   const RATINGS_LIST = ['Unknown', 'NC-17', 'R', 'PG13', 'PG', 'G', 'Not Rated'];
 
+  const MEDIA_CATALOG = [
+    { title: 'A Bright World', kind: 'video' },
+    { title: 'A Romantic Songbook', kind: 'audio' },
+    { title: 'About Time', kind: 'video' },
+    { title: 'Accompany By Love', kind: 'audio' },
+    { title: 'Boonie Bears: The Hidden Protector', kind: 'video' },
+    { title: 'Kangxi and Louis XIV', kind: 'video' },
+    { title: 'The Botanist', kind: 'video' },
+    { title: 'I Not Stupid 3', kind: 'video' },
+    { title: 'China Eastern Classical Hits', kind: 'audio' },
+    { title: 'Tai Chi Exercise', kind: 'video' },
+  ];
+
   const FLIGHT_TASK_LIST = [
     { title: 'Boarding Music', action: 'bgm', target: 'Boarding Music' },
     { title: 'Japan Quarantine PA (CMN/ENG)', action: 'pa', target: '19 Japan Quarantine' },
@@ -307,6 +320,7 @@
       origin: '',
       dest: '',
       activeField: 'flightNo', // 'flightNo' | 'origin' | 'dest'
+      selectedRouteIdx: null,
       capsLock: true,
       openingTimer: null,
       openingSeconds: 0,
@@ -329,6 +343,7 @@
       videoVol: 40,
       overheadSelected: null,
       overheadPlaying: '1.0 Map',
+      ctVol: 50,
     },
     // SYSTEM 状态
     system: {
@@ -337,6 +352,7 @@
       monitorsScrollPage: 0, // 0: forward, 1: aft
       monitors: ['on', 'on', 'on', 'on', 'on', 'disabled'],
       brokenMonitors: [false, false, false, false, false, true],
+      disabledMonitors: [false, false, false, false, false, true],
       monitorSelectedIdx: null,
       servicesSelected: 'cashier',
       services: {
@@ -351,6 +367,7 @@
       ifeAvodExpanded: false,
       printerFault: true,
       seatWarnings: [],
+      seatWarningSelected: null,
       pedScrollIdx: 0,
       pedSelectedSeat: null,
       pedStates: {}, // seatId -> 'inuse' | 'enabled' | 'disabled' | 'failure'
@@ -409,6 +426,7 @@
     // DASHBOARD 快捷面板
     dashboard: {
       selectedTaskIdx: null,
+      skippedTasks: [],
       seatInput: '',
       avodExpanded: false,
       wifiExpanded: false,
@@ -989,15 +1007,23 @@
     const fVal = pf.flightNo === '-------' ? '' : pf.flightNo.trim();
     const oVal = pf.origin.trim();
     const dVal = pf.dest.trim();
-    const allEmpty = !fVal && !oVal && !dVal;
     const canOpen = fVal.length >= 2 && oVal.length >= 3 && dVal.length >= 3;
 
-    const routeRowsHtml = allEmpty
-      ? PRESET_ROUTES.map((r, i) => `
-          <div class="ex-row" data-preset-route="${i}">
-            <span class="ex-row-title"><strong>${escHtml(r.flight)}</strong> <span style="color:#8b8e95;">from</span> <strong>${escHtml(r.origin)}</strong> <span style="color:#8b8e95;">to</span> <strong>${escHtml(r.dest)}</strong></span>
-          </div>
-        `).join('')
+    const filteredRoutes = PRESET_ROUTES.map((r, i) => ({ r, i })).filter(({ r }) => (
+      (!fVal || r.flight.toUpperCase().includes(fVal.toUpperCase())) &&
+      (!oVal || r.origin.toUpperCase().includes(oVal.toUpperCase())) &&
+      (!dVal || r.dest.toUpperCase().includes(dVal.toUpperCase()))
+    ));
+    const routeRowsHtml = filteredRoutes.length
+      ? filteredRoutes.map(({ r, i }) => {
+          const isSel = pf.selectedRouteIdx === i;
+          return `
+            <div class="ex-row ${isSel ? 'selected' : ''}" data-preset-route="${i}">
+              <span class="ex-row-title"><strong>${escHtml(r.flight)}</strong> <span style="color:#8b8e95;">from</span> <strong>${escHtml(r.origin)}</strong> <span style="color:#8b8e95;">to</span> <strong>${escHtml(r.dest)}</strong></span>
+              ${isSel ? `<button class="ex-btn btn-blue" style="height:4.1cqh;" type="button" data-action="pf-select-route">SELECT</button>` : ''}
+            </div>
+          `;
+        }).join('')
       : `<div class="ex-row disabled-row"><span class="ex-row-title">Custom Route Selection</span></div>`;
 
     return `
@@ -1094,12 +1120,19 @@
     }
 
     if (sub === 'audio') {
+      const queuedIds = new Set(state.pa.audioQueue.map((q) => q.id));
       const libRows = AUDIO_PA_LIST.map((item) => {
         const isSel = state.pa.audioSelected === item.id;
+        const isQueued = queuedIds.has(item.id);
+        const rightHtml = isSel
+          ? `<button class="ex-btn btn-blue" style="height:4.2cqh;" type="button" data-action="audio-add-queue">+ QUEUE</button>`
+          : (isQueued
+            ? `<span class="btn-green-badge"><svg viewBox="0 0 24 24" style="width:1.9cqw;height:1.9cqw;" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>`
+            : '');
         return `
           <div class="ex-row ${isSel ? 'selected' : ''}" data-audio-select="${item.id}">
             <span class="ex-row-title">${escHtml(item.title)}</span>
-            ${isSel ? `<button class="ex-btn btn-blue" style="height:4.2cqh;" type="button" data-action="audio-add-queue">+ QUEUE</button>` : ''}
+            ${rightHtml}
           </div>
         `;
       }).join('');
@@ -1183,7 +1216,11 @@
             <span class="ex-row-title">${escHtml(title)}</span>
             ${isPlay
               ? `<span class="btn-green-badge"><svg viewBox="0 0 24 24" style="width:1.9cqw;height:1.9cqw;" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>`
-              : (isSel ? `<button class="ex-btn btn-blue" style="height:4.2cqh;" type="button" data-action="videopa-play">PLAY</button>` : '')}
+              : (isSel ? `
+                <div style="display:flex;gap:0.6cqw;">
+                  <button class="ex-btn btn-grey" style="height:4.2cqh;" type="button" data-action="videopa-preview">PREVIEW</button>
+                  <button class="ex-btn btn-blue" style="height:4.2cqh;" type="button" data-action="videopa-assign">ASSIGN</button>
+                </div>` : '')}
           </div>
         `;
       }).join('');
@@ -1195,7 +1232,7 @@
         ? `<div class="ex-row selected video-np-row">
              <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
                <span class="ex-row-title">${escHtml(vp.title)}</span>
-               <span class="ex-row-sub">BC, EC : ${escHtml(vp.lang)} : ${formatHHMMSS(vp.totalSec)}</span>
+               <span class="ex-row-sub">${escHtml(vp.zones || 'BC, EC')} : ${escHtml(vp.lang)} : ${formatHHMMSS(vp.totalSec)}</span>
              </div>
              <div class="video-np-actions">
                <div class="video-countdown-box">
@@ -1263,7 +1300,11 @@
       return `
         <div class="ex-row ${isSel && !isPlay ? 'selected' : ''}" data-overhead-select="${escHtml(item.title)}">
           <span class="ex-row-title">${escHtml(item.title)}</span>
-          ${isSel && !isPlay ? `<button class="ex-btn btn-blue" style="height:4.2cqh;" type="button" data-action="overhead-play">PLAY</button>` : ''}
+          ${isSel && !isPlay ? `
+            <div style="display:flex;gap:0.6cqw;">
+              <button class="ex-btn btn-grey" style="height:4.2cqh;" type="button" data-action="overhead-preview">PREVIEW</button>
+              <button class="ex-btn btn-blue" style="height:4.2cqh;" type="button" data-action="overhead-assign">ASSIGN</button>
+            </div>` : ''}
         </div>
       `;
     }).join('');
@@ -1326,11 +1367,15 @@
       const renderMonitorTile = (idx) => {
         const st = sys.monitors[idx];
         const isSel = sys.monitorSelectedIdx === idx;
+        const isDis = Boolean(sys.disabledMonitors && sys.disabledMonitors[idx]) || st === 'disabled';
         const alignLeft = (idx % 3) === 2;
         const popHtml = isSel ? `
           <div class="ped-popover monitor-popover ${alignLeft ? 'align-left' : ''}">
-            <button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:on">ON</button>
-            <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:off">OFF</button>
+            ${isDis
+              ? `<button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:enable">ENABLE</button>`
+              : `<button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:on">ON</button>
+                 <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:off">OFF</button>
+                 <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 1.05cqw;font-size:1.15cqw;" type="button" data-monitor-set="${idx}:disable">DISABLE</button>`}
             <button class="btn-sq-icon" style="width:2.9cqw;height:3.9cqh;" type="button" data-action="monitor-close-pop">✕</button>
           </div>
         ` : '';
@@ -1552,7 +1597,19 @@
       }).join('');
 
       const warnHtml = state.system.seatWarnings.length
-        ? state.system.seatWarnings.map((w) => `<div class="ex-row"><span class="ex-row-title">${escHtml(w)}</span></div>`).join('')
+        ? state.system.seatWarnings.map((w, idx) => {
+            const isSel = state.system.seatWarningSelected === idx;
+            return `
+              <div class="ex-row ${isSel ? 'selected' : ''}" data-warn-select="${idx}">
+                <span class="ex-row-title">${escHtml(w)}</span>
+                ${isSel ? `
+                  <div style="display:flex;gap:0.45cqw;">
+                    <button class="ex-btn btn-blue" style="height:3.8cqh;padding:0 0.9cqw;font-size:1.15cqw;" type="button" data-warn-reset="${idx}">RESET</button>
+                    <button class="ex-btn btn-grey" style="height:3.8cqh;padding:0 0.9cqw;font-size:1.15cqw;" type="button" data-warn-details="${idx}">DETAILS</button>
+                  </div>` : ''}
+              </div>
+            `;
+          }).join('')
         : '<div class="empty-placeholder">NO ITEMS</div>';
 
       return `
@@ -1760,7 +1817,32 @@
 
     if (sub === 'reset') {
       const canReset = Boolean(s.resetInput.trim());
-      const rowsHtml = s.resetList.map((r) => {
+      const rowsHtml = s.resetList.map((r, idx) => {
+        if (r.status === 'prompt') {
+          return `
+            <div class="reset-table-row reset-prompt-row" data-reset-seat="${escHtml(r.seat)}">
+              <span>${escHtml(r.seat)}</span>
+              <span class="reset-prompt-msg">QUICK reset complete. Issue resolved?</span>
+              <div style="display:flex;gap:0.55cqw;justify-content:flex-end;">
+                <button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.0cqw;font-size:1.15cqw;" type="button" data-reset-resolve="${idx}:yes">YES</button>
+                <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 1.0cqw;font-size:1.15cqw;" type="button" data-reset-resolve="${idx}:no">NO</button>
+              </div>
+            </div>
+          `;
+        }
+        if (r.status === 'done') {
+          return `
+            <div class="reset-table-row" data-reset-seat="${escHtml(r.seat)}">
+              <span>${escHtml(r.seat)}</span>
+              <span>${escHtml(r.timeStr)}</span>
+              <span>${escHtml(r.type)}</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5cqw;">
+                <span style="color:var(--green-text);font-weight:600;font-size:1.22cqw;">Complete</span>
+                <button class="btn-sq-icon" style="width:2.6cqw;height:3.2cqh;" type="button" data-reset-resolve="${idx}:yes">✕</button>
+              </div>
+            </div>
+          `;
+        }
         const pct = r.totalSec > 0 ? Math.min(100, Math.round(((r.totalSec - r.remainingSec) / r.totalSec) * 100)) : 0;
         return `
           <div class="reset-table-row" data-reset-seat="${escHtml(r.seat)}">
@@ -1901,7 +1983,7 @@
         ? s.blockedMedia.map((b, idx) => `
             <div class="ex-row">
               <span class="ex-row-title">${escHtml(b.target)} · ${escHtml(b.rule)}</span>
-              <button class="btn-sq-icon" type="button" data-pb-remove="${idx}">✕</button>
+              <button class="ex-btn btn-blue" style="height:4.0cqh;padding:0 1.1cqw;font-size:1.18cqw;" type="button" data-pb-remove="${idx}">UNBLOCK</button>
             </div>
           `).join('')
         : '<div class="empty-placeholder">NO ITEMS</div>';
@@ -2125,10 +2207,15 @@
 
     const tasksHtml = FLIGHT_TASK_LIST.map((t, idx) => {
       const isSel = d.selectedTaskIdx === idx;
+      const isSkipped = d.skippedTasks.includes(idx);
       return `
         <div class="ex-row ${isSel ? 'selected' : ''}" data-dash-task="${idx}">
-          <span class="ex-row-title">${escHtml(t.title)}</span>
-          ${isSel ? `<button class="ex-btn btn-blue" style="height:4.1cqh;" type="button" data-action="dash-run-task">EXECUTE</button>` : ''}
+          <span class="ex-row-title" style="${isSkipped ? 'color:#9598a0;' : ''}">${escHtml(t.title)}</span>
+          ${isSel ? `
+            <div style="display:flex;gap:0.6cqw;">
+              <button class="ex-btn btn-blue" style="height:4.1cqh;" type="button" data-action="dash-run-task">START</button>
+              <button class="ex-btn btn-grey" style="height:4.1cqh;" type="button" data-action="dash-skip-task">SKIP</button>
+            </div>` : (isSkipped ? '<span style="font-size:1.18cqw;color:#9598a0;">Skipped</span>' : '')}
         </div>
       `;
     }).join('');
@@ -2146,7 +2233,10 @@
     const warnRows = badges.system
       ? `<div class="ex-row" data-action="dash-go-status">
            <span class="ex-row-title" style="font-weight:500;">SYSTEM STATUS</span>
-           <span class="red-badge" style="position:static;">${badges.system}</span>
+           <span style="display:inline-flex;align-items:center;gap:0.6cqw;">
+             <span class="red-badge" style="position:static;">${badges.system}</span>
+             <span style="color:#55585f;font-size:1.5cqw;">›</span>
+           </span>
          </div>`
       : '';
 
@@ -2491,6 +2581,140 @@
       `;
     }
 
+    if (m.type === 'previewMedia') {
+      const innerPreview = m.hasPreviewImg
+        ? `<img class="ex-preview-img" src="${m.imgSrc || './assets/video-pa-preview.jpg'}" alt="${escHtml(m.title)}" draggable="false" />`
+        : `<div class="ex-preview-placeholder"><span class="ex-preview-spin">⟳</span></div>`;
+      return `
+        <div class="ex-modal-overlay">
+          <div class="ex-modal" style="width:52cqw;">
+            <div class="ex-modal-header">Preview</div>
+            <div class="ex-modal-body" style="padding:1.4cqh 1.8cqw;gap:1.2cqh;align-items:center;">
+              <div style="font-size:1.5cqw;font-weight:500;color:#3d4045;">${escHtml(m.title)}</div>
+              <div class="ex-preview-stage">${innerPreview}</div>
+              <div style="display:flex;align-items:center;gap:0.8cqw;width:100%;">
+                <button class="ex-btn btn-grey" style="height:4.4cqh;min-width:4.4cqw;" type="button" data-action="preview-seek">◀◀</button>
+                <button class="ex-btn btn-grey" style="height:4.4cqh;min-width:4.4cqw;" type="button" data-action="preview-seek">▶▶</button>
+                <div style="flex:1;min-width:0;">${renderVolumeBar('ct', state.pa.ctVol, `CT VOLUME (${state.pa.ctVol}%)`)}</div>
+              </div>
+            </div>
+            <div class="ex-modal-footer">
+              <button class="ex-btn btn-grey" type="button" data-action="modal-close">CLOSE</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (m.type === 'selectZone') {
+      const canOk = Boolean(m.zones && (m.zones.BC || m.zones.EC));
+      return `
+        <div class="ex-modal-overlay">
+          <div class="ex-modal" style="width:32cqw;">
+            <div class="ex-modal-header">SELECT ZONE</div>
+            <div class="ex-modal-body" style="padding:1.6cqh 2.0cqw;gap:1.2cqh;">
+              <div style="text-align:center;font-size:1.45cqw;color:#3d4045;">${escHtml(m.title)}</div>
+              <div class="ex-card">
+                <div class="ex-row" data-modal-zone="BC">
+                  <span class="ex-row-title">Business</span>
+                  <span class="ex-checkbox ${m.zones.BC ? 'checked' : ''}">${m.zones.BC ? '✓' : ''}</span>
+                </div>
+                <div class="ex-row" data-modal-zone="EC">
+                  <span class="ex-row-title">Economy</span>
+                  <span class="ex-checkbox ${m.zones.EC ? 'checked' : ''}">${m.zones.EC ? '✓' : ''}</span>
+                </div>
+              </div>
+            </div>
+            <div class="ex-modal-footer">
+              <button class="ex-btn btn-grey" type="button" data-action="modal-close">CANCEL</button>
+              <button class="ex-btn btn-blue ${canOk ? '' : 'disabled'}" type="button" data-action="videopa-assign-ok">OK</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (m.type === 'assignOverhead') {
+      return `
+        <div class="ex-modal-overlay">
+          <div class="ex-modal" style="width:34cqw;">
+            <div class="ex-modal-header">ASSIGN TO CABIN</div>
+            <div class="ex-modal-body" style="align-items:center;text-align:center;padding:3.2cqh 2.4cqw;font-size:1.5cqw;color:#3d4045;">
+              ${escHtml(m.title)}
+            </div>
+            <div class="ex-modal-footer">
+              <button class="ex-btn btn-grey" type="button" data-action="modal-close">CANCEL</button>
+              <button class="ex-btn btn-blue" type="button" data-action="overhead-assign-ok">OK</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (m.type === 'mediaSearch') {
+      const q = (m.query || '').trim().toLowerCase();
+      const filtered = MEDIA_CATALOG.filter((item) => !q || item.title.toLowerCase().includes(q));
+      const rowsHtml = filtered.length
+        ? filtered.map((item) => {
+            const isSel = m.selectedTitle === item.title;
+            const icon = item.kind === 'audio' ? '♪' : '▤';
+            return `
+              <div class="ex-row ${isSel ? 'selected' : ''}" data-search-pick="${escHtml(item.title)}">
+                <span class="ex-row-title"><span style="color:#6d7076;margin-right:0.6cqw;">${icon}</span>${escHtml(item.title)}</span>
+              </div>
+            `;
+          }).join('')
+        : '<div class="empty-placeholder">NO MATCHING MEDIA</div>';
+      const canDone = Boolean((m.selectedTitle || m.query || '').trim());
+      return `
+        <div class="ex-modal-overlay" style="flex-direction:column;justify-content:space-between;padding-top:2.8cqh;">
+          <div class="ex-modal" style="width:49cqw;">
+            <div class="ex-modal-header">SEARCH</div>
+            <div class="ex-modal-body" style="padding:1.2cqh 1.6cqw;gap:1.0cqh;">
+              <div style="display:flex;align-items:stretch;height:4.6cqh;border:1px solid #aeb1b7;background:#ffffff;">
+                <div style="flex:1;display:flex;align-items:center;padding:0 0.9cqw;font-size:1.42cqw;color:#333;overflow:hidden;white-space:nowrap;">
+                  <span>${escHtml(m.query)}</span><span style="display:inline-block;width:1.5px;height:2.1cqh;background:#444;margin-left:1px;flex-shrink:0;"></span>
+                </div>
+                <button class="btn-grey ${m.query ? '' : 'disabled'}" style="width:3.2cqw;height:100%;border-radius:0;border:0;border-left:1px solid #c5c8cd;" type="button" data-action="search-clear">✕</button>
+              </div>
+              <div class="ex-card ex-search-list">${renderScrollBox('modal-media-search', rowsHtml)}</div>
+              <div style="display:flex;justify-content:center;gap:1.6cqw;">
+                <button class="ex-btn btn-grey" type="button" data-action="modal-close">CANCEL</button>
+                <button class="ex-btn btn-blue ${canDone ? '' : 'disabled'}" type="button" data-action="search-modal-done">DONE</button>
+              </div>
+            </div>
+          </div>
+          ${renderKeyboard(m.uppercase, true, true)}
+        </div>
+      `;
+    }
+
+    if (m.type === 'selectMediaLang') {
+      const langNames = ['Mandarin', 'English', 'Cantonese', 'Japanese', 'Korean'];
+      const rows = langNames.map((name) => {
+        const isSel = m.selectedLang === name;
+        return `
+          <div class="ex-row ${isSel ? 'selected' : ''}" data-sm-lang="${escHtml(name)}">
+            <span class="ex-row-title">${escHtml(name)}</span>
+          </div>
+        `;
+      }).join('');
+      return `
+        <div class="ex-modal-overlay">
+          <div class="ex-modal" style="width:27.5cqw;height:52cqh;">
+            <div class="ex-modal-header">SELECT A LANGUAGE</div>
+            <div class="ex-modal-body" style="padding:1.4cqh 1.6cqw;">
+              <div class="ex-card" style="flex:1;">${renderScrollBox('modal-sm-lang', rows)}</div>
+            </div>
+            <div class="ex-modal-footer">
+              <button class="ex-btn btn-grey" type="button" data-action="modal-close">CANCEL</button>
+              <button class="ex-btn btn-blue" type="button" data-action="sm-send-confirm">OK</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     if (m.type === 'closeFlightConfirm') {
       return `
         <div class="ex-modal-overlay">
@@ -2661,6 +2885,8 @@
       state.seats.controlsValues.volume = absPct !== null ? clamp(absPct) : clamp(state.seats.controlsValues.volume + delta);
     } else if (kind === 'seatBright') {
       state.seats.controlsValues.brightness = absPct !== null ? clamp(absPct) : clamp(state.seats.controlsValues.brightness + delta);
+    } else if (kind === 'ct') {
+      state.pa.ctVol = absPct !== null ? clamp(absPct) : clamp(state.pa.ctVol + delta);
     }
   }
 
@@ -2699,7 +2925,7 @@
 
   function handleVirtualKey(key) {
     if (key === 'SHIFT') {
-      if (state.modal && state.modal.type === 'kbdInput') {
+      if (state.modal && (state.modal.type === 'kbdInput' || state.modal.type === 'mediaSearch')) {
         state.modal.uppercase = !state.modal.uppercase;
       } else {
         state.preflight.capsLock = !state.preflight.capsLock;
@@ -2711,7 +2937,23 @@
       return;
     }
 
-    // 0. 通用屏幕键盘输入弹窗（座位号 / 标题）
+    // 0. 通用屏幕键盘输入弹窗（座位号 / 标题 / 媒体搜索）
+    if (state.modal && state.modal.type === 'mediaSearch') {
+      if (key === 'BACKSPACE') {
+        state.modal.query = state.modal.query.slice(0, -1);
+      } else if (key === 'ENTER') {
+        const picked = (state.modal.selectedTitle || state.modal.query || '').trim();
+        if (picked) {
+          if (state.modal.targetKey === 'smTitle') state.seats.sendMediaTitle = picked;
+          else if (state.modal.targetKey === 'pbTitle') state.seats.parentalTitle = picked;
+          state.modal = null;
+        }
+      } else {
+        state.modal.query += key;
+      }
+      render();
+      return;
+    }
     if (state.modal && state.modal.type === 'kbdInput') {
       if (key === 'BACKSPACE') {
         state.modal.text = state.modal.text.slice(0, -1);
@@ -2983,16 +3225,11 @@
       return;
     }
     const presetRow = target.closest('[data-preset-route]');
-    if (presetRow) {
+    if (presetRow && !target.closest('[data-action]')) {
       playTouchBeep();
-      const r = PRESET_ROUTES[Number(presetRow.dataset.presetRoute)];
-      if (r) {
-        state.preflight.flightNo = r.flight;
-        state.preflight.origin = r.origin;
-        state.preflight.dest = r.dest;
-        addLog(`选择预设航线：${r.flight} (${r.origin}-${r.dest})`);
-        render();
-      }
+      const idx = Number(presetRow.dataset.presetRoute);
+      state.preflight.selectedRouteIdx = state.preflight.selectedRouteIdx === idx ? null : idx;
+      render();
       return;
     }
 
@@ -3063,8 +3300,9 @@
       const on = monMaster.dataset.monitorsMaster === 'on';
       state.system.monitorsMaster = on;
       state.system.monitors = state.system.monitors.map((_, i) => {
+        const isDis = Boolean(state.system.disabledMonitors && state.system.disabledMonitors[i]);
         const isBroken = Boolean(state.system.brokenMonitors && state.system.brokenMonitors[i]);
-        return on ? (isBroken ? 'disabled' : 'on') : 'off';
+        return (isDis || isBroken) ? 'disabled' : (on ? 'on' : 'off');
       });
       state.system.monitorsExpanded = false;
       state.system.monitorSelectedIdx = null;
@@ -3077,10 +3315,19 @@
       playTouchBeep();
       const [idxStr, val] = monSet.dataset.monitorSet.split(':');
       const idx = Number(idxStr);
-      const isBroken = Boolean(state.system.brokenMonitors && state.system.brokenMonitors[idx]);
-      if (val === 'on') {
-        state.system.monitors[idx] = isBroken ? 'disabled' : 'on';
-        addLog(`头顶屏幕 #${idx + 1} 设为 ON${isBroken ? ' (故障 DISABLED)' : ''}`);
+      if (val === 'disable') {
+        state.system.disabledMonitors[idx] = true;
+        state.system.monitors[idx] = 'disabled';
+        addLog(`头顶屏幕 #${idx + 1} 设为 DISABLED`);
+      } else if (val === 'enable') {
+        state.system.disabledMonitors[idx] = false;
+        state.system.brokenMonitors[idx] = false;
+        state.system.monitors[idx] = state.system.monitorsMaster ? 'on' : 'off';
+        addLog(`头顶屏幕 #${idx + 1} 解除 DISABLED -> ${state.system.monitors[idx].toUpperCase()}`);
+      } else if (val === 'on') {
+        const isDis = Boolean(state.system.disabledMonitors && state.system.disabledMonitors[idx]);
+        state.system.monitors[idx] = isDis ? 'disabled' : 'on';
+        addLog(`头顶屏幕 #${idx + 1} 设为 ON${isDis ? ' (DISABLED)' : ''}`);
       } else {
         state.system.monitors[idx] = 'off';
         addLog(`头顶屏幕 #${idx + 1} 设为 OFF`);
@@ -3245,18 +3492,85 @@
       return;
     }
 
-    // 通用选座弹窗触发
+    // 通用选座与媒体检索弹窗触发
     const openKbd = target.closest('[data-open-kbd]');
     if (openKbd) {
       playTouchBeep();
       const targetKey = openKbd.dataset.openKbd;
       if (targetKey === 'smTitle') {
-        state.modal = { type: 'kbdInput', title: 'ENTER TITLE', targetKey, text: state.seats.sendMediaTitle, uppercase: false, isSeat: false };
+        state.modal = { type: 'mediaSearch', targetKey, query: '', selectedTitle: state.seats.sendMediaTitle, uppercase: false };
       } else if (targetKey === 'pbTitle') {
-        state.modal = { type: 'kbdInput', title: 'ENTER TITLE', targetKey, text: state.seats.parentalTitle, uppercase: false, isSeat: false };
+        state.modal = { type: 'mediaSearch', targetKey, query: '', selectedTitle: state.seats.parentalTitle, uppercase: false };
       } else if (targetKey.startsWith('seat:')) {
         const seatKey = targetKey.slice(5);
         state.modal = { type: 'kbdInput', title: 'ENTER SEAT NUMBER(S)', targetKey, text: getSeatTargetValue(seatKey), uppercase: true, isSeat: true };
+      }
+      render();
+      return;
+    }
+    const searchPick = target.closest('[data-search-pick]');
+    if (searchPick && state.modal && state.modal.type === 'mediaSearch') {
+      playTouchBeep();
+      state.modal.selectedTitle = searchPick.dataset.searchPick;
+      render();
+      return;
+    }
+    const modalZone = target.closest('[data-modal-zone]');
+    if (modalZone && state.modal && state.modal.type === 'selectZone') {
+      playTouchBeep();
+      const z = modalZone.dataset.modalZone;
+      state.modal.zones[z] = !state.modal.zones[z];
+      render();
+      return;
+    }
+    const smLangPick = target.closest('[data-sm-lang]');
+    if (smLangPick && state.modal && state.modal.type === 'selectMediaLang') {
+      playTouchBeep();
+      state.modal.selectedLang = smLangPick.dataset.smLang;
+      render();
+      return;
+    }
+    const warnResetBtn = target.closest('[data-warn-reset]');
+    if (warnResetBtn) {
+      playTouchBeep();
+      const wIdx = Number(warnResetBtn.dataset.warnReset);
+      const seatRaw = state.system.seatWarnings[wIdx] || '';
+      const seatId = seatRaw.split(/\s+/)[0] || seatRaw;
+      if (seatId) {
+        state.modal = { type: 'confirmReset', seat: seatId, resetType: 'QUICK', dropdownOpen: false };
+        render();
+      }
+      return;
+    }
+    const warnDetBtn = target.closest('[data-warn-details]');
+    if (warnDetBtn) {
+      playTouchBeep();
+      const wIdx = Number(warnDetBtn.dataset.warnDetails);
+      const wText = state.system.seatWarnings[wIdx] || 'Seat Warning';
+      state.modal = { type: 'alert', title: 'SEAT WARNING DETAILS', message: `${wText} — In-seat display unit communication timeout. Recommend QUICK or FULL reset.` };
+      render();
+      return;
+    }
+    const warnSel = target.closest('[data-warn-select]');
+    if (warnSel) {
+      playTouchBeep();
+      const idx = Number(warnSel.dataset.warnSelect);
+      state.system.seatWarningSelected = state.system.seatWarningSelected === idx ? null : idx;
+      render();
+      return;
+    }
+    const resetResolveBtn = target.closest('[data-reset-resolve]');
+    if (resetResolveBtn) {
+      playTouchBeep();
+      const [idxStr, ans] = resetResolveBtn.dataset.resetResolve.split(':');
+      const idx = Number(idxStr);
+      const item = state.seats.resetList[idx];
+      if (!item) return;
+      if (ans === 'yes') {
+        state.seats.resetList.splice(idx, 1);
+        addLog(`座椅重置已确认完成：${item.seat}`);
+      } else {
+        state.modal = { type: 'confirmReset', seat: item.seat, resetType: 'FULL', dropdownOpen: false, replaceIdx: idx };
       }
       render();
       return;
@@ -3518,8 +3832,20 @@
         state.preflight.flightNo = '';
         state.preflight.origin = '';
         state.preflight.dest = '';
+        state.preflight.selectedRouteIdx = null;
         state.preflight.activeField = 'flightNo';
         break;
+      case 'pf-select-route': {
+        const r = PRESET_ROUTES[state.preflight.selectedRouteIdx];
+        if (r) {
+          state.preflight.flightNo = r.flight;
+          state.preflight.origin = r.origin;
+          state.preflight.dest = r.dest;
+          state.preflight.selectedRouteIdx = null;
+          addLog(`选择预设航线：${r.flight} (${r.origin}-${r.dest})`);
+        }
+        break;
+      }
       case 'pf-open':
         startOpenFlight();
         return;
@@ -3606,6 +3932,39 @@
       case 'toggle-speaker-expand':
         state.pa.videoSpeakerExpanded = !state.pa.videoSpeakerExpanded;
         break;
+      case 'videopa-preview': {
+        const title = state.pa.videoSelected;
+        if (!title) break;
+        const meta = getVideoPaMeta(title);
+        state.modal = { type: 'previewMedia', title, hasPreviewImg: meta.hasPreviewImg, imgSrc: './assets/video-pa-preview.jpg' };
+        break;
+      }
+      case 'videopa-assign': {
+        const title = state.pa.videoSelected;
+        if (!title) break;
+        state.modal = { type: 'selectZone', title, zones: { BC: true, EC: true } };
+        break;
+      }
+      case 'videopa-assign-ok': {
+        if (!state.modal || state.modal.type !== 'selectZone') break;
+        const title = state.modal.title;
+        const zoneList = [state.modal.zones.BC && 'BC', state.modal.zones.EC && 'EC'].filter(Boolean);
+        if (!zoneList.length) break;
+        const meta = getVideoPaMeta(title);
+        stopAllMedia();
+        state.pa.videoPlaying = {
+          title,
+          zones: zoneList.join(', '),
+          lang: meta.lang,
+          totalSec: meta.totalSec,
+          remainingSec: meta.totalSec,
+          hasPreviewImg: meta.hasPreviewImg,
+        };
+        state.pa.videoSelected = null;
+        state.modal = null;
+        addLog(`播放 Video PA：${title} (${zoneList.join(', ')})`);
+        break;
+      }
       case 'videopa-play': {
         const title = state.pa.videoSelected;
         if (!title) break;
@@ -3613,6 +3972,7 @@
         stopAllMedia();
         state.pa.videoPlaying = {
           title,
+          zones: 'BC, EC',
           lang: meta.lang,
           totalSec: meta.totalSec,
           remainingSec: meta.totalSec,
@@ -3624,6 +3984,26 @@
       }
       case 'videopa-stop':
         state.pa.videoPlaying = null;
+        break;
+      case 'overhead-preview': {
+        const title = state.pa.overheadSelected;
+        if (!title) break;
+        state.modal = { type: 'previewMedia', title, hasPreviewImg: title === '1.0 Map', imgSrc: './assets/map-preview.jpg' };
+        break;
+      }
+      case 'overhead-assign': {
+        const title = state.pa.overheadSelected;
+        if (!title) break;
+        state.modal = { type: 'assignOverhead', title };
+        break;
+      }
+      case 'overhead-assign-ok':
+        if (state.modal && state.modal.type === 'assignOverhead') {
+          state.pa.overheadPlaying = state.modal.title;
+          state.pa.overheadSelected = null;
+          state.modal = null;
+          addLog(`切换头顶视频：${state.pa.overheadPlaying}`);
+        }
         break;
       case 'overhead-play':
         state.pa.overheadPlaying = state.pa.overheadSelected;
@@ -3679,6 +4059,19 @@
       case 'kbd-clear':
         if (state.modal && state.modal.type === 'kbdInput') state.modal.text = '';
         break;
+      case 'search-clear':
+        if (state.modal && state.modal.type === 'mediaSearch') state.modal.query = '';
+        break;
+      case 'search-modal-done':
+        if (state.modal && state.modal.type === 'mediaSearch') {
+          const picked = (state.modal.selectedTitle || state.modal.query || '').trim();
+          if (picked) {
+            if (state.modal.targetKey === 'smTitle') state.seats.sendMediaTitle = picked;
+            else if (state.modal.targetKey === 'pbTitle') state.seats.parentalTitle = picked;
+          }
+          state.modal = null;
+        }
+        break;
       case 'kbd-ok':
         commitKbdModal();
         break;
@@ -3731,14 +4124,20 @@
         break;
       case 'reset-confirm-ok':
         if (state.modal && state.modal.type === 'confirmReset') {
-          const sec = state.modal.resetType === 'FULL' ? 300 : 180;
-          state.seats.resetList.unshift({
+          const sec = state.modal.resetType === 'FULL' ? 300 : 60;
+          const entry = {
             seat: state.modal.seat,
             timeStr: nowHHMM(),
             type: state.modal.resetType,
             remainingSec: sec,
             totalSec: sec,
-          });
+            status: 'running',
+          };
+          if (typeof state.modal.replaceIdx === 'number' && state.seats.resetList[state.modal.replaceIdx]) {
+            state.seats.resetList[state.modal.replaceIdx] = entry;
+          } else {
+            state.seats.resetList.unshift(entry);
+          }
           addLog(`启动座椅重置：${state.modal.seat} (${state.modal.resetType})`);
           state.seats.resetInput = '';
           state.modal = null;
@@ -3752,18 +4151,24 @@
         state.seats.sendMediaTitle = '';
         break;
       case 'sm-preview':
-        state.modal = { type: 'alert', title: 'PREVIEW MEDIA', message: `Previewing media: ${state.seats.sendMediaTitle}` };
+        state.modal = { type: 'previewMedia', title: state.seats.sendMediaTitle, hasPreviewImg: false };
         break;
-      case 'sm-send': {
+      case 'sm-send':
+        state.modal = { type: 'selectMediaLang', selectedLang: 'Mandarin' };
+        break;
+      case 'sm-send-confirm': {
+        if (!state.modal || state.modal.type !== 'selectMediaLang') break;
         const targetStr = state.seats.sendMediaMode === 'zone'
           ? [state.seats.sendMediaZones.BC && 'BC', state.seats.sendMediaZones.EC && 'EC'].filter(Boolean).join(',')
           : state.seats.sendMediaSeat.trim();
+        const lang = state.modal.selectedLang || 'Mandarin';
         state.seats.sentMedia.unshift({
-          title: state.seats.sendMediaTitle.trim(),
+          title: `${state.seats.sendMediaTitle.trim()} (${lang})`,
           target: targetStr,
           time: nowHHMM(),
         });
-        addLog(`推送媒体 [${state.seats.sendMediaTitle.trim()}] -> ${targetStr}`);
+        state.modal = null;
+        addLog(`推送媒体 [${state.seats.sendMediaTitle.trim()} / ${lang}] -> ${targetStr}`);
         break;
       }
       case 'pb-toggle-dropdown':
@@ -3784,7 +4189,8 @@
         state.modal = { type: 'alert', title: 'SEAT SWAP', message: `Seat swap prepared for seat(s): ${state.seats.controlsSeat.trim()}` };
         break;
       case 'dash-run-task': {
-        const t = FLIGHT_TASK_LIST[state.dashboard.selectedTaskIdx];
+        const idx = state.dashboard.selectedTaskIdx;
+        const t = FLIGHT_TASK_LIST[idx];
         if (t) {
           if (t.action === 'bgm') {
             stopAllMedia();
@@ -3798,8 +4204,19 @@
           } else if (t.action === 'ife') {
             state.system.ifeAvodOn = t.val;
           }
+          state.dashboard.skippedTasks = state.dashboard.skippedTasks.filter((i) => i !== idx);
+          state.dashboard.selectedTaskIdx = null;
           addLog(`仪表盘执行任务：${t.title}`);
         }
+        break;
+      }
+      case 'dash-skip-task': {
+        const idx = state.dashboard.selectedTaskIdx;
+        if (typeof idx === 'number' && !state.dashboard.skippedTasks.includes(idx)) {
+          state.dashboard.skippedTasks.push(idx);
+          addLog(`仪表盘跳过任务：${FLIGHT_TASK_LIST[idx]?.title || idx}`);
+        }
+        state.dashboard.selectedTaskIdx = null;
         break;
       }
       case 'dash-go-status':
@@ -3831,7 +4248,9 @@
         state.preflight.flightNo = '-------';
         state.preflight.origin = '';
         state.preflight.dest = '';
-        addLog(`关闭航班 ${state.flight.number}，返回开航准备`);
+        state.preflight.selectedRouteIdx = null;
+        state.seats.blockedMedia = [];
+        addLog(`关闭航班 ${state.flight.number}，返回开航准备（已重置家长锁定）`);
         break;
       default:
         break;
@@ -3844,16 +4263,24 @@
     let changed = false;
     if (state.seats.resetList.length > 0) {
       for (let i = state.seats.resetList.length - 1; i >= 0; i -= 1) {
-        state.seats.resetList[i].remainingSec -= 1;
-        if (state.seats.resetList[i].remainingSec <= 0) {
-          const doneSeat = state.seats.resetList[i].seat;
-          state.seats.resetList.splice(i, 1);
-          addLog(`座椅重置完成：${doneSeat}`);
+        const item = state.seats.resetList[i];
+        if (item.status && item.status !== 'running') continue;
+        item.remainingSec -= 1;
+        if (item.remainingSec <= 0) {
+          item.remainingSec = 0;
+          if (item.type === 'QUICK') {
+            item.status = 'prompt';
+            addLog(`座椅快速重置完成，待确认：${item.seat}`);
+          } else {
+            item.status = 'done';
+            addLog(`座椅完全重置完成：${item.seat}`);
+          }
           changed = true;
         }
       }
       if (!changed && state.mode === 'main' && state.mainTab === 'seats' && state.subTab.seats === 'reset') {
         state.seats.resetList.forEach((r) => {
+          if (r.status && r.status !== 'running') return;
           const row = el.lcdScreen.querySelector(`.reset-table-row[data-reset-seat="${r.seat}"]`);
           if (row) {
             const pct = r.totalSec > 0 ? Math.min(100, Math.round(((r.totalSec - r.remainingSec) / r.totalSec) * 100)) : 0;
@@ -4008,7 +4435,12 @@
       state.system.pedSelectedSeat = null;
       state.system.monitorsMaster = true;
       state.system.monitors = ['on', 'on', 'on', 'on', 'on', 'disabled'];
+      state.system.brokenMonitors = [false, false, false, false, false, true];
+      state.system.disabledMonitors = [false, false, false, false, false, true];
       state.system.monitorSelectedIdx = null;
+      state.system.seatWarningSelected = null;
+      state.dashboard.skippedTasks = [];
+      state.preflight.selectedRouteIdx = null;
       state.connectivity.comLinkConnected = true;
       state.connectivity.wifiOn = true;
       state.connectivity.paxAccessOn = true;
