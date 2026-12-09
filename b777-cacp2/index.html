@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="B777 CACP-2" />
+  <meta name="theme-color" content="#111317" />
+  <link rel="manifest" href="manifest.json" />
+  <title>B777 CACP-2 乘务员面板 1:1 数字仿真（开发中）</title>
+  <link rel="stylesheet" href="styles.css?v=d9caa3ac" />
+  <style id="portal-nav-style">
+    .floating-controls { justify-content: flex-start; }
+    .floating-right-group { margin-left: auto; }
+    .portal-nav-left { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .portal-nav-left .pill-btn { text-decoration: none; }
+  </style>
+  <script src="../auth-guard.js"></script>
+</head>
+<body>
+  <script>if (window.CabinPortalAuth) window.CabinPortalAuth.enforceSubpage('b777-cacp2');</script>
+  <div class="app-shell">
+    <!-- 顶部极简控制条（不遮挡面板本体） -->
+    <div class="floating-controls">
+      <nav class="portal-nav-left" aria-label="页面导航">
+  <a href="../#home" class="pill-btn">返回首页</a>
+  <a href="../#fap" class="pill-btn">返回上级</a>
+</nav>
+      <div class="floating-right-group">
+        <span class="pill-btn" style="border-color:rgba(245,158,11,0.5);color:#fcd34d;background:rgba(120,53,15,0.45);cursor:default;">开发中</span>
+        <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
+        <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
+          <span class="pill-dot active"></span> 音效: 开
+        </button>
+      </div>
+    </div>
+
+    <!-- 主面板舞台：1:1 矢量复刻 Boeing 777-300ER CACP-2 硬件与屏幕 -->
+    <main class="stage">
+      <div id="cacp-unit" class="cacp-unit" aria-label="Boeing 777 Cabin Area Control Panel CACP-2">
+        <!-- 顶部 38 槽散热百叶 -->
+        <div id="bezel-louvers" class="bezel-louvers" aria-hidden="true"></div>
+
+        <!-- 外圈圆角斜切凹槽 -->
+        <div class="bezel-recess" aria-hidden="true">
+          <div class="bezel-slope bezel-slope-top"></div>
+          <div class="bezel-slope bezel-slope-right"></div>
+          <div class="bezel-slope bezel-slope-bottom"></div>
+          <div class="bezel-slope bezel-slope-left"></div>
+          <div class="bezel-inner-plate"></div>
+        </div>
+
+        <!-- 黑色磨砂 LCD 内框 -->
+        <div class="lcd-black-frame" aria-hidden="true"></div>
+
+        <!-- 有效 4:3 LCD 显示区（逻辑基准 640x480） -->
+        <div id="lcd-screen" class="lcd-screen">
+          <div id="lcd-brightness-layer" class="lcd-brightness-layer">
+            <header id="lcd-header" class="lcd-header"></header>
+            <div id="lcd-canvas" class="lcd-canvas"></div>
+            <footer id="lcd-footer" class="lcd-footer"></footer>
+            <div id="lcd-modal-layer" class="lcd-modal-layer hidden"></div>
+          </div>
+
+          <!-- 30 秒无操作自动息屏纯黑层（轻触任意处唤醒，不穿透） -->
+          <div id="lcd-blank-overlay" class="lcd-blank-overlay hidden" role="button" aria-label="轻触唤醒屏幕"></div>
+        </div>
+
+        <!-- 右侧环境光传感器圆点 -->
+        <div class="ambient-sensor" aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <!-- 学员操作说明弹窗 -->
+    <div id="guide-modal-overlay" class="guide-modal-overlay hidden" aria-hidden="true">
+      <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="guide-modal-header">
+          <div>
+            <h2 id="guide-modal-title">B777-300ER CACP-2 客舱区域控制面板操作说明</h2>
+            <p class="guide-modal-sub">5L/5R 经济舱控制面板（CACP-2）快速操作指南</p>
+          </div>
+          <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="guide-modal-body">
+          <div class="guide-section">
+            <h3>一、面板基本操作</h3>
+            <ul>
+              <li><strong>主菜单与超控</strong>：主菜单包含 7 个功能入口；右上角 <code>PANEL OVERRIDE</code> 按下变绿后，可在灯光、阅读灯、呼叫、提示音与 PA 音量页切换全舱 <code>OVERRIDE</code> 越权控制。</li>
+              <li><strong>30 秒自动息屏</strong>：无操作 30 秒后屏幕自动熄灭以防夜间眩光，轻触屏幕任意位置即可唤醒。</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h3>二、核心功能操作</h3>
+            <ul>
+              <li><strong>CABIN LIGHTING</strong>：选定情景后点 <code>START SCENE</code> 开始倒计时；可点 <code>HOLD SCENE</code>（变绿暂停）与 <code>RESUME SCENE</code> 恢复。</li>
+              <li><strong>ENTRY WAY &amp; CROSS AISLE / READING LIGHTS</strong>：Cross Aisle 支持 <code>OFF / DIM / BRIGHT</code>；阅读灯 <code>NORMAL</code> 常绿，点 <code>ON / OFF</code> 瞬时全开或全关后恢复 <code>NORMAL</code>。</li>
+              <li><strong>SERVICE CALL &amp; SEAT CHIME</strong>：<code>AREA RESET</code> 仅清除当前区域座椅呼叫（洗手间呼叫需在门外复位）。座椅消音须<strong>先选排号（31–74）再选座号</strong>。</li>
+              <li><strong>CABIN TEMPERATURE</strong>：可查控全舱 6 个温区（步进 1°C，受驾驶舱基准 ±6°C 及 18–29°C 限制），<code>AREA RESET</code> 恢复基准。</li>
+              <li><strong>DISPLAY CONTROLS</strong>：<code>DIM / BRIGHT</code> 调光；<code>PANEL LOCKOUT</code> 点 <code>READY</code> 启动 30 秒清洁锁屏倒计时。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=6048b03e"></script>
+</body>
+</html>

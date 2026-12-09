@@ -1,0 +1,10 @@
+{
+  "name": "B777 CACP-2 乘务员面板 1:1 数字仿真（开发中）",
+  "short_name": "B777 CACP-2",
+  "description": "波音 B777-300ER 客舱区域控制面板（CACP-2）1:1 数字仿真（开发中体验版）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111317",
+  "theme_color": "#111317"
+}
