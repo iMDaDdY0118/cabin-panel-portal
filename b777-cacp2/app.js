@@ -100,8 +100,8 @@
 
   const INITIAL_WASTE_TANKS = [
     { id: 'WASTE TANK 1', bars: 10, lavs: ['LAV 2F-1R', 'LAV 3F-1R', 'LAV 3F-RC', 'LAV 5A-1R'] },
-    { id: 'WASTE TANK 2', bars: 6, lavs: ['LAV 2F-1L', 'LAV 3F-LC'] },
-    { id: 'WASTE TANK 3', bars: 8, lavs: ['LAV 1F-2L', 'LAV 3F-1L', 'LAV 5A-1L', 'LAV 5F-RC'] },
+    { id: 'WASTE TANK 2', bars: 4, lavs: ['LAV 2F-1L', 'LAV 3F-LC'] },
+    { id: 'WASTE TANK 3', bars: 14, lavs: ['LAV 1F-2L', 'LAV 3F-1L', 'LAV 5A-1L', 'LAV 5F-RC'] },
   ];
 
   const FAULT_PRIORITY = [
