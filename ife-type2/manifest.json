@@ -1,7 +1,7 @@
 {
-  "name": "MAS 主面板 1:1 数字仿真",
+  "name": "MAS 主面板 1:1 数字仿真（开发中）",
   "short_name": "MAS CMT",
-  "description": "适用于部分 A330 系列：MAS 乘务员娱乐控制终端 1:1 纯矢量数字仿真，支持客舱公屏收放与 DONICA 免密联动",
+  "description": "适用于部分 A330 系列：MAS 乘务员娱乐控制终端 1:1 纯矢量数字仿真，支持客舱公屏收放与 DONICA 免密联动（开发中体验版）",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
