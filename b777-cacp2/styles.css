@@ -252,19 +252,20 @@ body {
 
 .lcd-recess-aperture {
   position: absolute;
-  left: 8.6%;
-  width: 80.4%;
-  top: 6.8%;
-  height: 86.4%;
-  border-radius: 0.7cqw;
-  border-top: 0.9cqw solid #5a3c26;
-  border-left: 0.75cqw solid #6d4a30;
-  border-right: 0.75cqw solid #855c3e;
-  border-bottom: 0.9cqw solid #c29a7a;
+  left: 8.9%;
+  width: 79.8%;
+  top: 6.708%;
+  height: 86.585%;
+  border-radius: 0.85cqw;
+  border-top: 0.9cqw solid #563822;
+  border-left: 0.9cqw solid #6b482e;
+  border-right: 0.9cqw solid #845b3d;
+  border-bottom: 0.9cqw solid #c59d7d;
+  background: #0c0d0f;
   box-shadow:
-    0 0.15cqw 0.3cqw rgba(255, 232, 210, 0.25),
-    inset 0 0.35cqw 0.7cqw rgba(0, 0, 0, 0.65);
-  pointer-events: none;
+    0 0.18cqw 0.35cqw rgba(255, 232, 210, 0.28),
+    0 -0.12cqw 0.25cqw rgba(38, 20, 8, 0.38);
+  overflow: hidden;
 }
 
 .ambient-sensor {
@@ -282,17 +283,14 @@ body {
   pointer-events: none;
 }
 
-/* 有效 4:3 LCD 显示区（内嵌于外壳之下，无黑边） */
+/* 有效 4:3 LCD 显示区（严丝合缝嵌于外壳内框之下，无黑边） */
 .lcd-screen {
-  position: absolute;
-  left: 9.8%;
-  width: 78.0%;
-  top: 8.0%;
-  height: 84.0%;
+  position: relative;
+  width: 100%;
+  height: 100%;
   container-type: size;
   background: #0c0d0f;
   border: none;
-  box-shadow: 0 0 0 0.14cqw rgba(28, 17, 10, 0.8);
   overflow: hidden;
   color: var(--lcd-text);
   font-family: var(--font-ui);
@@ -305,10 +303,11 @@ body {
   pointer-events: none;
   z-index: 60;
   box-shadow:
-    inset 0 1.4cqw 2.1cqw rgba(0, 0, 0, 0.42),
-    inset 1.0cqw 0 1.5cqw rgba(0, 0, 0, 0.28),
-    inset -0.8cqw 0 1.2cqw rgba(0, 0, 0, 0.22),
-    inset 0 -0.6cqw 1.0cqw rgba(0, 0, 0, 0.18);
+    inset 0 0 0 0.18cqw rgba(15, 9, 5, 0.88),
+    inset 0 1.45cqw 2.0cqw -0.2cqw rgba(0, 0, 0, 0.48),
+    inset 1.1cqw 0 1.5cqw -0.2cqw rgba(0, 0, 0, 0.30),
+    inset -0.95cqw 0 1.35cqw -0.2cqw rgba(0, 0, 0, 0.25),
+    inset 0 -0.65cqw 1.05cqw -0.2cqw rgba(0, 0, 0, 0.20);
 }
 
 .lcd-brightness-layer {

@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>B777 CSCP / CACP 乘务员面板 1:1 数字仿真</title>
-  <link rel="stylesheet" href="styles.css?v=085a97e5" />
+  <link rel="stylesheet" href="styles.css?v=1756d2dc" />
   <style id="portal-nav-style">
     .floating-controls { justify-content: flex-start; }
     .floating-right-group { margin-left: auto; }
@@ -43,20 +43,20 @@
     <!-- 主面板舞台：1:1 矢量复刻 Boeing 777-300ER 面板内框与屏幕 -->
     <main class="stage">
       <div id="cacp-unit" class="cacp-unit" aria-label="Boeing 777 Cabin Control Panel">
-        <!-- 外壳内凹斜切开口（外壳平面高于液晶屏平面） -->
-        <div class="lcd-recess-aperture" aria-hidden="true"></div>
+        <!-- 外壳内凹斜切开口（外壳平面高于液晶屏平面，LCD 严丝合缝嵌于内框之中） -->
+        <div class="lcd-recess-aperture">
+          <!-- 有效 4:3 LCD 显示区（逻辑基准 640x480） -->
+          <div id="lcd-screen" class="lcd-screen">
+            <div id="lcd-brightness-layer" class="lcd-brightness-layer">
+              <header id="lcd-header" class="lcd-header"></header>
+              <div id="lcd-canvas" class="lcd-canvas"></div>
+              <footer id="lcd-footer" class="lcd-footer"></footer>
+              <div id="lcd-modal-layer" class="lcd-modal-layer hidden"></div>
+            </div>
 
-        <!-- 有效 4:3 LCD 显示区（逻辑基准 640x480） -->
-        <div id="lcd-screen" class="lcd-screen">
-          <div id="lcd-brightness-layer" class="lcd-brightness-layer">
-            <header id="lcd-header" class="lcd-header"></header>
-            <div id="lcd-canvas" class="lcd-canvas"></div>
-            <footer id="lcd-footer" class="lcd-footer"></footer>
-            <div id="lcd-modal-layer" class="lcd-modal-layer hidden"></div>
+            <!-- 30 秒无操作自动息屏纯黑层（轻触任意处唤醒，不穿透） -->
+            <div id="lcd-blank-overlay" class="lcd-blank-overlay hidden" role="button" aria-label="轻触唤醒屏幕"></div>
           </div>
-
-          <!-- 30 秒无操作自动息屏纯黑层（轻触任意处唤醒，不穿透） -->
-          <div id="lcd-blank-overlay" class="lcd-blank-overlay hidden" role="button" aria-label="轻触唤醒屏幕"></div>
         </div>
 
         <!-- 右侧环境光传感器圆点 -->
