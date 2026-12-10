@@ -2,62 +2,130 @@
   'use strict';
 
   const PANEL_CONFIGS = {
-    cacp2: {
-      id: 'cacp2',
-      label: 'CACP-2',
-      location: '5L/5R',
-      cabinName: 'ECONOMY CLASS',
-      defaultTempZoneIdx: 4,
-      controlledRows: { min: 31, max: 74, fwdMax: 42 },
+    cscp: {
+      id: 'cscp',
+      label: 'CSCP (1L)',
+      location: '1L',
+      drawerSub: 'B777-300ER CSCP (1L) 全舱主控面板',
+      hasTopLevelMenu: true,
+      hasOverride: false,
+      hasSpecialFunctions: true,
+      defaultPage: 'cscpRoot',
+      defaultTempZoneIdx: 0,
+      controlledRowCheck: (row) => (row >= 1 && row <= 2) || (row >= 6 && row <= 20) || (row >= 31 && row <= 74),
       lightingAreas: [
-        { id: 'all', name: 'ALL ECONOMY CLASS', segs: [true, true] },
-        { id: 'fwd', name: 'ECONOMY CLASS FWD', segs: [true, false] },
-        { id: 'aft', name: 'ECONOMY CLASS AFT', segs: [false, true] },
+        { id: 'first', name: 'FIRST CLASS', segs: [true, false, false, false, false, false], zones: ['first'] },
+        { id: 'bizFwd', name: 'BUSINESS CLASS FWD', segs: [false, true, false, false, false, false], zones: ['bizFwd'] },
+        { id: 'bizAft', name: 'BUSINESS CLASS AFT', segs: [false, false, true, false, false, false], zones: ['bizAft'] },
+        { id: 'econFwd', name: 'ECONOMY CLASS FWD', segs: [false, false, false, true, false, false], zones: ['econFwd'] },
+        { id: 'econAft', name: 'ECONOMY CLASS AFT', segs: [false, false, false, false, true, false], zones: ['econAft'] },
+        { id: 'dome2', name: 'DOOR 2 DOME LIGHT', segs: [false, false, false, false, false, true], zones: ['dome2'] },
+        { id: 'all', name: 'ALL AREAS', segs: [true, true, true, true, true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft', 'dome2'] },
       ],
-      overrideLightingArea: { id: 'override', name: 'CABIN LIGHTING OVERRIDE', segs: [true, true] },
+      overrideLightingArea: null,
       entryAreas: [
-        { id: 'door5', name: 'DOOR 5 CROSS AISLE', isCrossAisle: true, segs: [true] },
+        { id: 'door1l', name: 'DOOR 1L ENTRY LIGHT', isCrossAisle: false, segs: [true, false, false, false], keys: ['door1l'] },
+        { id: 'door2l', name: 'DOOR 2L ENTRY LIGHT', isCrossAisle: false, segs: [false, true, false, false], keys: ['door2l'] },
+        { id: 'door1ca', name: 'DOOR 1 CROSS AISLE', isCrossAisle: true, segs: [false, false, true, false], keys: ['door1ca'] },
+        { id: 'door5ca', name: 'DOOR 5 CROSS AISLE', isCrossAisle: true, segs: [false, false, false, true], keys: ['door5ca'] },
+        { id: 'allEntry', name: 'ALL ENTRY & CROSS AISLE', isCrossAisle: true, segs: [true, true, true, true], keys: ['door1l', 'door2l', 'door1ca', 'door5ca'] },
       ],
-      overrideEntryArea: { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: true, segs: [true] },
+      overrideEntryArea: null,
       readingAreas: [
-        { id: 'all', name: 'ALL ECONOMY CLASS', segs: [true, true] },
-        { id: 'fwd', name: 'ECONOMY CLASS FWD', segs: [true, false] },
-        { id: 'aft', name: 'ECONOMY CLASS AFT', segs: [false, true] },
+        { id: 'first', name: 'FIRST CLASS', segs: [true, false, false, false, false], zones: ['first'] },
+        { id: 'bizFwd', name: 'BUSINESS CLASS FWD', segs: [false, true, false, false, false], zones: ['bizFwd'] },
+        { id: 'bizAft', name: 'BUSINESS CLASS AFT', segs: [false, false, true, false, false], zones: ['bizAft'] },
+        { id: 'econFwd', name: 'ECONOMY CLASS FWD', segs: [false, false, false, true, false], zones: ['econFwd'] },
+        { id: 'econAft', name: 'ECONOMY CLASS AFT', segs: [false, false, false, false, true], zones: ['econAft'] },
+        { id: 'all', name: 'ALL AREAS', segs: [true, true, true, true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
       ],
-      overrideReadingArea: { id: 'override', name: 'READING LIGHTS OVERRIDE', segs: [true, true] },
+      overrideReadingArea: null,
       serviceAreas: [
-        { id: 'all', name: 'ALL ECONOMY CLASS', segs: [true, true] },
-        { id: 'fwd', name: 'ECONOMY CLASS FWD', segs: [true, false] },
-        { id: 'aft', name: 'ECONOMY CLASS AFT', segs: [false, true] },
+        { id: 'first', name: 'FIRST CLASS', segs: [true, false, false, false, false], zones: ['first'] },
+        { id: 'bizFwd', name: 'BUSINESS CLASS FWD', segs: [false, true, false, false, false], zones: ['bizFwd'] },
+        { id: 'bizAft', name: 'BUSINESS CLASS AFT', segs: [false, false, true, false, false], zones: ['bizAft'] },
+        { id: 'econFwd', name: 'ECONOMY CLASS FWD', segs: [false, false, false, true, false], zones: ['econFwd'] },
+        { id: 'econAft', name: 'ECONOMY CLASS AFT', segs: [false, false, false, false, true], zones: ['econAft'] },
+        { id: 'all', name: 'ALL AREAS', segs: [true, true, true, true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
       ],
-      overrideServiceArea: { id: 'override', name: 'SERVICE CALL OVERRIDE', segs: [true, true] },
-      overrideChimeArea: { id: 'override', name: 'AREA CHIME OVERRIDE', segs: [true, true] },
-      overridePaArea: { id: 'override', name: 'PA VOLUME OVERRIDE', segs: [true, true] },
+      overrideServiceArea: null,
+      overrideChimeArea: null,
+      overridePaArea: null,
     },
     cacp1: {
       id: 'cacp1',
-      label: 'CACP-1',
-      location: '1L/2L',
-      cabinName: 'FIRST / BUSINESS CLASS',
+      label: 'CACP (2L)',
+      location: '2L',
+      drawerSub: 'B777-300ER CACP (2L) 公务舱控制面板',
+      hasTopLevelMenu: false,
+      hasOverride: true,
+      hasSpecialFunctions: true,
+      defaultPage: 'main',
       defaultTempZoneIdx: 1,
-      controlledRows: { min: 1, max: 20, fwdMax: 7 },
-      lightingAreas: [{ id: 'all', name: 'ALL FIRST / BUSINESS', segs: [true, true] }],
-      entryAreas: [
-        { id: 'door1l', name: 'DOOR 1L ENTRY LIGHT', isCrossAisle: false, segs: [true] },
-        { id: 'door2l', name: 'DOOR 2L ENTRY LIGHT', isCrossAisle: false, segs: [true] },
+      controlledRowCheck: (row) => row >= 6 && row <= 20,
+      lightingAreas: [
+        { id: 'allBizDome', name: 'ALL BUSINESS CLASS & DOME LIGHT', segs: [true, true, true], zones: ['bizFwd', 'bizAft', 'dome2'] },
+        { id: 'bizFwd', name: 'BUSINESS CLASS FWD', segs: [true, false, false], zones: ['bizFwd'] },
+        { id: 'bizAft', name: 'BUSINESS CLASS AFT', segs: [false, true, false], zones: ['bizAft'] },
+        { id: 'dome2', name: 'DOOR 2 DOME LIGHT', segs: [false, false, true], zones: ['dome2'] },
       ],
+      overrideLightingArea: { id: 'override', name: 'CABIN LIGHTING OVERRIDE', segs: [true, true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft', 'dome2'] },
+      entryAreas: [
+        { id: 'door2l', name: 'DOOR 2L ENTRY LIGHT', isCrossAisle: false, segs: [true], keys: ['door2l'] },
+      ],
+      overrideEntryArea: { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: true, segs: [true], keys: ['door1l', 'door2l', 'door1ca', 'door5ca'] },
+      readingAreas: [
+        { id: 'allBiz', name: 'ALL BUSINESS CLASS', segs: [true, true], zones: ['bizFwd', 'bizAft'] },
+        { id: 'bizFwd', name: 'BUSINESS CLASS FWD', segs: [true, false], zones: ['bizFwd'] },
+        { id: 'bizAft', name: 'BUSINESS CLASS AFT', segs: [false, true], zones: ['bizAft'] },
+      ],
+      overrideReadingArea: { id: 'override', name: 'READING LIGHTS OVERRIDE', segs: [true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
+      serviceAreas: [
+        { id: 'allBiz', name: 'ALL BUSINESS CLASS', segs: [true, true], zones: ['bizFwd', 'bizAft'] },
+        { id: 'bizFwd', name: 'BUSINESS CLASS FWD', segs: [true, false], zones: ['bizFwd'] },
+        { id: 'bizAft', name: 'BUSINESS CLASS AFT', segs: [false, true], zones: ['bizAft'] },
+      ],
+      overrideServiceArea: { id: 'override', name: 'SERVICE CALL OVERRIDE', segs: [true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
+      overrideChimeArea: { id: 'override', name: 'AREA CHIME OVERRIDE', segs: [true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
+      overridePaArea: { id: 'override', name: 'PA VOLUME OVERRIDE', segs: [true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
     },
-    cscp: {
-      id: 'cscp',
-      label: 'CSCP',
-      location: '1L',
-      cabinName: 'ALL CABINS',
-      defaultTempZoneIdx: 0,
-      controlledRows: { min: 1, max: 74, fwdMax: 20 },
+    cacp2: {
+      id: 'cacp2',
+      label: 'CACP (5L)',
+      location: '5L',
+      drawerSub: 'B777-300ER CACP (5L) 经济舱控制面板',
+      hasTopLevelMenu: false,
+      hasOverride: true,
+      hasSpecialFunctions: false,
+      defaultPage: 'main',
+      defaultTempZoneIdx: 4,
+      controlledRowCheck: (row) => row >= 31 && row <= 74,
+      lightingAreas: [
+        { id: 'allEcon', name: 'ALL ECONOMY CLASS', segs: [true, true], zones: ['econFwd', 'econAft'] },
+        { id: 'econFwd', name: 'ECONOMY CLASS FWD', segs: [true, false], zones: ['econFwd'] },
+        { id: 'econAft', name: 'ECONOMY CLASS AFT', segs: [false, true], zones: ['econAft'] },
+      ],
+      overrideLightingArea: { id: 'override', name: 'CABIN LIGHTING OVERRIDE', segs: [true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft', 'dome2'] },
+      entryAreas: [
+        { id: 'door5ca', name: 'DOOR 5 CROSS AISLE', isCrossAisle: true, segs: [true], keys: ['door5ca'] },
+      ],
+      overrideEntryArea: { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: true, segs: [true], keys: ['door1l', 'door2l', 'door1ca', 'door5ca'] },
+      readingAreas: [
+        { id: 'allEcon', name: 'ALL ECONOMY CLASS', segs: [true, true], zones: ['econFwd', 'econAft'] },
+        { id: 'econFwd', name: 'ECONOMY CLASS FWD', segs: [true, false], zones: ['econFwd'] },
+        { id: 'econAft', name: 'ECONOMY CLASS AFT', segs: [false, true], zones: ['econAft'] },
+      ],
+      overrideReadingArea: { id: 'override', name: 'READING LIGHTS OVERRIDE', segs: [true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
+      serviceAreas: [
+        { id: 'allEcon', name: 'ALL ECONOMY CLASS', segs: [true, true], zones: ['econFwd', 'econAft'] },
+        { id: 'econFwd', name: 'ECONOMY CLASS FWD', segs: [true, false], zones: ['econFwd'] },
+        { id: 'econAft', name: 'ECONOMY CLASS AFT', segs: [false, true], zones: ['econAft'] },
+      ],
+      overrideServiceArea: { id: 'override', name: 'SERVICE CALL OVERRIDE', segs: [true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
+      overrideChimeArea: { id: 'override', name: 'AREA CHIME OVERRIDE', segs: [true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
+      overridePaArea: { id: 'override', name: 'PA VOLUME OVERRIDE', segs: [true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'] },
     },
   };
-
-  const ACTIVE_CONFIG = PANEL_CONFIGS.cacp2;
 
   const LIGHTING_SCENES = [
     { name: 'BOARDING / DEBOARDING', sec: 10 },
@@ -135,6 +203,28 @@
     return `<svg class="tri-svg" viewBox="0 0 20 20"><polygon points="${pts}" fill="#141414"/></svg>`;
   }
 
+  function createPanelState(panelId) {
+    const cfg = PANEL_CONFIGS[panelId];
+    return {
+      page: cfg.defaultPage,
+      panelOverride: false,
+      brightnessLevel: 3,
+      lockoutSeconds: 0,
+      lightingAreaId: cfg.lightingAreas[0].id,
+      lightingScrollTop: 0,
+      selectedSceneIdx: -1,
+      entryAreaId: cfg.entryAreas[0].id,
+      readingAreaId: cfg.readingAreas[0].id,
+      serviceAreaId: cfg.serviceAreas[0].id,
+      chimeAreaId: cfg.serviceAreas[0].id,
+      paAreaId: cfg.serviceAreas[0].id,
+      tempZoneIdx: cfg.defaultTempZoneIdx,
+      seatChimeRow: '',
+      seatChimeSeats: [],
+      selectedDisabledIdx: -1,
+    };
+  }
+
   function createDefaultState() {
     const lavStatuses = {};
     INITIAL_WASTE_TANKS.forEach((t) => t.lavs.forEach((l) => { lavStatuses[l] = 'VACANT'; }));
@@ -142,41 +232,40 @@
     const doorsLocked = {};
     DOOR_ORDER.forEach((d) => { doorsLocked[d] = d !== '2L'; });
 
+    const newScene = () => ({ scene: 'HIGH', remaining: 0, running: false, held: false });
+
     return {
-      page: 'main',
+      activePanelId: 'cscp',
+      panels: {
+        cscp: createPanelState('cscp'),
+        cacp1: createPanelState('cacp1'),
+        cacp2: createPanelState('cacp2'),
+      },
       soundOn: true,
       autoBlankEnabled: true,
       isBlanked: false,
-      panelOverride: false,
-      brightnessLevel: 3,
-      lockoutSeconds: 0,
-      lightingAreaId: 'all',
-      lightingScrollTop: 0,
-      selectedSceneIdx: -1,
       zoneScenes: {
-        fwd: { scene: 'HIGH', remaining: 0, running: false, held: false },
-        aft: { scene: 'HIGH', remaining: 0, running: false, held: false },
+        first: newScene(),
+        bizFwd: newScene(),
+        bizAft: newScene(),
+        econFwd: newScene(),
+        econAft: newScene(),
+        dome2: newScene(),
       },
-      entryAreaId: 'door5',
-      entryStates: { door5: 'BRIGHT', door1l: 'BRIGHT', door2l: 'BRIGHT', override: 'BRIGHT' },
-      readingAreaId: 'all',
+      entryStates: { door1l: 'BRIGHT', door2l: 'BRIGHT', door1ca: 'BRIGHT', door5ca: 'BRIGHT' },
+      specialFunctions: { logoLight: 'BRT', downLtOn: true, stowageLt: 'BRT' },
       readingMomentary: null,
-      serviceAreaId: 'all',
       seatCalls: ['74C'],
       lavCalls: [],
-      chimeAreaId: 'all',
-      areaChimes: { fwd: true, aft: true },
-      seatChimeRow: '',
-      seatChimeSeats: [],
+      areaChimes: { first: true, bizFwd: true, bizAft: true, econFwd: true, econAft: true },
       disabledChimes: [],
-      selectedDisabledIdx: -1,
-      tempZoneIdx: ACTIVE_CONFIG.defaultTempZoneIdx,
       tempZones: INITIAL_TEMP_ZONES.map((z) => ({ ...z })),
       wasteTanks: INITIAL_WASTE_TANKS.map((t) => ({ ...t, lavs: [...t.lavs] })),
       lavStatuses,
       potableBars: 4,
-      paAreaId: 'all',
-      paVolume: { fwd: 0, aft: 0 },
+      paVolume: { first: 0, bizFwd: 0, bizAft: 0, econFwd: 0, econAft: 0 },
+      ciAltMode: false,
+      paAltMode: false,
       doorsLocked,
       faults: {
         smokeLav: false, smokeOfcr: false, smokeOfar: false, tempLockout: false,
@@ -194,6 +283,14 @@
   let lockoutTimer = null;
   let readingFlashTimer = null;
 
+  function activeConfig() {
+    return PANEL_CONFIGS[state.activePanelId] || PANEL_CONFIGS.cscp;
+  }
+
+  function activePanel() {
+    return state.panels[state.activePanelId] || state.panels.cscp;
+  }
+
   const el = {
     louvers: document.getElementById('bezel-louvers'),
     lcdScreen: document.getElementById('lcd-screen'),
@@ -202,6 +299,8 @@
     footer: document.getElementById('lcd-footer'),
     modalLayer: document.getElementById('lcd-modal-layer'),
     blankOverlay: document.getElementById('lcd-blank-overlay'),
+    panelSwitcher: document.getElementById('panel-switcher'),
+    drawerPanelSub: document.getElementById('drawer-panel-sub'),
     btnSound: document.getElementById('btn-sound'),
     btnGuide: document.getElementById('btn-guide'),
     btnCloseGuide: document.getElementById('btn-close-guide'),
@@ -214,9 +313,12 @@
     btnTriggerBlank: document.getElementById('btn-trigger-blank'),
     btnResetAll: document.getElementById('btn-reset-all'),
     quickNavGrid: document.getElementById('quick-nav-grid'),
+    btnInject1a: document.getElementById('btn-inject-call-1a'),
+    btnInject10a: document.getElementById('btn-inject-call-10a'),
     btnInject74c: document.getElementById('btn-inject-call-74c'),
     btnInject35a: document.getElementById('btn-inject-call-35a'),
     btnInjectLav: document.getElementById('btn-inject-call-lav'),
+    btnInjectDr1: document.getElementById('btn-inject-call-dr1'),
     btnInjectRest: document.getElementById('btn-inject-call-rest'),
     btnResetLavCalls: document.getElementById('btn-reset-lav-calls'),
     doorToggleGrid: document.getElementById('door-toggle-grid'),
@@ -303,28 +405,87 @@
     return m ? parseInt(m[1], 10) : NaN;
   }
 
-  function isSeatInArea(seatStr, areaId) {
-    if (areaId === 'all' || areaId === 'override') return true;
+  function getZoneForRow(row) {
+    if (row >= 1 && row <= 2) return 'first';
+    if (row >= 6 && row <= 12) return 'bizFwd';
+    if (row >= 13 && row <= 20) return 'bizAft';
+    if (row >= 31 && row <= 42) return 'econFwd';
+    if (row >= 43 && row <= 74) return 'econAft';
+    return null;
+  }
+
+  function getZoneForLavCall(callName) {
+    if (callName === 'DR1 UPR REST' || callName === 'LAV 1F-2L') return 'first';
+    if (callName === 'LAV 2F-1L' || callName === 'LAV 2F-1R') return 'bizFwd';
+    if (callName === 'LAV 3F-1L' || callName === 'LAV 3F-1R' || callName === 'LAV 3F-LC' || callName === 'LAV 3F-RC') return 'econFwd';
+    if (callName === 'LAV 5A-1L' || callName === 'LAV 5A-1R' || callName === 'LAV 5F-RC' || callName === 'DR5 UPR REST') return 'econAft';
+    return 'econAft';
+  }
+
+  function isSeatInArea(seatStr, areaObj) {
+    if (!areaObj || !areaObj.zones) return true;
     const row = parseRowNum(seatStr);
     if (Number.isNaN(row)) return false;
-    return areaId === 'fwd' ? row <= ACTIVE_CONFIG.controlledRows.fwdMax : row > ACTIVE_CONFIG.controlledRows.fwdMax;
+    const z = getZoneForRow(row);
+    return z ? areaObj.zones.includes(z) : false;
+  }
+
+  function isLavInArea(lavStr, areaObj) {
+    if (!areaObj || !areaObj.zones) return true;
+    return areaObj.zones.includes(getZoneForLavCall(lavStr));
   }
 
   function getValidSeatsForRow(row) {
+    if ((row >= 1 && row <= 2) || (row >= 6 && row <= 20)) return ['A', 'D', 'H', 'L'];
     if (row >= 31 && row <= 70) return ['A', 'B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L'];
     if (row >= 71 && row <= 73) return ['A', 'C', 'D', 'F', 'G', 'H', 'J', 'L'];
     if (row === 74) return ['A', 'C'];
     return null;
   }
 
-  function isFlightCrewOrBizRow(row) {
-    return (row >= 1 && row <= 2) || (row >= 6 && row <= 20);
-  }
-
-  function getAreaList(baseAreas, overrideArea) {
-    const list = [...baseAreas];
-    if (state.panelOverride && overrideArea) list.push(overrideArea);
-    return list;
+  function getAreaList(kind) {
+    const cfg = activeConfig();
+    const p = activePanel();
+    const cscp = PANEL_CONFIGS.cscp;
+    const isOverride = cfg.hasOverride && p.panelOverride;
+    if (kind === 'lighting') {
+      if (!isOverride) return cfg.lightingAreas;
+      const allZones = ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft', 'dome2'];
+      return [
+        ...cscp.lightingAreas.filter((a) => a.id !== 'all'),
+        { id: 'override', name: 'CABIN LIGHTING OVERRIDE', segs: [true, true, true, true, true, true], zones: allZones },
+      ];
+    }
+    if (kind === 'entry') {
+      if (!isOverride) return cfg.entryAreas;
+      const allKeys = ['door1l', 'door2l', 'door1ca', 'door5ca'];
+      return [
+        ...cscp.entryAreas.filter((a) => a.id !== 'allEntry'),
+        { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: true, segs: [true, true, true, true], keys: allKeys },
+      ];
+    }
+    if (kind === 'reading') {
+      if (!isOverride) return cfg.readingAreas;
+      const allZones = ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'];
+      return [
+        ...cscp.readingAreas.filter((a) => a.id !== 'all'),
+        { id: 'override', name: 'READING LIGHTS OVERRIDE', segs: [true, true, true, true, true], zones: allZones },
+      ];
+    }
+    if (kind === 'service' || kind === 'chime' || kind === 'pa') {
+      if (!isOverride) return cfg.serviceAreas;
+      const allZones = ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft'];
+      const overrideNames = {
+        service: 'SERVICE CALL OVERRIDE',
+        chime: 'AREA CHIME OVERRIDE',
+        pa: 'PA VOLUME OVERRIDE',
+      };
+      return [
+        ...cscp.serviceAreas.filter((a) => a.id !== 'all'),
+        { id: 'override', name: overrideNames[kind], segs: [true, true, true, true, true], zones: allZones },
+      ];
+    }
+    return [];
   }
 
   function cycleArea(currentId, list, dir) {
@@ -358,7 +519,10 @@
 
   function getPageMeta() {
     const map = {
-      main: { title: 'CABIN CONTROLS MAIN MENU', prevPage: null, level: 0 },
+      cscpRoot: { title: 'CABIN SYSTEM CONTROL PANEL', prevPage: null, level: 0 },
+      cabinMaintenance: { title: 'CABIN MAINTENANCE', prevPage: 'cscpRoot', level: 1 },
+      main: { title: 'CABIN CONTROLS MAIN MENU', prevPage: 'cscpRoot', level: 0 },
+      specialFunctions: { title: 'SPECIAL FUNCTIONS', prevPage: 'main', level: 1 },
       lightingMenu: { title: 'LIGHTING MENU', prevPage: 'main', level: 1 },
       cabinLighting: { title: 'CABIN LIGHTING', prevPage: 'lightingMenu', level: 2 },
       entryLights: { title: 'ENTRY WAY & CROSS AISLE LIGHTS', prevPage: 'lightingMenu', level: 2 },
@@ -375,32 +539,48 @@
       doorStatus: { title: 'CABIN DOOR STATUS', prevPage: 'main', level: 1 },
       displayControls: { title: 'DISPLAY CONTROLS', prevPage: 'main', level: 1 },
     };
-    return map[state.page] || map.main;
+    return map[activePanel().page] || map.main;
   }
 
   function renderHeader() {
+    const cfg = activeConfig();
+    const p = activePanel();
     const meta = getPageMeta();
     let leftHtml = '';
-    if (meta.level >= 1) {
+    if (p.page === 'cabinMaintenance' || (p.page === 'main' && cfg.hasTopLevelMenu)) {
+      leftHtml = `<button class="wince-btn nav-btn" type="button" data-nav="cscpRoot">EXIT</button>`;
+    } else if (meta.level >= 1) {
       leftHtml += `<button class="wince-btn nav-btn" type="button" data-nav="main">MAIN<br/>MENU</button>`;
+      if (meta.level === 2) {
+        leftHtml += `<button class="wince-btn nav-btn" type="button" data-nav="${meta.prevPage}">PREVIOUS<br/>MENU</button>`;
+      }
     }
-    if (meta.level === 2) {
-      leftHtml += `<button class="wince-btn nav-btn" type="button" data-nav="${meta.prevPage}">PREVIOUS<br/>MENU</button>`;
-    }
-    const rightHtml = state.page === 'main'
-      ? `<button class="wince-btn override-btn ${state.panelOverride ? 'is-green' : ''}" type="button" data-action="toggle-override">PANEL<br/>OVERRIDE</button>`
+
+    const rightHtml = (p.page === 'main' && cfg.hasOverride)
+      ? `<button class="wince-btn override-btn ${p.panelOverride ? 'is-green' : ''}" type="button" data-action="toggle-override">PANEL<br/>OVERRIDE</button>`
       : '';
 
     const titleCls = meta.level === 2 ? 'is-left' : 'is-centered';
     el.header.innerHTML = `
-      ${leftHtml ? `<div class="lcd-header-nav">${leftHtml}</div>` : '<div style="width:6.9cqw;"></div>'}
+      ${leftHtml ? `<div class="lcd-header-nav">${leftHtml}</div>` : '<div style="width:14.2cqw;"></div>'}
       <div class="lcd-header-title ${titleCls}">${meta.title}</div>
-      <div class="lcd-header-right">${rightHtml}</div>
+      <div class="lcd-header-right">${rightHtml || '<div style="width:14.2cqw;"></div>'}</div>
     `;
   }
 
   function renderFooter() {
-    el.footer.innerHTML = state.faults.reducedPower ? '<span>REDUCED POWER CONDITION</span>' : '';
+    const cfg = activeConfig();
+    const parts = [];
+    if (cfg.id === 'cscp' && state.faults.interphoneFail) {
+      parts.push(`<button class="wince-btn footer-recovery-btn ${state.ciAltMode ? 'is-green' : ''}" type="button" data-action="toggle-ci-alt">${state.ciAltMode ? 'CI ALT' : 'CI NORM/ALT'}</button>`);
+    }
+    if (cfg.id === 'cscp' && state.faults.paFail) {
+      parts.push(`<button class="wince-btn footer-recovery-btn ${state.paAltMode ? 'is-green' : ''}" type="button" data-action="toggle-pa-alt">${state.paAltMode ? 'PA ALT' : 'PA NORM/ALT'}</button>`);
+    }
+    if (state.faults.reducedPower) {
+      parts.push('<span>REDUCED POWER CONDITION</span>');
+    }
+    el.footer.innerHTML = parts.join('');
   }
 
   function renderAreaSelector(areaId, list, actionPrefix) {
@@ -436,7 +616,34 @@
     return `${scaleHtml}<div class="seg-bar-16">${cells}</div>`;
   }
 
+  function renderCscpRoot() {
+    return `
+      <div class="sub-menu-stack is-two">
+        <button class="wince-btn sub-menu-btn" type="button" data-nav="main">CABIN CONTROLS</button>
+        <button class="wince-btn sub-menu-btn" type="button" data-nav="cabinMaintenance">CABIN MAINTENANCE</button>
+      </div>
+    `;
+  }
+
+  function renderCabinMaintenance() {
+    return `
+      <div class="maint-layout">
+        <div class="group-box maint-card">
+          <div class="group-title">CABIN MANAGEMENT SYSTEM MAINTENANCE</div>
+          <div class="maint-body">
+            <div class="maint-row"><span>CMS SOFTWARE STATUS</span><span class="maint-val">NORMAL</span></div>
+            <div class="maint-row"><span>CSCP (DOOR 1L)</span><span class="maint-val">ONLINE</span></div>
+            <div class="maint-row"><span>CACP-1 (DOOR 2L)</span><span class="maint-val">ONLINE</span></div>
+            <div class="maint-row"><span>CACP-2 (DOOR 5L)</span><span class="maint-val">ONLINE</span></div>
+            <div class="maint-row"><span>SYSTEM SELF-TEST</span><span class="maint-val">NO ACTIVE FAULTS</span></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderMainMenu() {
+    const cfg = activeConfig();
     return `
       <div class="main-menu-grid">
         <button class="wince-btn main-menu-btn" type="button" data-nav="lightingMenu">LIGHTING</button>
@@ -446,50 +653,65 @@
         <button class="wince-btn main-menu-btn" type="button" data-nav="cabinTemp">CABIN TEMPERATURE</button>
         <button class="wince-btn main-menu-btn" type="button" data-nav="displayControls">DISPLAY CONTROLS</button>
         <button class="wince-btn main-menu-btn" type="button" data-nav="waterWasteMenu">WATER / WASTE TANK STATUS</button>
+        ${cfg.hasSpecialFunctions ? '<button class="wince-btn main-menu-btn special-func-slot" type="button" data-nav="specialFunctions">SPECIAL FUNCTIONS</button>' : ''}
+      </div>
+    `;
+  }
+
+  function renderSpecialFunctions() {
+    const sf = state.specialFunctions;
+    return `
+      <div class="special-func-grid">
+        <div class="special-func-col">
+          <button class="wince-btn special-func-btn ${sf.logoLight === 'DIM' ? 'is-green' : ''}" type="button" data-sf-logo="DIM">LOGO LIGHT-DIM</button>
+          <button class="wince-btn special-func-btn ${sf.logoLight === 'BRT' ? 'is-green' : ''}" type="button" data-sf-logo="BRT">LOGO LIGHT-BRT</button>
+          <button class="wince-btn special-func-btn ${sf.logoLight === 'OFF' ? 'is-green' : ''}" type="button" data-sf-logo="OFF">LOGO LIGHT-OFF</button>
+          <button class="wince-btn special-func-btn ${sf.downLtOn ? 'is-green' : ''}" type="button" data-sf-down="toggle">DOWN LT ON/OFF</button>
+        </div>
+        <div class="special-func-col">
+          <button class="wince-btn special-func-btn ${sf.stowageLt === 'DIM' ? 'is-green' : ''}" type="button" data-sf-stowage="DIM">STOWAGE LT-DIM</button>
+          <button class="wince-btn special-func-btn ${sf.stowageLt === 'BRT' ? 'is-green' : ''}" type="button" data-sf-stowage="BRT">STOWAGE LT-BRT</button>
+          <button class="wince-btn special-func-btn ${sf.stowageLt === 'OFF' ? 'is-green' : ''}" type="button" data-sf-stowage="OFF">STOWAGE LT-OFF</button>
+        </div>
       </div>
     `;
   }
 
   function renderCabinLighting() {
-    const areas = getAreaList(ACTIVE_CONFIG.lightingAreas, ACTIVE_CONFIG.overrideLightingArea);
-    if (!areas.some((a) => a.id === state.lightingAreaId)) state.lightingAreaId = 'all';
+    const p = activePanel();
+    const areas = getAreaList('lighting');
+    if (!areas.some((a) => a.id === p.lightingAreaId)) p.lightingAreaId = areas[0].id;
+    const currArea = areas.find((a) => a.id === p.lightingAreaId) || areas[0];
+    const zoneKeys = currArea.zones;
 
     let currentSceneName = '';
     let currentRem = 0;
     let isRunning = false;
     let isHeld = false;
 
-    if (state.lightingAreaId === 'fwd' || state.lightingAreaId === 'aft') {
-      const z = state.zoneScenes[state.lightingAreaId];
-      currentSceneName = z.scene;
-      currentRem = z.remaining;
-      isRunning = z.running;
-      isHeld = z.held;
+    const firstScene = state.zoneScenes[zoneKeys[0]].scene;
+    const allSame = zoneKeys.every((zk) => state.zoneScenes[zk].scene === firstScene);
+    if (allSame) {
+      currentSceneName = firstScene;
+      currentRem = Math.max(...zoneKeys.map((zk) => state.zoneScenes[zk].remaining));
+      isRunning = zoneKeys.some((zk) => state.zoneScenes[zk].running);
+      isHeld = zoneKeys.some((zk) => state.zoneScenes[zk].held);
     } else {
-      const f = state.zoneScenes.fwd;
-      const a = state.zoneScenes.aft;
-      if (f.scene === a.scene) {
-        currentSceneName = f.scene;
-        currentRem = Math.max(f.remaining, a.remaining);
-        isRunning = f.running || a.running;
-        isHeld = f.held || a.held;
-      } else {
-        currentSceneName = 'NO SCENE SELECTED';
-        currentRem = 0;
-      }
+      currentSceneName = 'NO SCENE SELECTED';
+      currentRem = 0;
     }
 
-    const startDisabled = state.selectedSceneIdx < 0 || isRunning || isHeld;
+    const startDisabled = p.selectedSceneIdx < 0;
     const holdDisabled = !isRunning && !isHeld;
     const resumeDisabled = !isHeld;
 
     const listItems = LIGHTING_SCENES.map((s, idx) => `
-      <div class="scene-item ${state.selectedSceneIdx === idx ? 'selected' : ''}" data-scene-idx="${idx}">${s.name}</div>
+      <div class="scene-item ${p.selectedSceneIdx === idx ? 'selected' : ''}" data-scene-idx="${idx}">${s.name}</div>
     `).join('');
 
     return `
       <div class="lighting-layout">
-        ${renderAreaSelector(state.lightingAreaId, areas, 'lighting')}
+        ${renderAreaSelector(p.lightingAreaId, areas, 'lighting')}
         <div class="lighting-body">
           <div class="current-scene-box">
             <div class="current-scene-label">CURRENT<br/>SCENE</div>
@@ -520,15 +742,18 @@
   }
 
   function renderEntryLights() {
-    const areas = getAreaList(ACTIVE_CONFIG.entryAreas, ACTIVE_CONFIG.overrideEntryArea);
-    if (!areas.some((a) => a.id === state.entryAreaId)) state.entryAreaId = areas[0].id;
-    const currArea = areas.find((a) => a.id === state.entryAreaId);
-    const val = state.entryStates[currArea.id] || 'BRIGHT';
+    const p = activePanel();
+    const areas = getAreaList('entry');
+    if (!areas.some((a) => a.id === p.entryAreaId)) p.entryAreaId = areas[0].id;
+    const currArea = areas.find((a) => a.id === p.entryAreaId) || areas[0];
+    const keys = currArea.keys || [currArea.id];
+    const firstVal = state.entryStates[keys[0]] || 'BRIGHT';
+    const val = keys.every((k) => state.entryStates[k] === firstVal) ? firstVal : '';
     const dimDisabled = !currArea.isCrossAisle;
 
     return `
       <div class="center-controls-layout">
-        ${renderAreaSelector(state.entryAreaId, areas, 'entry')}
+        ${renderAreaSelector(p.entryAreaId, areas, 'entry')}
         <div class="center-box-wrap">
           <div class="triple-btn-box">
             <button class="wince-btn sq-ctrl-btn ${val === 'OFF' ? 'is-green' : ''}" type="button" data-entry-level="OFF">OFF</button>
@@ -541,12 +766,13 @@
   }
 
   function renderReadingLights() {
-    const areas = getAreaList(ACTIVE_CONFIG.readingAreas, ACTIVE_CONFIG.overrideReadingArea);
-    if (!areas.some((a) => a.id === state.readingAreaId)) state.readingAreaId = 'all';
+    const p = activePanel();
+    const areas = getAreaList('reading');
+    if (!areas.some((a) => a.id === p.readingAreaId)) p.readingAreaId = areas[0].id;
 
     return `
       <div class="center-controls-layout">
-        ${renderAreaSelector(state.readingAreaId, areas, 'reading')}
+        ${renderAreaSelector(p.readingAreaId, areas, 'reading')}
         <div class="center-box-wrap">
           <div class="triple-btn-box">
             <button class="wince-btn sq-ctrl-btn ${state.readingMomentary ? '' : 'is-green'}" type="button" data-reading-action="NORMAL">NORMAL</button>
@@ -559,16 +785,19 @@
   }
 
   function renderServiceCall() {
-    const areas = getAreaList(ACTIVE_CONFIG.serviceAreas, ACTIVE_CONFIG.overrideServiceArea);
-    if (!areas.some((a) => a.id === state.serviceAreaId)) state.serviceAreaId = 'all';
+    const p = activePanel();
+    const areas = getAreaList('service');
+    if (!areas.some((a) => a.id === p.serviceAreaId)) p.serviceAreaId = areas[0].id;
+    const currArea = areas.find((a) => a.id === p.serviceAreaId) || areas[0];
 
-    const filteredSeats = state.seatCalls.filter((s) => isSeatInArea(s, state.serviceAreaId));
+    const filteredSeats = state.seatCalls.filter((s) => isSeatInArea(s, currArea));
+    const filteredLavs = state.lavCalls.filter((l) => isLavInArea(l, currArea));
     const seatHtml = filteredSeats.map((s) => `<div>${s}</div>`).join('');
-    const lavHtml = state.lavCalls.map((l) => `<div>${l}</div>`).join('');
+    const lavHtml = filteredLavs.map((l) => `<div>${l}</div>`).join('');
 
     return `
       <div class="service-call-layout">
-        ${renderAreaSelector(state.serviceAreaId, areas, 'service')}
+        ${renderAreaSelector(p.serviceAreaId, areas, 'service')}
         <div class="service-call-bottom">
           <div class="group-box service-col-box">
             <div class="group-title">ACTIVE SEAT CALLS</div>
@@ -591,17 +820,15 @@
   }
 
   function renderAreaChime() {
-    const areas = getAreaList(ACTIVE_CONFIG.serviceAreas, ACTIVE_CONFIG.overrideChimeArea);
-    if (!areas.some((a) => a.id === state.chimeAreaId)) state.chimeAreaId = 'all';
-
-    let enabled = true;
-    if (state.chimeAreaId === 'fwd') enabled = state.areaChimes.fwd;
-    else if (state.chimeAreaId === 'aft') enabled = state.areaChimes.aft;
-    else enabled = state.areaChimes.fwd && state.areaChimes.aft;
+    const p = activePanel();
+    const areas = getAreaList('chime');
+    if (!areas.some((a) => a.id === p.chimeAreaId)) p.chimeAreaId = areas[0].id;
+    const currArea = areas.find((a) => a.id === p.chimeAreaId) || areas[0];
+    const enabled = currArea.zones.every((zk) => state.areaChimes[zk]);
 
     return `
       <div class="center-controls-layout">
-        ${renderAreaSelector(state.chimeAreaId, areas, 'chime')}
+        ${renderAreaSelector(p.chimeAreaId, areas, 'chime')}
         <div class="center-box-wrap">
           <div class="dual-btn-box">
             <button class="wince-btn sq-ctrl-btn ${!enabled ? 'is-green' : ''}" type="button" data-area-chime="disable">DISABLE<br/>CHIME</button>
@@ -613,12 +840,13 @@
   }
 
   function renderSeatChime() {
-    const rowNum = state.seatChimeRow ? parseInt(state.seatChimeRow, 10) : NaN;
+    const p = activePanel();
+    const rowNum = p.seatChimeRow ? parseInt(p.seatChimeRow, 10) : NaN;
     const validForRow = !Number.isNaN(rowNum) ? getValidSeatsForRow(rowNum) : null;
-    const entryText = `${state.seatChimeRow}${state.seatChimeSeats.length ? ' ' + state.seatChimeSeats.join('') : ''}`;
+    const entryText = `${p.seatChimeRow}${p.seatChimeSeats.length ? ' ' + p.seatChimeSeats.join('') : ''}`;
 
     const disabledItems = state.disabledChimes.map((item, idx) => `
-      <div class="chime-disabled-item ${state.selectedDisabledIdx === idx ? 'selected' : ''}" data-disabled-idx="${idx}">${item}</div>
+      <div class="chime-disabled-item ${p.selectedDisabledIdx === idx ? 'selected' : ''}" data-disabled-idx="${idx}">${item}</div>
     `).join('');
 
     const numKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -627,7 +855,7 @@
 
     const seatBtns = SEAT_SLOTS.map((letter) => {
       const showLabel = validForRow ? validForRow.includes(letter) : false;
-      const selected = state.seatChimeSeats.includes(letter);
+      const selected = p.seatChimeSeats.includes(letter);
       if (!showLabel) {
         return `<button class="wince-btn seat-letter-btn" type="button" disabled></button>`;
       }
@@ -676,9 +904,10 @@
   }
 
   function renderCabinTemp() {
+    const p = activePanel();
     const zones = state.tempZones;
-    const z = zones[state.tempZoneIdx];
-    const segs = zones.map((_, i) => `<span class="area-seg ${i === state.tempZoneIdx ? 'active' : ''}"></span>`).join('');
+    const z = zones[p.tempZoneIdx];
+    const segs = zones.map((_, i) => `<span class="area-seg ${i === p.tempZoneIdx ? 'active' : ''}"></span>`).join('');
     const locked = state.faults.tempLockout;
     const minC = Math.max(18, z.masterC - 6);
     const maxC = Math.min(29, z.masterC + 6);
@@ -760,13 +989,15 @@
   }
 
   function renderPA() {
-    const areas = getAreaList(ACTIVE_CONFIG.serviceAreas, ACTIVE_CONFIG.overridePaArea);
-    if (!areas.some((a) => a.id === state.paAreaId)) state.paAreaId = 'all';
-    const steps = state.paAreaId === 'aft' ? state.paVolume.aft : state.paVolume.fwd;
+    const p = activePanel();
+    const areas = getAreaList('pa');
+    if (!areas.some((a) => a.id === p.paAreaId)) p.paAreaId = areas[0].id;
+    const currArea = areas.find((a) => a.id === p.paAreaId) || areas[0];
+    const steps = Math.max(...currArea.zones.map((zk) => state.paVolume[zk]));
 
     return `
       <div class="pa-layout">
-        ${renderAreaSelector(state.paAreaId, areas, 'pa')}
+        ${renderAreaSelector(p.paAreaId, areas, 'pa')}
         <div class="pa-center-wrap">
           <div class="group-box pa-volume-box">
             <div class="group-title">VOLUME</div>
@@ -847,22 +1078,23 @@
   }
 
   function renderDisplayControls() {
-    const locked = state.lockoutSeconds > 0;
+    const p = activePanel();
+    const locked = p.lockoutSeconds > 0;
     const lockoutBtnCls = locked ? 'display-btn lockout-keep lockout-flat-green' : 'display-btn lockout-keep';
     return `
       <div class="display-controls-stack">
         <div class="group-box display-card">
           <div class="group-title">PANEL DIMMING</div>
           <div class="display-card-body">
-            <button class="wince-btn display-btn" type="button" data-dim-delta="-1" ${state.brightnessLevel <= 1 ? 'disabled' : ''}>DIM</button>
-            <button class="wince-btn display-btn" type="button" data-dim-delta="1" ${state.brightnessLevel >= 5 ? 'disabled' : ''}>BRIGHT</button>
+            <button class="wince-btn display-btn" type="button" data-dim-delta="-1" ${p.brightnessLevel <= 1 ? 'disabled' : ''}>DIM</button>
+            <button class="wince-btn display-btn" type="button" data-dim-delta="1" ${p.brightnessLevel >= 5 ? 'disabled' : ''}>BRIGHT</button>
           </div>
         </div>
         <div class="group-box display-card">
           <div class="group-title">PANEL LOCKOUT</div>
           <div class="display-card-body">
             <button class="wince-btn ${lockoutBtnCls}" type="button" data-action="start-lockout">
-              ${locked ? state.lockoutSeconds : 'READY'}
+              ${locked ? p.lockoutSeconds : 'READY'}
             </button>
           </div>
         </div>
@@ -894,7 +1126,7 @@
     const listEl = document.getElementById('lighting-scene-list');
     const thumbEl = document.getElementById('lighting-scroll-thumb');
     if (!listEl || !thumbEl) return;
-    listEl.scrollTop = state.lightingScrollTop;
+    listEl.scrollTop = activePanel().lightingScrollTop;
     const maxScroll = Math.max(1, listEl.scrollHeight - listEl.clientHeight);
     const ratio = listEl.clientHeight / Math.max(1, listEl.scrollHeight);
     const thumbH = Math.max(18, ratio * 100);
@@ -903,17 +1135,36 @@
     thumbEl.style.top = `${topPct}%`;
   }
 
-  function render() {
-    const brightnessMap = { 1: 0.68, 2: 0.84, 3: 1.0, 4: 1.1, 5: 1.2 };
-    document.documentElement.style.setProperty('--lcd-brightness', String(brightnessMap[state.brightnessLevel] || 1));
-    el.lcdScreen.classList.toggle('is-locked', state.lockoutSeconds > 0);
+  function renderPanelSwitcher() {
+    const cfg = activeConfig();
+    if (el.panelSwitcher) {
+      el.panelSwitcher.querySelectorAll('.panel-tab').forEach((btn) => {
+        const isActive = btn.dataset.panelId === state.activePanelId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+    if (el.drawerPanelSub) {
+      el.drawerPanelSub.textContent = cfg.drawerSub;
+    }
+  }
 
+  function render() {
+    const p = activePanel();
+    const brightnessMap = { 1: 0.68, 2: 0.84, 3: 1.0, 4: 1.1, 5: 1.2 };
+    document.documentElement.style.setProperty('--lcd-brightness', String(brightnessMap[p.brightnessLevel] || 1));
+    el.lcdScreen.classList.toggle('is-locked', p.lockoutSeconds > 0);
+
+    renderPanelSwitcher();
     renderHeader();
     renderFooter();
 
     let html = '';
-    switch (state.page) {
+    switch (p.page) {
+      case 'cscpRoot': html = renderCscpRoot(); break;
+      case 'cabinMaintenance': html = renderCabinMaintenance(); break;
       case 'main': html = renderMainMenu(); break;
+      case 'specialFunctions': html = renderSpecialFunctions(); break;
       case 'lightingMenu':
         html = `<div class="sub-menu-stack">
           <button class="wince-btn sub-menu-btn" type="button" data-nav="cabinLighting">CABIN LIGHTING</button>
@@ -950,12 +1201,12 @@
     }
 
     el.canvas.innerHTML = html;
-    if (state.page === 'cabinLighting') {
+    if (p.page === 'cabinLighting') {
       syncLightingScrollThumb();
       const listEl = document.getElementById('lighting-scene-list');
       if (listEl) {
         listEl.addEventListener('scroll', () => {
-          state.lightingScrollTop = listEl.scrollTop;
+          p.lightingScrollTop = listEl.scrollTop;
           syncLightingScrollThumb();
         });
       }
@@ -965,7 +1216,23 @@
     renderInstructor();
   }
 
+  function renderQuickNav() {
+    if (!el.quickNavGrid) return;
+    const cfg = activeConfig();
+    const navs = [];
+    if (cfg.hasTopLevelMenu) navs.push(['cscpRoot', '顶层菜单']);
+    navs.push(
+      ['main', '主菜单'], ['cabinLighting', '客舱灯光'], ['entryLights', '入口过道灯'],
+      ['readingLights', '阅读灯'], ['serviceCall', '呼叫状态'], ['seatChime', '座椅消音'],
+      ['cabinTemp', '客舱温度'], ['wasteTank', '污水箱'], ['potableWater', '清水箱'],
+      ['pa', 'PA 广播'], ['doorStatus', '舱门状态'], ['displayControls', '显示控制']
+    );
+    if (cfg.hasSpecialFunctions) navs.push(['specialFunctions', '特殊功能']);
+    el.quickNavGrid.innerHTML = navs.map(([id, label]) => `<button class="quick-nav-btn" type="button" data-inst-nav="${id}">${label}</button>`).join('');
+  }
+
   function renderInstructor() {
+    renderQuickNav();
     if (el.chkAutoBlank) el.chkAutoBlank.checked = state.autoBlankEnabled;
     if (el.doorToggleGrid) {
       el.doorToggleGrid.innerHTML = DOOR_ORDER.map((d) => {
@@ -1003,19 +1270,51 @@
     resetBlankTimer();
     const target = e.target.closest('button, [data-scene-idx], [data-disabled-idx]');
     if (!target) return;
-    if (state.lockoutSeconds > 0 && !target.classList.contains('lockout-keep')) return;
+    const cfg = activeConfig();
+    const p = activePanel();
+    if (p.lockoutSeconds > 0 && !target.classList.contains('lockout-keep')) return;
     if (target.disabled) return;
     playTouchBeep();
 
     if (target.dataset.nav) {
-      state.page = target.dataset.nav;
-      addLog(`进入页面 ${state.page}`);
+      p.page = target.dataset.nav;
+      addLog(`[${cfg.label}] 进入页面 ${p.page}`);
       render();
       return;
     }
-    if (target.dataset.action === 'toggle-override') {
-      state.panelOverride = !state.panelOverride;
-      addLog(`PANEL OVERRIDE ${state.panelOverride ? '开启' : '关闭'}`);
+    if (target.dataset.action === 'toggle-override' && cfg.hasOverride) {
+      p.panelOverride = !p.panelOverride;
+      addLog(`[${cfg.label}] PANEL OVERRIDE ${p.panelOverride ? '开启' : '关闭'}`);
+      render();
+      return;
+    }
+    if (target.dataset.action === 'toggle-ci-alt') {
+      state.ciAltMode = !state.ciAltMode;
+      addLog(`[${cfg.label}] CI 切换至 ${state.ciAltMode ? 'ALT' : 'NORM'}`);
+      render();
+      return;
+    }
+    if (target.dataset.action === 'toggle-pa-alt') {
+      state.paAltMode = !state.paAltMode;
+      addLog(`[${cfg.label}] PA 切换至 ${state.paAltMode ? 'ALT' : 'NORM'}`);
+      render();
+      return;
+    }
+    if (target.dataset.sfLogo) {
+      state.specialFunctions.logoLight = state.specialFunctions.logoLight === target.dataset.sfLogo ? null : target.dataset.sfLogo;
+      addLog(`[${cfg.label}] LOGO LIGHT -> ${state.specialFunctions.logoLight || 'DESELECTED'}`);
+      render();
+      return;
+    }
+    if (target.dataset.sfDown) {
+      state.specialFunctions.downLtOn = !state.specialFunctions.downLtOn;
+      addLog(`[${cfg.label}] DOWN LT -> ${state.specialFunctions.downLtOn ? 'ON' : 'OFF'}`);
+      render();
+      return;
+    }
+    if (target.dataset.sfStowage) {
+      state.specialFunctions.stowageLt = state.specialFunctions.stowageLt === target.dataset.sfStowage ? null : target.dataset.sfStowage;
+      addLog(`[${cfg.label}] STOWAGE LT -> ${state.specialFunctions.stowageLt || 'DESELECTED'}`);
       render();
       return;
     }
@@ -1026,26 +1325,26 @@
     }
     if (target.dataset.action === 'modal-goto-waste') {
       state.modalQueue.shift();
-      state.page = 'wasteTank';
+      p.page = 'wasteTank';
       render();
       return;
     }
     if (target.dataset.areaPrev || target.dataset.areaNext) {
       const dir = target.dataset.areaPrev ? -1 : 1;
       const key = target.dataset.areaPrev || target.dataset.areaNext;
-      if (key === 'lighting') state.lightingAreaId = cycleArea(state.lightingAreaId, getAreaList(ACTIVE_CONFIG.lightingAreas, ACTIVE_CONFIG.overrideLightingArea), dir);
-      else if (key === 'entry') state.entryAreaId = cycleArea(state.entryAreaId, getAreaList(ACTIVE_CONFIG.entryAreas, ACTIVE_CONFIG.overrideEntryArea), dir);
-      else if (key === 'reading') state.readingAreaId = cycleArea(state.readingAreaId, getAreaList(ACTIVE_CONFIG.readingAreas, ACTIVE_CONFIG.overrideReadingArea), dir);
-      else if (key === 'service') state.serviceAreaId = cycleArea(state.serviceAreaId, getAreaList(ACTIVE_CONFIG.serviceAreas, ACTIVE_CONFIG.overrideServiceArea), dir);
-      else if (key === 'chime') state.chimeAreaId = cycleArea(state.chimeAreaId, getAreaList(ACTIVE_CONFIG.serviceAreas, ACTIVE_CONFIG.overrideChimeArea), dir);
-      else if (key === 'pa') state.paAreaId = cycleArea(state.paAreaId, getAreaList(ACTIVE_CONFIG.serviceAreas, ACTIVE_CONFIG.overridePaArea), dir);
-      else if (key === 'temp') state.tempZoneIdx = (state.tempZoneIdx + dir + state.tempZones.length) % state.tempZones.length;
+      if (key === 'lighting') p.lightingAreaId = cycleArea(p.lightingAreaId, getAreaList('lighting'), dir);
+      else if (key === 'entry') p.entryAreaId = cycleArea(p.entryAreaId, getAreaList('entry'), dir);
+      else if (key === 'reading') p.readingAreaId = cycleArea(p.readingAreaId, getAreaList('reading'), dir);
+      else if (key === 'service') p.serviceAreaId = cycleArea(p.serviceAreaId, getAreaList('service'), dir);
+      else if (key === 'chime') p.chimeAreaId = cycleArea(p.chimeAreaId, getAreaList('chime'), dir);
+      else if (key === 'pa') p.paAreaId = cycleArea(p.paAreaId, getAreaList('pa'), dir);
+      else if (key === 'temp') p.tempZoneIdx = (p.tempZoneIdx + dir + state.tempZones.length) % state.tempZones.length;
       render();
       return;
     }
     if (target.dataset.sceneIdx !== undefined) {
       const idx = parseInt(target.dataset.sceneIdx, 10);
-      state.selectedSceneIdx = state.selectedSceneIdx === idx ? -1 : idx;
+      p.selectedSceneIdx = p.selectedSceneIdx === idx ? -1 : idx;
       render();
       return;
     }
@@ -1053,35 +1352,41 @@
       const dir = parseInt(target.dataset.scrollDir, 10);
       const listEl = document.getElementById('lighting-scene-list');
       if (listEl) {
-        state.lightingScrollTop = Math.max(0, Math.min(listEl.scrollHeight - listEl.clientHeight, listEl.scrollTop + dir * 48));
-        listEl.scrollTop = state.lightingScrollTop;
+        p.lightingScrollTop = Math.max(0, Math.min(listEl.scrollHeight - listEl.clientHeight, listEl.scrollTop + dir * 48));
+        listEl.scrollTop = p.lightingScrollTop;
         syncLightingScrollThumb();
       }
       return;
     }
-    if (target.dataset.action === 'scene-start' && state.selectedSceneIdx >= 0) {
-      const s = LIGHTING_SCENES[state.selectedSceneIdx];
-      const applyTo = state.lightingAreaId === 'fwd' ? ['fwd'] : state.lightingAreaId === 'aft' ? ['aft'] : ['fwd', 'aft'];
-      applyTo.forEach((zKey) => { state.zoneScenes[zKey] = { scene: s.name, remaining: s.sec, running: true, held: false }; });
-      addLog(`启动灯光情景 ${s.name} (${state.lightingAreaId})`);
+    if (target.dataset.action === 'scene-start' && p.selectedSceneIdx >= 0) {
+      const s = LIGHTING_SCENES[p.selectedSceneIdx];
+      const areas = getAreaList('lighting');
+      const currArea = areas.find((a) => a.id === p.lightingAreaId) || areas[0];
+      currArea.zones.forEach((zKey) => { state.zoneScenes[zKey] = { scene: s.name, remaining: s.sec, running: true, held: false }; });
+      addLog(`[${cfg.label}] 启动灯光情景 ${s.name} (${currArea.name})`);
       render();
       return;
     }
     if (target.dataset.action === 'scene-hold') {
-      const applyTo = state.lightingAreaId === 'fwd' ? ['fwd'] : state.lightingAreaId === 'aft' ? ['aft'] : ['fwd', 'aft'];
-      applyTo.forEach((zKey) => { if (state.zoneScenes[zKey].running) { state.zoneScenes[zKey].running = false; state.zoneScenes[zKey].held = true; } });
+      const areas = getAreaList('lighting');
+      const currArea = areas.find((a) => a.id === p.lightingAreaId) || areas[0];
+      currArea.zones.forEach((zKey) => { if (state.zoneScenes[zKey].running) { state.zoneScenes[zKey].running = false; state.zoneScenes[zKey].held = true; } });
       render();
       return;
     }
     if (target.dataset.action === 'scene-resume') {
-      const applyTo = state.lightingAreaId === 'fwd' ? ['fwd'] : state.lightingAreaId === 'aft' ? ['aft'] : ['fwd', 'aft'];
-      applyTo.forEach((zKey) => { if (state.zoneScenes[zKey].held) { state.zoneScenes[zKey].running = true; state.zoneScenes[zKey].held = false; } });
+      const areas = getAreaList('lighting');
+      const currArea = areas.find((a) => a.id === p.lightingAreaId) || areas[0];
+      currArea.zones.forEach((zKey) => { if (state.zoneScenes[zKey].held) { state.zoneScenes[zKey].running = true; state.zoneScenes[zKey].held = false; } });
       render();
       return;
     }
     if (target.dataset.entryLevel) {
-      state.entryStates[state.entryAreaId] = target.dataset.entryLevel;
-      addLog(`入口/过道灯 ${state.entryAreaId} -> ${target.dataset.entryLevel}`);
+      const areas = getAreaList('entry');
+      const currArea = areas.find((a) => a.id === p.entryAreaId) || areas[0];
+      const keys = currArea.keys || [currArea.id];
+      keys.forEach((k) => { state.entryStates[k] = target.dataset.entryLevel; });
+      addLog(`[${cfg.label}] 入口/过道灯 ${currArea.name} -> ${target.dataset.entryLevel}`);
       render();
       return;
     }
@@ -1089,159 +1394,168 @@
       const act = target.dataset.readingAction;
       if (act === 'ON' || act === 'OFF') {
         state.readingMomentary = act;
-        addLog(`阅读灯 ${state.readingAreaId} -> ${act}`);
+        addLog(`[${cfg.label}] 阅读灯 ${p.readingAreaId} -> ${act}`);
         render();
         if (readingFlashTimer) clearTimeout(readingFlashTimer);
         readingFlashTimer = setTimeout(() => {
           state.readingMomentary = null;
-          if (state.page === 'readingLights') render();
+          if (activePanel().page === 'readingLights') render();
         }, 300);
       }
       return;
     }
     if (target.dataset.action === 'service-area-reset') {
-      state.seatCalls = state.seatCalls.filter((s) => !isSeatInArea(s, state.serviceAreaId));
-      addLog(`清除 ${state.serviceAreaId} 区域座椅呼叫`);
+      const areas = getAreaList('service');
+      const currArea = areas.find((a) => a.id === p.serviceAreaId) || areas[0];
+      state.seatCalls = state.seatCalls.filter((s) => !isSeatInArea(s, currArea));
+      addLog(`[${cfg.label}] 清除 ${currArea.name} 区域座椅呼叫`);
       render();
       return;
     }
     if (target.dataset.areaChime) {
       const enable = target.dataset.areaChime === 'enable';
-      if (state.chimeAreaId === 'fwd') state.areaChimes.fwd = enable;
-      else if (state.chimeAreaId === 'aft') state.areaChimes.aft = enable;
-      else { state.areaChimes.fwd = enable; state.areaChimes.aft = enable; }
-      addLog(`区域提示音 ${state.chimeAreaId} -> ${enable ? 'ENABLE' : 'DISABLE'}`);
+      const areas = getAreaList('chime');
+      const currArea = areas.find((a) => a.id === p.chimeAreaId) || areas[0];
+      currArea.zones.forEach((zk) => { state.areaChimes[zk] = enable; });
+      addLog(`[${cfg.label}] 区域提示音 ${currArea.name} -> ${enable ? 'ENABLE' : 'DISABLE'}`);
       render();
       return;
     }
     if (target.dataset.rowDigit !== undefined) {
-      if (state.seatChimeRow.length < 2) {
-        state.seatChimeRow += target.dataset.rowDigit;
-        state.seatChimeSeats = [];
+      if (p.seatChimeRow.length < 2) {
+        p.seatChimeRow += target.dataset.rowDigit;
+        p.seatChimeSeats = [];
         render();
       }
       return;
     }
     if (target.dataset.seatLetter) {
-      if (!state.seatChimeRow) {
+      if (!p.seatChimeRow) {
         pushModal({ title: 'ENTRY OUT OF SEQUENCE', body: 'Select Row Before Seats', isWarn: true });
         return;
       }
       const l = target.dataset.seatLetter;
-      const idx = state.seatChimeSeats.indexOf(l);
-      if (idx >= 0) state.seatChimeSeats.splice(idx, 1);
-      else state.seatChimeSeats.push(l);
+      const idx = p.seatChimeSeats.indexOf(l);
+      if (idx >= 0) p.seatChimeSeats.splice(idx, 1);
+      else p.seatChimeSeats.push(l);
       render();
       return;
     }
     if (target.dataset.disabledIdx !== undefined) {
       const idx = parseInt(target.dataset.disabledIdx, 10);
-      state.selectedDisabledIdx = idx;
+      p.selectedDisabledIdx = idx;
       const item = state.disabledChimes[idx];
       if (item) {
         const parts = item.split(' ');
-        state.seatChimeRow = parts[0] || '';
-        state.seatChimeSeats = parts[1] ? parts[1].split('') : [];
+        p.seatChimeRow = parts[0] || '';
+        p.seatChimeSeats = parts[1] ? parts[1].split('') : [];
       }
       render();
       return;
     }
     if (target.dataset.action === 'seat-clear') {
-      state.seatChimeRow = '';
-      state.seatChimeSeats = [];
-      state.selectedDisabledIdx = -1;
+      p.seatChimeRow = '';
+      p.seatChimeSeats = [];
+      p.selectedDisabledIdx = -1;
       render();
       return;
     }
     if (target.dataset.action === 'seat-disable' || target.dataset.action === 'seat-enable') {
       const isDisable = target.dataset.action === 'seat-disable';
-      const row = parseInt(state.seatChimeRow, 10);
-      if (!state.seatChimeRow || Number.isNaN(row)) {
+      const row = parseInt(p.seatChimeRow, 10);
+      if (!p.seatChimeRow || Number.isNaN(row)) {
         pushModal({ title: 'NOT A VALID ENTRY', body: 'Row Number/Seat Does NOT Exist', isWarn: true });
-        return;
-      }
-      if (isFlightCrewOrBizRow(row)) {
-        pushModal({ title: 'NOT A VALID ENTRY', body: 'Row NOT Controlled By This Panel', isWarn: true });
         return;
       }
       const validSeats = getValidSeatsForRow(row);
-      if (!validSeats || state.seatChimeSeats.some((s) => !validSeats.includes(s))) {
+      if (!validSeats || p.seatChimeSeats.some((s) => !validSeats.includes(s))) {
         pushModal({ title: 'NOT A VALID ENTRY', body: 'Row Number/Seat Does NOT Exist', isWarn: true });
         return;
       }
-      const seatsToApply = state.seatChimeSeats.length ? [...state.seatChimeSeats].sort((a, b) => SEAT_SLOTS.indexOf(a) - SEAT_SLOTS.indexOf(b)) : [...validSeats];
+      if (!p.panelOverride && !cfg.controlledRowCheck(row)) {
+        pushModal({ title: 'NOT A VALID ENTRY', body: 'Row NOT Controlled By This Panel', isWarn: true });
+        return;
+      }
+      const seatsToApply = p.seatChimeSeats.length ? [...p.seatChimeSeats].sort((a, b) => SEAT_SLOTS.indexOf(a) - SEAT_SLOTS.indexOf(b)) : [...validSeats];
       if (isDisable) {
         const entry = `${row} ${seatsToApply.join('')}`;
         if (!state.disabledChimes.includes(entry)) state.disabledChimes.push(entry);
-        addLog(`禁用座椅提示音 ${entry}`);
+        addLog(`[${cfg.label}] 禁用座椅提示音 ${entry}`);
       } else {
         state.disabledChimes = state.disabledChimes.filter((item) => {
           const [rStr, sStr = ''] = item.split(' ');
           if (parseInt(rStr, 10) !== row) return true;
           return sStr.split('').filter((ch) => !seatsToApply.includes(ch)).length > 0;
         });
-        addLog(`恢复座椅提示音 ${row} ${seatsToApply.join('')}`);
+        addLog(`[${cfg.label}] 恢复座椅提示音 ${row} ${seatsToApply.join('')}`);
       }
-      state.seatChimeRow = '';
-      state.seatChimeSeats = [];
-      state.selectedDisabledIdx = -1;
+      p.seatChimeRow = '';
+      p.seatChimeSeats = [];
+      p.selectedDisabledIdx = -1;
       render();
       return;
     }
     if (target.dataset.tempDelta) {
       const delta = parseInt(target.dataset.tempDelta, 10);
-      const z = state.tempZones[state.tempZoneIdx];
+      const z = state.tempZones[p.tempZoneIdx];
       const minC = Math.max(18, z.masterC - 6);
       const maxC = Math.min(29, z.masterC + 6);
       z.targetC = Math.max(minC, Math.min(maxC, z.targetC + delta));
-      addLog(`调温 ${z.name} -> ${z.targetC}°C`);
+      addLog(`[${cfg.label}] 调温 ${z.name} -> ${z.targetC}°C`);
       render();
       return;
     }
     if (target.dataset.action === 'temp-reset') {
-      const z = state.tempZones[state.tempZoneIdx];
+      const z = state.tempZones[p.tempZoneIdx];
       z.targetC = z.masterC;
-      addLog(`重置温区 ${z.name} -> ${z.masterC}°C`);
+      addLog(`[${cfg.label}] 重置温区 ${z.name} -> ${z.masterC}°C`);
       render();
       return;
     }
     if (target.dataset.paDelta) {
       const delta = parseInt(target.dataset.paDelta, 10);
-      const clamp = (v) => Math.max(0, Math.min(16, v + delta));
-      if (state.paAreaId === 'fwd') state.paVolume.fwd = clamp(state.paVolume.fwd);
-      else if (state.paAreaId === 'aft') state.paVolume.aft = clamp(state.paVolume.aft);
-      else { state.paVolume.fwd = clamp(state.paVolume.fwd); state.paVolume.aft = clamp(state.paVolume.aft); }
+      const areas = getAreaList('pa');
+      const currArea = areas.find((a) => a.id === p.paAreaId) || areas[0];
+      currArea.zones.forEach((zk) => {
+        state.paVolume[zk] = Math.max(0, Math.min(16, state.paVolume[zk] + delta));
+      });
       render();
       return;
     }
     if (target.dataset.action === 'pa-reset') {
-      if (state.paAreaId === 'fwd') state.paVolume.fwd = 0;
-      else if (state.paAreaId === 'aft') state.paVolume.aft = 0;
-      else { state.paVolume.fwd = 0; state.paVolume.aft = 0; }
-      addLog(`PA 音量归零 (${state.paAreaId})`);
+      const areas = getAreaList('pa');
+      const currArea = areas.find((a) => a.id === p.paAreaId) || areas[0];
+      currArea.zones.forEach((zk) => { state.paVolume[zk] = 0; });
+      addLog(`[${cfg.label}] PA 音量归零 (${currArea.name})`);
       render();
       return;
     }
     if (target.dataset.dimDelta) {
-      state.brightnessLevel = Math.max(1, Math.min(5, state.brightnessLevel + parseInt(target.dataset.dimDelta, 10)));
+      p.brightnessLevel = Math.max(1, Math.min(5, p.brightnessLevel + parseInt(target.dataset.dimDelta, 10)));
       render();
       return;
     }
     if (target.dataset.action === 'start-lockout') {
-      if (state.lockoutSeconds > 0) return;
-      state.lockoutSeconds = 30;
-      addLog('启动 PANEL LOCKOUT 30秒清洁锁屏');
+      if (p.lockoutSeconds > 0) return;
+      p.lockoutSeconds = 30;
+      addLog(`[${cfg.label}] 启动 PANEL LOCKOUT 30秒清洁锁屏`);
       render();
-      if (lockoutTimer) clearInterval(lockoutTimer);
-      lockoutTimer = setInterval(() => {
-        state.lockoutSeconds -= 1;
-        if (state.lockoutSeconds <= 0) {
-          state.lockoutSeconds = 0;
-          clearInterval(lockoutTimer);
-          lockoutTimer = null;
-        }
-        render();
-      }, 1000);
+      if (!lockoutTimer) {
+        lockoutTimer = setInterval(() => {
+          let anyActive = false;
+          Object.values(state.panels).forEach((panel) => {
+            if (panel.lockoutSeconds > 0) {
+              panel.lockoutSeconds -= 1;
+              if (panel.lockoutSeconds > 0) anyActive = true;
+            }
+          });
+          if (!anyActive) {
+            clearInterval(lockoutTimer);
+            lockoutTimer = null;
+          }
+          render();
+        }, 1000);
+      }
     }
   }
 
@@ -1249,19 +1563,26 @@
     if (el.louvers) {
       el.louvers.innerHTML = Array.from({ length: 38 }, () => '<span class="bezel-louver"></span>').join('');
     }
+    if (el.panelSwitcher) {
+      el.panelSwitcher.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-panel-id]');
+        if (!btn) return;
+        const nextId = btn.dataset.panelId;
+        if (!PANEL_CONFIGS[nextId] || nextId === state.activePanelId) return;
+        state.activePanelId = nextId;
+        state.isBlanked = false;
+        resetBlankTimer();
+        playTouchBeep();
+        addLog(`切换面板至 ${PANEL_CONFIGS[nextId].label}`);
+        render();
+      });
+    }
     if (el.quickNavGrid) {
-      const navs = [
-        ['main', '主菜单'], ['cabinLighting', '客舱灯光'], ['entryLights', '入口过道灯'],
-        ['readingLights', '阅读灯'], ['serviceCall', '呼叫状态'], ['seatChime', '座椅消音'],
-        ['cabinTemp', '客舱温度'], ['wasteTank', '污水箱'], ['potableWater', '清水箱'],
-        ['pa', 'PA 广播'], ['doorStatus', '舱门状态'], ['displayControls', '显示控制'],
-      ];
-      el.quickNavGrid.innerHTML = navs.map(([id, label]) => `<button class="quick-nav-btn" type="button" data-inst-nav="${id}">${label}</button>`).join('');
       el.quickNavGrid.addEventListener('click', (e) => {
         const b = e.target.closest('[data-inst-nav]');
         if (!b) return;
         state.isBlanked = false;
-        state.page = b.dataset.instNav;
+        activePanel().page = b.dataset.instNav;
         resetBlankTimer();
         render();
       });
@@ -1303,9 +1624,12 @@
         render();
       });
     }
+    if (el.btnInject1a) el.btnInject1a.addEventListener('click', () => { if (!state.seatCalls.includes('1A')) state.seatCalls.push('1A'); render(); });
+    if (el.btnInject10a) el.btnInject10a.addEventListener('click', () => { if (!state.seatCalls.includes('10A')) state.seatCalls.push('10A'); render(); });
     if (el.btnInject74c) el.btnInject74c.addEventListener('click', () => { if (!state.seatCalls.includes('74C')) state.seatCalls.push('74C'); render(); });
     if (el.btnInject35a) el.btnInject35a.addEventListener('click', () => { if (!state.seatCalls.includes('35A')) state.seatCalls.push('35A'); render(); });
     if (el.btnInjectLav) el.btnInjectLav.addEventListener('click', () => { if (!state.lavCalls.includes('LAV 5A-1L')) state.lavCalls.push('LAV 5A-1L'); render(); });
+    if (el.btnInjectDr1) el.btnInjectDr1.addEventListener('click', () => { if (!state.lavCalls.includes('DR1 UPR REST')) state.lavCalls.push('DR1 UPR REST'); render(); });
     if (el.btnInjectRest) el.btnInjectRest.addEventListener('click', () => { if (!state.lavCalls.includes('DR5 UPR REST')) state.lavCalls.push('DR5 UPR REST'); render(); });
     if (el.btnResetLavCalls) el.btnResetLavCalls.addEventListener('click', () => { state.lavCalls = []; addLog('门外复位全部洗手间/休息室呼叫'); render(); });
     if (el.doorToggleGrid) {
@@ -1357,7 +1681,7 @@
       el.faultClearAll.addEventListener('click', () => {
         Object.keys(state.faults).forEach((k) => { state.faults[k] = false; });
         state.modalQueue = [];
-        state.lockoutSeconds = 0;
+        Object.values(state.panels).forEach((panel) => { panel.lockoutSeconds = 0; });
         if (lockoutTimer) { clearInterval(lockoutTimer); lockoutTimer = null; }
         render();
       });
@@ -1366,7 +1690,7 @@
 
     setInterval(() => {
       let changed = false;
-      ['fwd', 'aft'].forEach((k) => {
+      Object.keys(state.zoneScenes).forEach((k) => {
         const z = state.zoneScenes[k];
         if (z.running && z.remaining > 0) {
           z.remaining -= 1;
@@ -1374,7 +1698,7 @@
           if (z.remaining <= 0) { z.remaining = 0; z.running = false; }
         }
       });
-      if (changed && state.page === 'cabinLighting') render();
+      if (changed && activePanel().page === 'cabinLighting') render();
     }, 1000);
 
     setInterval(() => {
@@ -1385,7 +1709,7 @@
           changed = true;
         }
       });
-      if (changed && state.page === 'cabinTemp') render();
+      if (changed && activePanel().page === 'cabinTemp') render();
     }, 1500);
   }
 
