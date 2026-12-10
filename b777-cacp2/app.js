@@ -24,11 +24,11 @@
       ],
       overrideLightingArea: null,
       entryAreas: [
-        { id: 'door1l', name: 'DOOR 1L ENTRY LIGHT', isCrossAisle: false, segs: [true, false, false, false], keys: ['door1l'] },
-        { id: 'door2l', name: 'DOOR 2L ENTRY LIGHT', isCrossAisle: false, segs: [false, true, false, false], keys: ['door2l'] },
+        { id: 'door1l', name: 'DOOR 1L ENTRY LIGHT', isCrossAisle: true, segs: [true, false, false, false], keys: ['door1l'] },
+        { id: 'door2l', name: 'DOOR 2L ENTRY LIGHT', isCrossAisle: true, segs: [false, true, false, false], keys: ['door2l'] },
         { id: 'door1ca', name: 'DOOR 1 CROSS AISLE', isCrossAisle: true, segs: [false, false, true, false], keys: ['door1ca'] },
         { id: 'door5ca', name: 'DOOR 5 CROSS AISLE', isCrossAisle: true, segs: [false, false, false, true], keys: ['door5ca'] },
-        { id: 'allEntry', name: 'ALL ENTRY & CROSS AISLE', isCrossAisle: true, segs: [true, true, true, true], keys: ['door1l', 'door2l', 'door1ca', 'door5ca'] },
+        { id: 'allEntry', name: 'ALL ENTRY & CROSS AISLE', isCrossAisle: false, segs: [true, true, true, true], keys: ['door1l', 'door2l', 'door1ca', 'door5ca'] },
       ],
       overrideEntryArea: null,
       readingAreas: [
@@ -71,9 +71,9 @@
       ],
       overrideLightingArea: { id: 'override', name: 'CABIN LIGHTING OVERRIDE', segs: [true, true, true], zones: ['first', 'bizFwd', 'bizAft', 'econFwd', 'econAft', 'dome2'] },
       entryAreas: [
-        { id: 'door2l', name: 'DOOR 2L ENTRY LIGHT', isCrossAisle: false, segs: [true], keys: ['door2l'] },
+        { id: 'door2l', name: 'DOOR 2L ENTRY LIGHT', isCrossAisle: true, segs: [true], keys: ['door2l'] },
       ],
-      overrideEntryArea: { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: true, segs: [true], keys: ['door1l', 'door2l', 'door1ca', 'door5ca'] },
+      overrideEntryArea: { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: false, segs: [true], keys: ['door1l', 'door2l', 'door1ca', 'door5ca'] },
       readingAreas: [
         { id: 'allBiz', name: 'ALL BUSINESS CLASS', segs: [true, true], zones: ['bizFwd', 'bizAft'] },
         { id: 'bizFwd', name: 'BUSINESS CLASS FWD', segs: [true, false], zones: ['bizFwd'] },
@@ -109,7 +109,7 @@
       entryAreas: [
         { id: 'door5ca', name: 'DOOR 5 CROSS AISLE', isCrossAisle: true, segs: [true], keys: ['door5ca'] },
       ],
-      overrideEntryArea: { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: true, segs: [true], keys: ['door1l', 'door2l', 'door1ca', 'door5ca'] },
+      overrideEntryArea: { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: false, segs: [true], keys: ['door1l', 'door2l', 'door1ca', 'door5ca'] },
       readingAreas: [
         { id: 'allEcon', name: 'ALL ECONOMY CLASS', segs: [true, true], zones: ['econFwd', 'econAft'] },
         { id: 'econFwd', name: 'ECONOMY CLASS FWD', segs: [true, false], zones: ['econFwd'] },
@@ -255,8 +255,8 @@
       entryStates: { door1l: 'BRIGHT', door2l: 'BRIGHT', door1ca: 'BRIGHT', door5ca: 'BRIGHT' },
       specialFunctions: { logoLight: 'BRT', downLtOn: true, stowageLt: 'BRT' },
       readingMomentary: null,
-      seatCalls: ['74C'],
-      lavCalls: [],
+      seatCalls: ['1A', '10A', '35A', '74C'],
+      lavCalls: ['LAV 5A-1L'],
       areaChimes: { first: true, bizFwd: true, bizAft: true, econFwd: true, econAft: true },
       disabledChimes: [],
       tempZones: INITIAL_TEMP_ZONES.map((z) => ({ ...z })),
@@ -461,7 +461,7 @@
       const allKeys = ['door1l', 'door2l', 'door1ca', 'door5ca'];
       return [
         ...cscp.entryAreas.filter((a) => a.id !== 'allEntry'),
-        { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: true, segs: [true, true, true, true], keys: allKeys },
+        { id: 'override', name: 'ALL ENTRY & CROSS AISLE OVERRIDE', isCrossAisle: false, segs: [true, true, true, true], keys: allKeys },
       ];
     }
     if (kind === 'reading') {
@@ -644,6 +644,7 @@
 
   function renderMainMenu() {
     const cfg = activeConfig();
+    const showSpecial = cfg.id === 'cscp' || (cfg.hasOverride && activePanel().panelOverride);
     return `
       <div class="main-menu-grid">
         <button class="wince-btn main-menu-btn" type="button" data-nav="lightingMenu">LIGHTING</button>
@@ -653,7 +654,7 @@
         <button class="wince-btn main-menu-btn" type="button" data-nav="cabinTemp">CABIN TEMPERATURE</button>
         <button class="wince-btn main-menu-btn" type="button" data-nav="displayControls">DISPLAY CONTROLS</button>
         <button class="wince-btn main-menu-btn" type="button" data-nav="waterWasteMenu">WATER / WASTE TANK STATUS</button>
-        ${cfg.hasSpecialFunctions ? '<button class="wince-btn main-menu-btn special-func-slot" type="button" data-nav="specialFunctions">SPECIAL FUNCTIONS</button>' : ''}
+        ${showSpecial ? '<button class="wince-btn main-menu-btn special-func-slot" type="button" data-nav="specialFunctions">SPECIAL FUNCTIONS</button>' : ''}
       </div>
     `;
   }
@@ -1227,7 +1228,7 @@
       ['cabinTemp', '客舱温度'], ['wasteTank', '污水箱'], ['potableWater', '清水箱'],
       ['pa', 'PA 广播'], ['doorStatus', '舱门状态'], ['displayControls', '显示控制']
     );
-    if (cfg.hasSpecialFunctions) navs.push(['specialFunctions', '特殊功能']);
+    if (cfg.id === 'cscp' || (cfg.hasOverride && activePanel().panelOverride)) navs.push(['specialFunctions', '特殊功能']);
     el.quickNavGrid.innerHTML = navs.map(([id, label]) => `<button class="quick-nav-btn" type="button" data-inst-nav="${id}">${label}</button>`).join('');
   }
 

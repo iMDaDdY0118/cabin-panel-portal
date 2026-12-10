@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="B777 CSCP/CACP" />
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
-  <title>B777 CSCP / CACP 乘务员面板 1:1 数字仿真（开发中）</title>
+  <title>B777 CSCP / CACP 乘务员面板 1:1 数字仿真</title>
   <link rel="stylesheet" href="styles.css?v=085a97e5" />
   <style id="portal-nav-style">
     .floating-controls { justify-content: flex-start; }
@@ -33,7 +33,6 @@
         <button class="panel-tab" type="button" role="tab" aria-selected="false" data-panel-id="cacp2">CACP (5L)</button>
       </div>
       <div class="floating-right-group">
-        <span class="pill-btn" style="border-color:rgba(245,158,11,0.5);color:#fcd34d;background:rgba(120,53,15,0.45);cursor:default;">开发中</span>
         <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
         <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
           <span class="pill-dot active"></span> 音效: 开
@@ -80,8 +79,8 @@
             <h3>一、三面板分工与差异</h3>
             <ul>
               <li><strong>CSCP (1L) 全舱主控</strong>：默认显示 <code>CABIN SYSTEM CONTROL PANEL</code> 顶层菜单（含 <code>CABIN CONTROLS</code> 与 <code>CABIN MAINTENANCE</code>），主菜单左上角含 <code>EXIT</code>，右下角含 <code>SPECIAL FUNCTIONS</code>；全舱区域可直接控制，无 <code>PANEL OVERRIDE</code>。</li>
-              <li><strong>CACP (2L) 公务舱面板</strong>：直接进入 <code>CABIN CONTROLS MAIN MENU</code>，含 <code>SPECIAL FUNCTIONS</code> 与右上角 <code>PANEL OVERRIDE</code>（开启后可越权控制全舱）。</li>
-              <li><strong>CACP (5L) 经济舱面板</strong>：直接进入 <code>CABIN CONTROLS MAIN MENU</code>，含右上角 <code>PANEL OVERRIDE</code>，<strong>无</strong> <code>SPECIAL FUNCTIONS</code>。</li>
+              <li><strong>CACP (2L) 公务舱面板</strong>：直接进入 <code>CABIN CONTROLS MAIN MENU</code>，含右上角 <code>PANEL OVERRIDE</code>（开启后可越权控制全舱并显示 <code>SPECIAL FUNCTIONS</code>）。</li>
+              <li><strong>CACP (5L) 经济舱面板</strong>：直接进入 <code>CABIN CONTROLS MAIN MENU</code>，含右上角 <code>PANEL OVERRIDE</code>（开启后可越权控制全舱并显示 <code>SPECIAL FUNCTIONS</code>）。</li>
               <li><strong>30 秒自动息屏</strong>：无操作 30 秒后屏幕自动熄灭以防夜间眩光，轻触屏幕任意位置即可唤醒。</li>
             </ul>
           </div>
@@ -89,7 +88,7 @@
             <h3>二、核心功能操作</h3>
             <ul>
               <li><strong>CABIN LIGHTING</strong>：选定情景后点 <code>START SCENE</code> 开始倒计时；可点 <code>HOLD SCENE</code>（变绿暂停）与 <code>RESUME SCENE</code> 恢复。</li>
-              <li><strong>ENTRY WAY &amp; CROSS AISLE / READING LIGHTS</strong>：Cross Aisle 支持 <code>OFF / DIM / BRIGHT</code>（1L/2L 入口灯不支持 <code>DIM</code>）；阅读灯 <code>NORMAL</code> 常绿，点 <code>ON / OFF</code> 瞬时全开或全关后恢复 <code>NORMAL</code>。</li>
+              <li><strong>ENTRY WAY &amp; CROSS AISLE / READING LIGHTS</strong>：单独选择任一入口/过道灯均支持 <code>OFF / DIM / BRIGHT</code>，全部模式（<code>ALL ENTRY</code>）下 <code>DIM</code> 不可选；阅读灯 <code>NORMAL</code> 常绿，点 <code>ON / OFF</code> 瞬时全开或全关后恢复 <code>NORMAL</code>。</li>
               <li><strong>SERVICE CALL &amp; SEAT CHIME</strong>：<code>AREA RESET</code> 仅清除当前区域座椅呼叫（洗手间/休息室呼叫需在门外复位）。座椅消音须<strong>先选排号再选座号</strong>，受面板管辖范围限制（开启 <code>PANEL OVERRIDE</code> 可跨区）。</li>
               <li><strong>CABIN TEMPERATURE</strong>：可查控全舱 6 个温区（步进 1°C，受驾驶舱基准 ±6°C 及 18–29°C 限制），<code>AREA RESET</code> 恢复基准。</li>
               <li><strong>DISPLAY CONTROLS</strong>：<code>DIM / BRIGHT</code> 调光；<code>PANEL LOCKOUT</code> 点 <code>READY</code> 启动 30 秒清洁锁屏倒计时。</li>
@@ -100,6 +99,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=aeedf5ce"></script>
+  <script src="app.js?v=4538e823"></script>
 </body>
 </html>
