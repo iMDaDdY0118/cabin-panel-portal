@@ -222,6 +222,8 @@
       seatChimeRow: '',
       seatChimeSeats: [],
       selectedDisabledIdx: -1,
+      maintPassword: '',
+      maintAuthError: false,
     };
   }
 
@@ -520,7 +522,9 @@
   function getPageMeta() {
     const map = {
       cscpRoot: { title: 'CABIN SYSTEM CONTROL PANEL', prevPage: null, level: 0 },
-      cabinMaintenance: { title: 'CABIN MAINTENANCE', prevPage: 'cscpRoot', level: 1 },
+      cabinMaintenance: { title: 'CABIN SYSTEM CONTROL PANEL', prevPage: 'cscpRoot', level: 0 },
+      cabinMaintenanceHome: { title: 'CABIN MAINTENANCE', prevPage: 'cscpRoot', level: 0 },
+      cabinMaintenanceDenied: { title: 'CABIN SYSTEM CONTROL PANEL', prevPage: 'cabinMaintenance', level: 0 },
       main: { title: 'CABIN CONTROLS MAIN MENU', prevPage: 'cscpRoot', level: 0 },
       specialFunctions: { title: 'SPECIAL FUNCTIONS', prevPage: 'main', level: 1 },
       lightingMenu: { title: 'LIGHTING MENU', prevPage: 'main', level: 1 },
@@ -547,7 +551,7 @@
     const p = activePanel();
     const meta = getPageMeta();
     let leftHtml = '';
-    if (p.page === 'cabinMaintenance' || (p.page === 'main' && cfg.hasTopLevelMenu)) {
+    if (p.page === 'main' && cfg.hasTopLevelMenu) {
       leftHtml = `<button class="wince-btn nav-btn" type="button" data-nav="cscpRoot">EXIT</button>`;
     } else if (meta.level >= 1) {
       leftHtml += `<button class="wince-btn nav-btn" type="button" data-nav="main">MAIN<br/>MENU</button>`;
@@ -626,17 +630,67 @@
   }
 
   function renderCabinMaintenance() {
+    const p = activePanel();
+    const keys = [
+      ['1', ''], ['2', 'ABC'], ['3', 'DEF'],
+      ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'],
+      ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'],
+      ['*', ''], ['0', ''], ['#', ''],
+    ];
+    const keysHtml = keys.map(([main, sub]) => `
+      <button class="wince-btn maint-key-btn" type="button" data-maint-key="${main}">
+        ${sub ? `<span class="maint-key-sub">${sub}</span>` : ''}
+        <span class="maint-key-num">${main}</span>
+      </button>
+    `).join('');
+    const masked = '*'.repeat(p.maintPassword.length);
+    const hasInput = p.maintPassword.length > 0;
     return `
-      <div class="maint-layout">
-        <div class="group-box maint-card">
-          <div class="group-title">CABIN MANAGEMENT SYSTEM MAINTENANCE</div>
-          <div class="maint-body">
-            <div class="maint-row"><span>CMS SOFTWARE STATUS</span><span class="maint-val">NORMAL</span></div>
-            <div class="maint-row"><span>CSCP (DOOR 1L)</span><span class="maint-val">ONLINE</span></div>
-            <div class="maint-row"><span>CACP-1 (DOOR 2L)</span><span class="maint-val">ONLINE</span></div>
-            <div class="maint-row"><span>CACP-2 (DOOR 5L)</span><span class="maint-val">ONLINE</span></div>
-            <div class="maint-row"><span>SYSTEM SELF-TEST</span><span class="maint-val">NO ACTIVE FAULTS</span></div>
-          </div>
+      <div class="maint-auth-frame">
+        <div class="maint-auth-prompt">SECURITY VERIFICATION REQUIRED. USE THE KEYPAD TO ENTER YOUR<br/>PASSWORD. THEN SELECT THE CONTINUE BUTTON.</div>
+        <div class="maint-auth-input-row">
+          <div class="maint-auth-display">${masked}</div>
+          <button class="wince-btn maint-auth-clear" type="button" data-action="maint-clear" ${hasInput ? '' : 'disabled'}>CLEAR</button>
+        </div>
+        <div class="maint-keypad-box">
+          <div class="maint-keypad-grid">${keysHtml}</div>
+        </div>
+        <div class="maint-auth-actions">
+          <button class="wince-btn maint-action-btn maint-action-continue" type="button" data-action="maint-continue" ${hasInput ? '' : 'disabled'}>CONTINUE</button>
+          <button class="wince-btn maint-action-btn maint-action-cancel" type="button" data-action="maint-cancel">CANCEL</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCabinMaintenanceHome() {
+    return `
+      <div class="maint-home-layout">
+        <div class="maint-home-top-bar">
+          <button class="wince-btn maint-home-top-btn" type="button" data-maint-tab="CABIN TESTS">CABIN TESTS</button>
+          <button class="wince-btn maint-home-top-btn" type="button" data-maint-tab="CABIN CONFIGURATION">CABIN<br/>CONFIGURATION</button>
+          <button class="wince-btn maint-home-top-btn" type="button" data-maint-tab="CABIN FAULTS REVIEW">CABIN FAULTS<br/>REVIEW</button>
+          <button class="wince-btn maint-home-top-btn" type="button" data-maint-tab="CABIN REPORT">CABIN REPORT</button>
+        </div>
+        <div class="maint-home-center">CABIN MAINTENANCE</div>
+        <div class="maint-home-bottom-bar">
+          <button class="wince-btn maint-home-bottom-btn" type="button" data-action="maint-home-help">HELP</button>
+          <button class="wince-btn maint-home-bottom-btn" type="button" disabled>STOP<br/>PRINT</button>
+          <button class="wince-btn maint-home-bottom-btn" type="button" data-action="maint-home-exit">EXIT</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCabinMaintenanceDenied() {
+    return `
+      <div class="maint-auth-frame maint-denied-frame">
+        <div class="maint-denied-text">
+          <div class="maint-denied-note">NOTE:</div>
+          <div class="maint-denied-msg">ACCESS DENIED</div>
+        </div>
+        <div class="maint-denied-actions">
+          <button class="wince-btn maint-denied-clear-btn" type="button" data-action="maint-denied-clear">CLEAR<br/>SCREEN</button>
         </div>
       </div>
     `;
@@ -1156,14 +1210,23 @@
     document.documentElement.style.setProperty('--lcd-brightness', String(brightnessMap[p.brightnessLevel] || 1));
     el.lcdScreen.classList.toggle('is-locked', p.lockoutSeconds > 0);
 
+    const isMaintHome = p.page === 'cabinMaintenanceHome';
+    el.header.classList.toggle('hidden', isMaintHome);
+    el.footer.classList.toggle('hidden', isMaintHome);
+    el.canvas.classList.toggle('is-maint-home', isMaintHome);
+
     renderPanelSwitcher();
-    renderHeader();
-    renderFooter();
+    if (!isMaintHome) {
+      renderHeader();
+      renderFooter();
+    }
 
     let html = '';
     switch (p.page) {
       case 'cscpRoot': html = renderCscpRoot(); break;
       case 'cabinMaintenance': html = renderCabinMaintenance(); break;
+      case 'cabinMaintenanceHome': html = renderCabinMaintenanceHome(); break;
+      case 'cabinMaintenanceDenied': html = renderCabinMaintenanceDenied(); break;
       case 'main': html = renderMainMenu(); break;
       case 'specialFunctions': html = renderSpecialFunctions(); break;
       case 'lightingMenu':
@@ -1279,7 +1342,70 @@
 
     if (target.dataset.nav) {
       p.page = target.dataset.nav;
+      if (p.page === 'cabinMaintenance') {
+        p.maintPassword = '';
+        p.maintAuthError = false;
+      }
       addLog(`[${cfg.label}] 进入页面 ${p.page}`);
+      render();
+      return;
+    }
+    if (target.dataset.maintKey !== undefined) {
+      if (p.maintPassword.length < 12) {
+        p.maintPassword += target.dataset.maintKey;
+      }
+      p.maintAuthError = false;
+      render();
+      return;
+    }
+    if (target.dataset.action === 'maint-clear') {
+      p.maintPassword = '';
+      p.maintAuthError = false;
+      render();
+      return;
+    }
+    if (target.dataset.action === 'maint-continue') {
+      if (p.maintPassword === '77795530') {
+        p.maintPassword = '';
+        p.maintAuthError = false;
+        p.page = 'cabinMaintenanceHome';
+        addLog(`[${cfg.label}] MAINTENANCE 密码验证通过`);
+        render();
+      } else if (p.maintPassword.length > 0) {
+        p.maintPassword = '';
+        p.maintAuthError = false;
+        p.page = 'cabinMaintenanceDenied';
+        addLog(`[${cfg.label}] MAINTENANCE 密码错误 (ACCESS DENIED)`);
+        render();
+      }
+      return;
+    }
+    if (target.dataset.action === 'maint-denied-clear') {
+      p.maintPassword = '';
+      p.maintAuthError = false;
+      p.page = 'cabinMaintenance';
+      render();
+      return;
+    }
+    if (target.dataset.action === 'maint-home-exit') {
+      p.page = 'cscpRoot';
+      addLog(`[${cfg.label}] 退出 CABIN MAINTENANCE`);
+      render();
+      return;
+    }
+    if (target.dataset.maintTab) {
+      addLog(`[${cfg.label}] CABIN MAINTENANCE -> ${target.dataset.maintTab}`);
+      return;
+    }
+    if (target.dataset.action === 'maint-home-help') {
+      addLog(`[${cfg.label}] CABIN MAINTENANCE -> HELP`);
+      return;
+    }
+    if (target.dataset.action === 'maint-cancel') {
+      p.maintPassword = '';
+      p.maintAuthError = false;
+      p.page = 'cscpRoot';
+      addLog(`[${cfg.label}] 退出 MAINTENANCE 密码验证`);
       render();
       return;
     }
