@@ -1042,15 +1042,15 @@
                   <div style="display:flex;gap:1.6cqw;flex:1;">
                     <div style="width:12cqw;display:flex;flex-direction:column;gap:0.45cqh;">
                       <span class="field-caption">FLIGHT NUMBER</span>
-                      <input class="ex-input ${pf.activeField === 'flightNo' ? 'focused' : ''}" style="height:4.4cqh;" type="text" readonly value="${escHtml(pf.flightNo)}" data-pf-field="flightNo" />
+                      <div class="ex-input ${pf.activeField === 'flightNo' ? 'focused' : ''}" style="height:4.4cqh;" role="textbox" aria-readonly="true" data-pf-field="flightNo">${escHtml(pf.flightNo)}</div>
                     </div>
                     <div style="width:6.6cqw;display:flex;flex-direction:column;gap:0.45cqh;">
                       <span class="field-caption">ORIGIN</span>
-                      <input class="ex-input ${pf.activeField === 'origin' ? 'focused' : ''}" style="height:4.4cqh;" type="text" readonly value="${escHtml(pf.origin)}" data-pf-field="origin" />
+                      <div class="ex-input ${pf.activeField === 'origin' ? 'focused' : ''}" style="height:4.4cqh;" role="textbox" aria-readonly="true" data-pf-field="origin">${escHtml(pf.origin)}</div>
                     </div>
                     <div style="width:6.6cqw;display:flex;flex-direction:column;gap:0.45cqh;">
                       <span class="field-caption">DESTINATION</span>
-                      <input class="ex-input ${pf.activeField === 'dest' ? 'focused' : ''}" style="height:4.4cqh;" type="text" readonly value="${escHtml(pf.dest)}" data-pf-field="dest" />
+                      <div class="ex-input ${pf.activeField === 'dest' ? 'focused' : ''}" style="height:4.4cqh;" role="textbox" aria-readonly="true" data-pf-field="dest">${escHtml(pf.dest)}</div>
                     </div>
                   </div>
                   <button class="ex-btn btn-grey" style="height:4.4cqh;" type="button" data-action="pf-clear">CLEAR</button>
@@ -1727,7 +1727,7 @@
           <div style="display:flex;flex-direction:column;gap:0.75cqh;padding-top:0.4cqh;">
             <span class="field-caption">ENTER SEAT NUMBER(S):</span>
             <div class="seat-input-row">
-              <input class="ex-input" type="text" readonly value="${escHtml(m.seatInput)}" placeholder="" data-seat-text="messages" data-open-kbd="seat:messages" />
+              <div class="ex-input" role="textbox" aria-readonly="true" data-seat-text="messages" data-open-kbd="seat:messages">${escHtml(m.seatInput)}</div>
               <button class="fuselage-btn" type="button" data-open-seat-picker="messages" title="Select Seats">${svgFuselage()}</button>
             </div>
           </div>
@@ -1867,7 +1867,7 @@
           <div class="col-28" style="gap:0.85cqh;">
             <span class="field-caption">ENTER SEAT NUMBER(S):</span>
             <div class="seat-input-row">
-              <input class="ex-input" type="text" readonly value="${escHtml(s.resetInput)}" data-seat-text="reset" data-open-kbd="seat:reset" />
+              <div class="ex-input" role="textbox" aria-readonly="true" data-seat-text="reset" data-open-kbd="seat:reset">${escHtml(s.resetInput)}</div>
               <button class="fuselage-btn" type="button" data-open-seat-picker="reset">${svgFuselage()}</button>
             </div>
             <button class="ex-btn btn-blue ${canReset ? '' : 'disabled'}" style="width:100%;margin-top:0.4cqh;" type="button" data-action="seat-reset-trigger">RESET</button>
@@ -1921,7 +1921,7 @@
           `)}</div>`
         : `<span class="field-caption">ENTER SEAT NUMBER(S):</span>
            <div class="seat-input-row">
-             <input class="ex-input" type="text" readonly value="${escHtml(s.sendMediaSeat)}" data-seat-text="sendMedia" data-open-kbd="seat:sendMedia" />
+             <div class="ex-input" role="textbox" aria-readonly="true" data-seat-text="sendMedia" data-open-kbd="seat:sendMedia">${escHtml(s.sendMediaSeat)}</div>
              <button class="fuselage-btn" type="button" data-open-seat-picker="sendMedia">${svgFuselage()}</button>
            </div>`;
 
@@ -1947,7 +1947,7 @@
             <div style="display:flex;flex-direction:column;gap:0.85cqh;">
               <span class="field-caption">ENTER TITLE</span>
               <div style="display:flex;height:4.8cqh;border:1px solid #b5b8be;background:#fff;border-radius:0.2cqw;overflow:hidden;">
-                <input class="ex-input" style="border:0;" type="text" readonly value="${escHtml(s.sendMediaTitle)}" placeholder="" data-sm-title="1" data-open-kbd="smTitle" />
+                <div class="ex-input" style="border:0;" role="textbox" aria-readonly="true" data-sm-title="1" data-open-kbd="smTitle">${escHtml(s.sendMediaTitle)}</div>
                 <button class="btn-grey ${hasTitle ? '' : 'disabled'}" style="width:3.2cqw;border:0;border-left:1px solid #d0d2d7;" type="button" data-action="sm-clear-title">✕</button>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75cqw;">
@@ -1980,7 +1980,7 @@
           `)}</div>`
         : `<span class="field-caption">ENTER SEAT NUMBER(S):</span>
            <div class="seat-input-row">
-             <input class="ex-input" type="text" readonly value="${escHtml(s.parentalSeat)}" data-seat-text="parental" data-open-kbd="seat:parental" />
+             <div class="ex-input" role="textbox" aria-readonly="true" data-seat-text="parental" data-open-kbd="seat:parental">${escHtml(s.parentalSeat)}</div>
              <button class="fuselage-btn" type="button" data-open-seat-picker="parental">${svgFuselage()}</button>
            </div>`;
 
@@ -2023,7 +2023,7 @@
                 </div>
               ` : `
                 <span class="field-caption">ENTER TITLE</span>
-                <input class="ex-input" style="height:4.8cqh;" type="text" readonly value="${escHtml(s.parentalTitle)}" placeholder="" data-pb-title="1" data-open-kbd="pbTitle" />
+                <div class="ex-input" style="height:4.8cqh;" role="textbox" aria-readonly="true" data-pb-title="1" data-open-kbd="pbTitle">${escHtml(s.parentalTitle)}</div>
               `}
               <button class="ex-btn btn-blue ${canBlock ? '' : 'disabled'}" style="width:100%;" type="button" data-action="pb-block">BLOCK MEDIA</button>
             </div>
@@ -2050,7 +2050,7 @@
         <div style="display:flex;flex-direction:column;gap:0.85cqh;">
           <span class="field-caption">ENTER SEAT NUMBER(S):</span>
           <div class="seat-input-row">
-            <input class="ex-input" type="text" readonly value="${escHtml(s.controlsSeat)}" data-seat-text="controls" data-open-kbd="seat:controls" />
+            <div class="ex-input" role="textbox" aria-readonly="true" data-seat-text="controls" data-open-kbd="seat:controls">${escHtml(s.controlsSeat)}</div>
             <button class="fuselage-btn" type="button" data-open-seat-picker="controls">${svgFuselage()}</button>
           </div>
           <button class="ex-btn btn-blue ${s.controlsSeat.trim() ? '' : 'disabled'}" style="width:100%;margin-top:0.4cqh;" type="button" data-action="seat-swap">SEAT SWAP</button>
@@ -2308,7 +2308,7 @@
           <div class="dash-seat-panel">
             <span class="field-caption">SEAT CONTROLS</span>
             <div class="seat-input-row">
-              <input class="ex-input" type="text" readonly value="${escHtml(d.seatInput)}" data-seat-text="dashboard" data-open-kbd="seat:dashboard" />
+              <div class="ex-input" role="textbox" aria-readonly="true" data-seat-text="dashboard" data-open-kbd="seat:dashboard">${escHtml(d.seatInput)}</div>
               <button class="fuselage-btn" type="button" data-open-seat-picker="dashboard">${svgFuselage()}</button>
             </div>
             <div class="dash-tiles-row">
@@ -4517,12 +4517,24 @@
     guideOverlay.addEventListener('click', (e) => {
       if (e.target === guideOverlay) toggleGuideModal(false);
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !guideOverlay.classList.contains('hidden')) {
-        toggleGuideModal(false);
+  }
+  if (el.lcdScreen) {
+    el.lcdScreen.addEventListener('click', () => {
+      if (document.activeElement && el.lcdScreen.contains(document.activeElement)) {
+        document.activeElement.blur();
       }
     });
   }
+  document.addEventListener('keydown', (e) => {
+    if (guideOverlay && !guideOverlay.classList.contains('hidden')) {
+      if (e.key === 'Escape') toggleGuideModal(false);
+      return;
+    }
+    if (el.lcdScreen && el.lcdScreen.contains(document.activeElement)) {
+      e.preventDefault();
+      document.activeElement.blur();
+    }
+  });
 
   // ==================== 启动初始化 ====================
   renderSoundUI();

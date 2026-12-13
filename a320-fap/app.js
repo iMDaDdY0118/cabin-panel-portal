@@ -940,19 +940,19 @@
   function renderStatusPage() {
     return `
       <div class="status-columns">
-        <div class="status-col">
+        <div class="status-col" data-status-goto="lights" role="button" tabindex="0">
           <div class="status-col-title">LIGHTS</div>
           <div class="status-fuselage-wrap">${buildFuselageSvg({ mode: 'lights' })}</div>
         </div>
-        <div class="status-col">
+        <div class="status-col" data-status-goto="doors" role="button" tabindex="0">
           <div class="status-col-title">DOORS / SLIDES</div>
           <div class="status-fuselage-wrap">${buildFuselageSvg({ mode: 'doors' })}</div>
         </div>
-        <div class="status-col">
+        <div class="status-col" data-status-goto="temp" role="button" tabindex="0">
           <div class="status-col-title">TEMPERATURE</div>
           <div class="status-fuselage-wrap">${buildFuselageSvg({ mode: 'temp' })}</div>
         </div>
-        <div class="status-col">
+        <div class="status-col" data-status-goto="water" role="button" tabindex="0">
           <div class="status-col-title">WATER / WASTE</div>
           <div class="status-fuselage-wrap">${buildFuselageSvg({ mode: 'water' })}</div>
         </div>
@@ -1542,6 +1542,19 @@
 
   // ==================== 事件绑定 ====================
   function bindContentEvents() {
+    // Cabin Status 分区点击跳转
+    el.lcdContent.querySelectorAll('[data-status-goto]').forEach((col) => {
+      col.addEventListener('click', () => {
+        goToPage(col.dataset.statusGoto);
+      });
+      col.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          goToPage(col.dataset.statusGoto);
+        }
+      });
+    });
+
     // Cabin Lighting
     el.lcdContent.querySelectorAll('[data-light-group]').forEach((btn) => {
       btn.addEventListener('click', () => {

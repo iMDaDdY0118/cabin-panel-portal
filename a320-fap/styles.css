@@ -403,6 +403,15 @@ html, body {
   min-height: 0;
 }
 
+.status-col[data-status-goto] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.status-col[data-status-goto]:active {
+  opacity: 0.85;
+}
+
 .status-col-title {
   color: #ffffff;
   font-size: 1.48cqw;

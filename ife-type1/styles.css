@@ -921,15 +921,21 @@ html, body {
   flex: 1;
   min-width: 0;
   height: 100%;
+  display: flex;
+  align-items: center;
   padding: 0 0.9cqw;
   border: 1px solid #b5b8be;
   border-radius: 0.2cqw;
   background: #ffffff;
   color: #3a3d42;
   font-size: 1.4cqw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  box-sizing: border-box;
   outline: none;
 }
-.ex-input[readonly] { cursor: pointer; }
 .ex-input.focused {
   border-color: #2c76df;
   box-shadow: 0 0 0 1px rgba(44, 118, 223, 0.35);
