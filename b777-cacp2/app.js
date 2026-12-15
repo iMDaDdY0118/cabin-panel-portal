@@ -898,7 +898,7 @@
     const p = activePanel();
     const rowNum = p.seatChimeRow ? parseInt(p.seatChimeRow, 10) : NaN;
     const validForRow = !Number.isNaN(rowNum) ? getValidSeatsForRow(rowNum) : null;
-    const entryText = `${p.seatChimeRow}${p.seatChimeSeats.length ? ' ' + p.seatChimeSeats.join('') : ''}`;
+    const entryText = `${p.seatChimeRow}${p.seatChimeSeats.join('')}`;
 
     const disabledItems = state.disabledChimes.map((item, idx) => `
       <div class="chime-disabled-item ${p.selectedDisabledIdx === idx ? 'selected' : ''}" data-disabled-idx="${idx}">${item}</div>
@@ -909,9 +909,9 @@
       .join('');
 
     const seatBtns = SEAT_SLOTS.map((letter) => {
-      const showLabel = validForRow ? validForRow.includes(letter) : false;
+      const isAvailable = !validForRow || validForRow.includes(letter);
       const selected = p.seatChimeSeats.includes(letter);
-      if (!showLabel) {
+      if (!isAvailable) {
         return `<button class="wince-btn seat-letter-btn" type="button" disabled></button>`;
       }
       return `<button class="wince-btn seat-letter-btn ${selected ? 'is-green' : ''}" type="button" data-seat-letter="${letter}">${letter}</button>`;
@@ -951,8 +951,8 @@
           </div>
         </div>
         <div class="seat-bottom-actions">
-          <button class="wince-btn seat-action-btn" type="button" data-action="seat-disable">DISABLE<br/>CHIME</button>
-          <button class="wince-btn seat-action-btn" type="button" data-action="seat-enable">ENABLE<br/>CHIME</button>
+          <button class="wince-btn seat-action-btn" type="button" data-action="seat-disable">DISABLE<br/>CHIMES</button>
+          <button class="wince-btn seat-action-btn" type="button" data-action="seat-enable">ENABLE<br/>CHIMES</button>
         </div>
       </div>
     `;
@@ -1574,9 +1574,9 @@
       p.selectedDisabledIdx = idx;
       const item = state.disabledChimes[idx];
       if (item) {
-        const parts = item.split(' ');
-        p.seatChimeRow = parts[0] || '';
-        p.seatChimeSeats = parts[1] ? parts[1].split('') : [];
+        const m = item.match(/^(\d+)\s*([A-Z]*)$/);
+        p.seatChimeRow = m ? m[1] : '';
+        p.seatChimeSeats = m && m[2] ? m[2].split('') : [];
       }
       render();
       return;
@@ -1606,20 +1606,43 @@
       }
       const seatsToApply = p.seatChimeSeats.length ? [...p.seatChimeSeats].sort((a, b) => SEAT_SLOTS.indexOf(a) - SEAT_SLOTS.indexOf(b)) : [...validSeats];
       if (isDisable) {
-        const entry = `${row} ${seatsToApply.join('')}`;
-        if (!state.disabledChimes.includes(entry)) state.disabledChimes.push(entry);
+        const existingIdx = state.disabledChimes.findIndex((item) => {
+          const m = item.match(/^(\d+)\s*([A-Z]*)$/);
+          return m && parseInt(m[1], 10) === row;
+        });
+        let mergedSeats = [...seatsToApply];
+        if (existingIdx >= 0) {
+          const m = state.disabledChimes[existingIdx].match(/^(\d+)\s*([A-Z]*)$/);
+          const prevSeats = m && m[2] ? m[2].split('') : [];
+          mergedSeats = Array.from(new Set([...prevSeats, ...seatsToApply]))
+            .sort((a, b) => SEAT_SLOTS.indexOf(a) - SEAT_SLOTS.indexOf(b));
+        }
+        const entry = `${row}${mergedSeats.join('')}`;
+        if (existingIdx >= 0) {
+          state.disabledChimes[existingIdx] = entry;
+          p.selectedDisabledIdx = existingIdx;
+        } else {
+          state.disabledChimes.unshift(entry);
+          p.selectedDisabledIdx = 0;
+        }
+        p.seatChimeSeats = [];
         addLog(`[${cfg.label}] 禁用座椅提示音 ${entry}`);
       } else {
-        state.disabledChimes = state.disabledChimes.filter((item) => {
-          const [rStr, sStr = ''] = item.split(' ');
-          if (parseInt(rStr, 10) !== row) return true;
-          return sStr.split('').filter((ch) => !seatsToApply.includes(ch)).length > 0;
-        });
-        addLog(`[${cfg.label}] 恢复座椅提示音 ${row} ${seatsToApply.join('')}`);
+        state.disabledChimes = state.disabledChimes.reduce((acc, item) => {
+          const m = item.match(/^(\d+)\s*([A-Z]*)$/);
+          if (!m || parseInt(m[1], 10) !== row) {
+            acc.push(item);
+            return acc;
+          }
+          const remaining = (m[2] || '').split('').filter((ch) => !seatsToApply.includes(ch));
+          if (remaining.length > 0) acc.push(`${row}${remaining.join('')}`);
+          return acc;
+        }, []);
+        p.seatChimeRow = '';
+        p.seatChimeSeats = [];
+        p.selectedDisabledIdx = -1;
+        addLog(`[${cfg.label}] 恢复座椅提示音 ${row}${seatsToApply.join('')}`);
       }
-      p.seatChimeRow = '';
-      p.seatChimeSeats = [];
-      p.selectedDisabledIdx = -1;
       render();
       return;
     }
