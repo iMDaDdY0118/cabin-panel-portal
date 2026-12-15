@@ -901,7 +901,7 @@
     const entryText = `${p.seatChimeRow}${p.seatChimeSeats.join('')}`;
 
     const disabledItems = state.disabledChimes.map((item, idx) => `
-      <div class="chime-disabled-item ${p.selectedDisabledIdx === idx ? 'selected' : ''}" data-disabled-idx="${idx}">${item}</div>
+      <div class="chime-disabled-item ${p.selectedDisabledIdx === idx ? 'selected' : ''}">${item}</div>
     `).join('');
 
     const numKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -1332,7 +1332,7 @@
 
   function handleLcdClick(e) {
     resetBlankTimer();
-    const target = e.target.closest('button, [data-scene-idx], [data-disabled-idx]');
+    const target = e.target.closest('button, [data-scene-idx]');
     if (!target) return;
     const cfg = activeConfig();
     const p = activePanel();
@@ -1566,18 +1566,6 @@
       const idx = p.seatChimeSeats.indexOf(l);
       if (idx >= 0) p.seatChimeSeats.splice(idx, 1);
       else p.seatChimeSeats.push(l);
-      render();
-      return;
-    }
-    if (target.dataset.disabledIdx !== undefined) {
-      const idx = parseInt(target.dataset.disabledIdx, 10);
-      p.selectedDisabledIdx = idx;
-      const item = state.disabledChimes[idx];
-      if (item) {
-        const m = item.match(/^(\d+)\s*([A-Z]*)$/);
-        p.seatChimeRow = m ? m[1] : '';
-        p.seatChimeSeats = m && m[2] ? m[2].split('') : [];
-      }
       render();
       return;
     }

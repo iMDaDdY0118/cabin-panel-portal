@@ -900,7 +900,7 @@ body {
 
 .chime-disabled-item {
   padding: 0.35cqw 0.55cqw;
-  cursor: pointer;
+  cursor: default;
 }
 
 .chime-disabled-item.selected {
