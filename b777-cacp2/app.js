@@ -1054,22 +1054,32 @@
       <div class="pa-layout">
         ${renderAreaSelector(p.paAreaId, areas, 'pa')}
         <div class="pa-center-wrap">
-          <div class="group-box pa-volume-box">
-            <div class="group-title">VOLUME</div>
-            <div class="pa-volume-grid">
-              <div class="pa-bar-frame">
-                ${renderSegBar16(steps, 'pa', false)}
+          <div class="pa-panels-row">
+            <div class="group-box pa-volume-box">
+              <div class="group-title">VOLUME</div>
+              <div class="pa-volume-grid">
+                <div class="pa-bar-frame">
+                  ${renderSegBar16(steps, 'pa', false)}
+                </div>
+                <div class="pa-steps-box">
+                  <div class="pa-steps-head">STEPS ABOVE<br/>MINIMUM</div>
+                  <div class="pa-steps-num">${steps}</div>
+                </div>
+                <div class="pa-arrows-row">
+                  <button class="wince-btn pa-arrow-btn" type="button" data-pa-delta="-1" ${steps <= 0 ? 'disabled' : ''}>${svgTri('left')}</button>
+                  <button class="wince-btn pa-arrow-btn" type="button" data-pa-delta="1" ${steps >= 16 ? 'disabled' : ''}>${svgTri('right')}</button>
+                </div>
+                <div style="display:flex;justify-content:center;">
+                  <button class="wince-btn sq-reset-btn" type="button" data-action="pa-reset">AREA<br/>RESET</button>
+                </div>
               </div>
-              <div class="pa-steps-box">
-                <div class="pa-steps-head">STEPS ABOVE<br/>MINIMUM</div>
-                <div class="pa-steps-num">${steps}</div>
-              </div>
-              <div class="pa-arrows-row">
-                <button class="wince-btn pa-arrow-btn" type="button" data-pa-delta="-1" ${steps <= 0 ? 'disabled' : ''}>${svgTri('left')}</button>
-                <button class="wince-btn pa-arrow-btn" type="button" data-pa-delta="1" ${steps >= 16 ? 'disabled' : ''}>${svgTri('right')}</button>
-              </div>
-              <div style="display:flex;justify-content:center;">
-                <button class="wince-btn sq-reset-btn" type="button" data-action="pa-reset">AREA<br/>RESET</button>
+            </div>
+            <div class="group-box pa-ans-box">
+              <div class="group-title">ANS</div>
+              <div class="pa-ans-body">
+                <button class="wince-btn pa-ans-btn" type="button" data-pa-ans="ON">ON</button>
+                <button class="wince-btn pa-ans-btn" type="button" data-pa-ans="OFF">OFF</button>
+                <div class="pa-ans-note">APPLIES TO<br/>ENTIRE AIRPLANE</div>
               </div>
             </div>
           </div>
@@ -1667,6 +1677,10 @@
       currArea.zones.forEach((zk) => { state.paVolume[zk] = 0; });
       addLog(`[${cfg.label}] PA 音量归零 (${currArea.name})`);
       render();
+      return;
+    }
+    if (target.dataset.paAns) {
+      addLog(`[${cfg.label}] ANS -> ${target.dataset.paAns}`);
       return;
     }
     if (target.dataset.dimDelta) {

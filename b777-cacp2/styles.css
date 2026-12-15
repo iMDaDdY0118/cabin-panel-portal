@@ -1143,8 +1143,16 @@ body {
   justify-content: center;
 }
 
+.pa-panels-row {
+  width: 96%;
+  display: grid;
+  grid-template-columns: 71% 1fr;
+  gap: 2.2cqw;
+  align-items: stretch;
+}
+
 .pa-volume-box {
-  width: 66%;
+  width: 100%;
 }
 
 .pa-volume-grid {
@@ -1199,6 +1207,34 @@ body {
   width: 7.4cqw;
   height: 7.0cqw;
   padding: 0;
+}
+
+.pa-ans-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.pa-ans-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.8cqw 1.2cqw 1.2cqw;
+  gap: 1.4cqw;
+}
+
+.pa-ans-btn {
+  width: 11.2cqw;
+  height: 6.4cqw;
+  font-size: 1.9cqw;
+}
+
+.pa-ans-note {
+  text-align: center;
+  font-size: 1.32cqw;
+  line-height: 1.2;
+  color: #141414;
 }
 
 /* CABIN DOOR STATUS（图 209） */
