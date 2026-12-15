@@ -1535,7 +1535,8 @@
       const areas = getAreaList('service');
       const currArea = areas.find((a) => a.id === p.serviceAreaId) || areas[0];
       state.seatCalls = state.seatCalls.filter((s) => !isSeatInArea(s, currArea));
-      addLog(`[${cfg.label}] 清除 ${currArea.name} 区域座椅呼叫`);
+      state.lavCalls = state.lavCalls.filter((l) => !isLavInArea(l, currArea));
+      addLog(`[${cfg.label}] 清除 ${currArea.name} 区域座椅及洗手间呼叫`);
       render();
       return;
     }
