@@ -406,6 +406,7 @@
       controlsZones: { BC: true, EC: true },
       controlsSeat: '',
       controlsSelected: null, // 'reading' | 'backlight' | 'ped' | 'volume' | 'brightness'
+      controlsAckAct: null,
       controlsValues: {
         readingOn: false,
         backlightOn: true,
@@ -2065,24 +2066,30 @@
       { id: 'brightness', label: 'Brightness' },
     ];
 
+    const renderCtrlBtn = (act, label, cls) => (
+      s.controlsAckAct === act
+        ? `<button class="ex-btn btn-green" style="height:4.4cqh;min-width:9cqw;" type="button" data-sc-act="${act}"><svg viewBox="0 0 24 24" style="width:2.0cqw;height:2.0cqw;" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>`
+        : `<button class="ex-btn ${cls}" style="height:4.4cqh;min-width:9cqw;" type="button" data-sc-act="${act}">${label}</button>`
+    );
+
     const ctrlRows = ctrlDefs.map((c) => {
       const isSel = hasTarget && s.controlsSelected === c.id;
       let inlineHtml = '';
       if (isSel) {
         if (c.id === 'reading') {
-          inlineHtml = `<button class="ex-btn btn-blue" style="height:4.4cqh;min-width:9cqw;" type="button" data-sc-act="reading-toggle">TOGGLE</button>`;
+          inlineHtml = renderCtrlBtn('reading-toggle', 'TOGGLE', 'btn-blue');
         } else if (c.id === 'backlight') {
           inlineHtml = `
             <div style="display:flex;gap:0.7cqw;">
-              <button class="ex-btn btn-grey" style="height:4.4cqh;min-width:9cqw;" type="button" data-sc-act="backlight-off">TURN OFF</button>
-              <button class="ex-btn btn-blue" style="height:4.4cqh;min-width:9cqw;" type="button" data-sc-act="backlight-on">TURN ON</button>
+              ${renderCtrlBtn('backlight-off', 'TURN OFF', 'btn-grey')}
+              ${renderCtrlBtn('backlight-on', 'TURN ON', 'btn-blue')}
             </div>
           `;
         } else if (c.id === 'ped') {
           inlineHtml = `
             <div style="display:flex;gap:0.7cqw;">
-              <button class="ex-btn btn-grey" style="height:4.4cqh;min-width:9cqw;" type="button" data-sc-act="ped-off">DISABLE</button>
-              <button class="ex-btn btn-blue" style="height:4.4cqh;min-width:9cqw;" type="button" data-sc-act="ped-on">ENABLE</button>
+              ${renderCtrlBtn('ped-off', 'DISABLE', 'btn-grey')}
+              ${renderCtrlBtn('ped-on', 'ENABLE', 'btn-blue')}
             </div>
           `;
         } else if (c.id === 'volume') {
@@ -3135,10 +3142,22 @@
       } else if (state.mainTab === 'seats') {
         const sub = state.subTab.seats;
         if (sub === 'parental') clr(state.seats, 'parentalDropdownOpen', false);
-        else if (sub === 'controls') clr(state.seats, 'controlsSelected', null);
+        else if (sub === 'controls') {
+          clr(state.seats, 'controlsSelected', null);
+          clearSeatControlAck();
+        }
       }
     }
     return changed;
+  }
+
+  let seatControlAckTimer = null;
+  function clearSeatControlAck() {
+    if (seatControlAckTimer) {
+      clearTimeout(seatControlAckTimer);
+      seatControlAckTimer = null;
+    }
+    state.seats.controlsAckAct = null;
   }
 
   // 全局点击事件委托（屏幕内所有可交互按钮）
@@ -3703,6 +3722,9 @@
         : Boolean(state.seats.controlsSeat.trim());
       if (!hasT) return;
       playTouchBeep();
+      if (state.seats.controlsSelected !== scRow.dataset.scRow) {
+        clearSeatControlAck();
+      }
       state.seats.controlsSelected = scRow.dataset.scRow;
       render();
       return;
@@ -3710,7 +3732,17 @@
     const scAct = target.closest('[data-sc-act]');
     if (scAct) {
       playTouchBeep();
-      addLog(`Seat Controls 执行：${scAct.dataset.scAct}`);
+      const act = scAct.dataset.scAct;
+      if (['reading-toggle', 'backlight-off', 'backlight-on', 'ped-off', 'ped-on'].includes(act)) {
+        clearSeatControlAck();
+        state.seats.controlsAckAct = act;
+        seatControlAckTimer = setTimeout(() => {
+          state.seats.controlsAckAct = null;
+          seatControlAckTimer = null;
+          render();
+        }, 1000);
+      }
+      addLog(`Seat Controls 执行：${act}`);
       render();
       return;
     }
@@ -4469,6 +4501,7 @@
       state.connectivity.internetOn = true;
       state.seats.pssCalls = [];
       state.seats.resetList = [];
+      clearSeatControlAck();
       state.modal = null;
       state.login.password = '';
       state.login.error = '';

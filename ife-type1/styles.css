@@ -649,6 +649,11 @@ html, body {
   filter: none;
 }
 
+.btn-green {
+  background: linear-gradient(180deg, #6ec72e 0%, #489d14 100%);
+  border: 1px solid #3c860f;
+  color: #ffffff;
+}
 .btn-green-badge {
   width: 5.2cqw;
   height: 4.3cqh;
