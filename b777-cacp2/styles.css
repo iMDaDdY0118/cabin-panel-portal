@@ -1256,60 +1256,94 @@ body {
 /* 2A.60 / 校验弹窗层 */
 .lcd-modal-layer {
   position: absolute;
-  inset: 0;
-  background: rgba(20, 22, 26, 0.45);
+  top: 10.2%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(145, 149, 153, 0.96);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 40;
-  padding: 3.3cqw;
+  padding: 2.8cqw;
 }
 
 .lcd-modal-box {
-  width: 78%;
-  background: #d2d6da;
-  border-top: 0.32cqw solid #ffffff;
-  border-left: 0.32cqw solid #ffffff;
-  border-right: 0.32cqw solid #4d5155;
-  border-bottom: 0.32cqw solid #4d5155;
-  box-shadow: 0 1.6cqw 4.0cqw rgba(0, 0, 0, 0.55);
+  width: 64%;
+  padding: 2.2cqw 2.4cqw 1.8cqw;
   display: flex;
   flex-direction: column;
+  gap: 1.8cqw;
+  box-shadow: 0 1.4cqw 3.4cqw rgba(0, 0, 0, 0.35);
+}
+
+.lcd-modal-box.is-warn {
+  background: linear-gradient(180deg, #f29d0a 0%, #e58f05 100%);
+  border-top: 0.28cqw solid #fde2a3;
+  border-left: 0.28cqw solid #fde2a3;
+  border-right: 0.28cqw solid #8f5700;
+  border-bottom: 0.28cqw solid #8f5700;
+  color: #141414;
+}
+
+.lcd-modal-box.is-alert {
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+  border-top: 0.28cqw solid #fca5a5;
+  border-left: 0.28cqw solid #fca5a5;
+  border-right: 0.28cqw solid #6b0f0f;
+  border-bottom: 0.28cqw solid #6b0f0f;
+  color: #ffffff;
+}
+
+.lcd-modal-title,
+.lcd-modal-body {
+  border: 0.24cqw solid #f8ebd0;
+  min-height: 10.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.0cqw 1.6cqw;
+  text-align: center;
+  line-height: 1.35;
 }
 
 .lcd-modal-title {
-  background: var(--lcd-red);
-  color: #ffffff;
-  padding: 0.85cqw 1.5cqw;
-  font-size: 2.25cqw;
-  font-weight: 700;
-  text-align: center;
-}
-
-.lcd-modal-title.is-warn {
-  background: #b88200;
+  font-size: 2.1cqw;
+  font-weight: 500;
 }
 
 .lcd-modal-body {
-  padding: 2.0cqw;
-  text-align: center;
-  font-size: 2.05cqw;
-  font-weight: 700;
-  color: #141414;
-  line-height: 1.4;
+  font-size: 1.95cqw;
+  font-weight: 400;
 }
 
 .lcd-modal-actions {
   display: flex;
-  justify-content: center;
-  gap: 2.0cqw;
-  padding: 0 2.0cqw 1.8cqw;
+  justify-content: flex-end;
+  gap: 1.6cqw;
+  padding: 0;
 }
 
 .lcd-modal-btn {
-  min-width: 18cqw;
-  height: 6.0cqw;
-  font-size: 1.9cqw;
+  min-width: 15.5cqw;
+  height: 6.4cqw;
+  font-size: 1.85cqw;
+  padding: 0 1.4cqw;
+  background: linear-gradient(180deg, #f4a414 0%, #e48e04 100%);
+  border-top: 0.24cqw solid #fde2a3;
+  border-left: 0.24cqw solid #fde2a3;
+  border-right: 0.24cqw solid #8f5700;
+  border-bottom: 0.24cqw solid #8f5700;
+  color: #141414;
+}
+
+.lcd-modal-box.is-alert .lcd-modal-btn {
+  background: linear-gradient(180deg, #e5e7eb 0%, #cbd5e1 100%);
+  border-top: 0.24cqw solid #ffffff;
+  border-left: 0.24cqw solid #ffffff;
+  border-right: 0.24cqw solid #475569;
+  border-bottom: 0.24cqw solid #475569;
+  color: #141414;
 }
 
 /* 教员侧滑抽屉 & 弹窗 */

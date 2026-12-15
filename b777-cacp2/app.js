@@ -1166,8 +1166,8 @@
     const m = state.modalQueue[0];
     el.modalLayer.classList.remove('hidden');
     el.modalLayer.innerHTML = `
-      <div class="lcd-modal-box">
-        <div class="lcd-modal-title ${m.isWarn ? 'is-warn' : ''}">${m.title}</div>
+      <div class="lcd-modal-box ${m.isWarn ? 'is-warn' : 'is-alert'}">
+        <div class="lcd-modal-title">${m.title}</div>
         <div class="lcd-modal-body">${m.body}</div>
         <div class="lcd-modal-actions">
           ${m.gotoWaste ? '<button class="wince-btn lcd-modal-btn" type="button" data-action="modal-goto-waste">WASTE TANK STATUS</button>' : ''}
@@ -1559,7 +1559,7 @@
     }
     if (target.dataset.seatLetter) {
       if (!p.seatChimeRow) {
-        pushModal({ title: 'ENTRY OUT OF SEQUENCE', body: 'Select Row Before Seats', isWarn: true });
+        pushModal({ title: 'ENTRY OUT OF SEQUENCE', body: 'Select Row Before Seats.', isWarn: true });
         return;
       }
       const l = target.dataset.seatLetter;
