@@ -7,9 +7,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="C919 CMT" />
   <meta name="theme-color" content="#111317" />
+  <link rel="icon" href="data:," />
   <link rel="manifest" href="manifest.json" />
   <title>C919 客舱管理终端（CMT） 1:1 数字仿真（开发中）</title>
-  <link rel="stylesheet" href="styles.css?v=29e7deb4" />
+  <link rel="stylesheet" href="styles.css?v=1a601757" />
   <style id="portal-nav-style">
     .portal-nav-left {
       position: fixed;
@@ -41,6 +42,7 @@
         <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
           <span class="pill-dot active"></span> 音效: 开
         </button>
+        <button class="pill-btn" id="btn-panel-view" type="button" aria-pressed="false">显示开关板</button>
         <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
       </div>
     </div>
@@ -127,24 +129,22 @@
                 <div class="reboot-text">CMT 正在重新启动…</div>
               </div>
 
-              <!-- 屏幕息屏遮罩 -->
-              <div id="lcd-blank-overlay" class="lcd-blank-overlay hidden" role="button" aria-label="轻触唤醒屏幕">
-                <div class="blank-hint">屏幕已关闭 · 轻触任意处唤醒</div>
+              <div id="block-confirm" class="caution-modal hidden" role="dialog" aria-modal="true" aria-labelledby="block-title">
+                <div class="caution-dialog">
+                  <div class="caution-dialog-header" id="block-title"></div>
+                  <div class="config-lang-row">
+                    <button class="c919-btn preset-btn" id="block-no">取消</button>
+                    <button class="c919-btn preset-btn" id="block-yes">确认</button>
+                  </div>
+                </div>
               </div>
-
-              <!-- 30 秒锁屏遮罩 -->
               <div id="lcd-lock-overlay" class="lcd-lock-overlay hidden" aria-label="屏幕已锁定">
                 <div class="lock-card">
                   <svg viewBox="0 0 24 24" class="lock-card-icon" aria-hidden="true">
                     <rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" />
                     <path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" />
                   </svg>
-                  <div class="lock-card-title">触摸屏已锁定（防误触清洁模式）</div>
-                  <div class="lock-card-timer">剩余 <span id="lock-seconds">30</span> 秒自动解锁</div>
-                  <div class="lock-progress-track">
-                    <div id="lock-progress-fill" class="lock-progress-fill"></div>
-                  </div>
-                  <button id="btn-unlock-now" class="lock-unlock-btn" type="button">立即解锁</button>
+                  <div class="lock-card-title">触摸屏已锁定 · 再按锁键解锁</div>
                 </div>
               </div>
             </div>
@@ -152,7 +152,7 @@
             <!-- 底部 7 格黑边电容触控图标栏 -->
             <div class="bezel-bottom-bar" aria-label="面板底部硬件触控栏">
               <!-- 1. 关闭/重启组合键 -->
-              <button class="bezel-key" id="hw-power" type="button" title="息屏 / 与主页键同时长按重启 CMT">
+              <button class="bezel-key" id="hw-power" type="button" title="与主页键同时长按重启 CMT（电脑可按住 P + H）">
                 <svg viewBox="0 0 24 24" class="bezel-icon" aria-hidden="true">
                   <path d="M12 3v8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
                   <path d="M7.5 6.2a7.5 7.5 0 1 0 9 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
@@ -186,10 +186,9 @@
                 </svg>
               </button>
               <!-- 6. IFE 系统复位键（按住超过 5s 复位 IFE） -->
-              <button class="bezel-key" id="hw-refresh" type="button" title="按住 5 秒复位机载娱乐 (IFE) 系统">
+              <button class="bezel-key" id="hw-refresh" type="button" title="按住超过 5 秒复位机载娱乐 (IFE) 系统">
                 <svg viewBox="0 0 24 24" class="bezel-icon" aria-hidden="true">
-                  <path d="M19 11a7 7 0 1 0-2 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
-                  <path d="M19 6.5v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M6 8a7 7 0 1 1 .7 9M6 8v5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
                 </svg>
               </button>
               <!-- 7. 3.5mm 耳机孔（纯展示） -->
@@ -257,20 +256,55 @@
     <div id="guide-modal" class="guide-modal hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <div class="guide-dialog">
         <div class="guide-header">
-          <h2 id="guide-title">COMAC C919 控制面板操作说明（依据操作手册）</h2>
+          <h2 id="guide-title">C919 客舱面板 · 操作说明</h2>
           <button id="btn-close-guide" class="drawer-close" type="button" aria-label="关闭">✕</button>
         </div>
         <div class="guide-body">
-          <p><strong>1. 前客舱控制板（底部物理条）：</strong>点击红色保护盖掀开后可操作 <code>EMER LIGHT</code> 与 <code>EVAC COMMAND</code>；支持 <code>WORK LIGHT1/2</code>、<code>GALLEY LIGHT</code> 照明开关；撤离告警响起时按 <code>HORN SHUT OFF</code> 可静音客舱喇叭。</p>
-          <p><strong>2. CMT 底部 7 格硬件键：</strong>「关闭键」+「主页键」可组合重启 CMT；「菜单键」弹出注意提示信息栏；「返回键」返回上一页；「锁屏键」锁定/解锁；「复位键（↻）」长按 5 秒复位机载娱乐 (IFE) 系统。</p>
-          <p><strong>3. 左侧导航（3 页完整菜单）：</strong>第 1 页含客舱状态、客舱照明、舱门状态、客舱温度、乘客服务、客舱娱乐；点击「∨」进入第 2/3 页：水系统、废水系统、区域加热、旅客通信、综合维护、配置管理（中英切换、时区、广播分区音量 ±2dB）、烟雾告警。</p>
-          <p><strong>4. 客舱温度 &amp; 乘客服务逻辑：</strong>客舱温度仅可在驾驶舱设定值 ±2℃ 内微调；乘客服务中旅客呼叫在列表、缩略图及座位上同步亮琥珀色，支持选中后点垃圾桶 🗑 删除、<code>指示灯控制: 全关</code> 全部清除、单座呼叫屏蔽 ⊘、以及阅读灯全开与情景灯使能互锁。</p>
-          <p><strong>5. 自动注意弹窗：</strong>废水箱水位 100% 或任一盥洗室烟雾告警触发时，顶部「注意」按钮变琥珀色并自动弹出提示框。</p>
+          <p>建议横屏练习。点左侧菜单切换系统，用上下箭头翻页。点标题查看步骤，点右上角 × 返回面板。</p>
+          <details open><summary>开始练习与底部按键</summary>
+            <p>默认显示客舱管理终端（CMT）。点「显示开关板」展开前客舱开关，点「仅看 CMT」收起。顶部「音效」控制模拟器声音。</p>
+            <p>屏幕下方从左到右依次为关闭、主页、菜单、返回、锁屏、IFE 复位和耳机孔。主页回到客舱状态，菜单查看提示，返回回到上一页。按锁键锁屏，再按一次解锁。耳机孔仅作展示。</p>
+            <p>关闭键单按无效。双指同时按住关闭和主页约 2 秒重启 CMT。电脑可按住 P 和 H。2 秒为模拟器设置。</p>
+          </details>
+          <details><summary>客舱照明与定时切换</summary>
+            <p>选择模式 → 选「0 分钟」→ 点「运行」立即切换。选择 5、20 或 30 分钟后点「运行」，检查预置模式和倒计时。到时才切换当前模式。</p>
+            <p>点「暂停」冻结倒计时，再点一次继续。重新选择模式和时长并运行会替换原预置。</p>
+          </details>
+          <details><summary>舱门状态与温度调节</summary>
+            <p>状态总览和舱门图仅供查看。绿色表示关闭且预位，橙色空心表示打开，橙色实心表示解除预位。遇到红色标记，查看右侧文字判断状态未知或充气瓶未就绪等原因。</p>
+            <p>在「客舱温度」点前舱或后舱，蓝色区域为当前选择。用 ＋／− 每次调 1℃，范围为驾驶舱设定值上下 2℃。「复位」只恢复所选区域。左图显示实际温度，调整后会逐步变化。</p>
+          </details>
+          <details><summary>乘客呼叫、屏蔽与阅读灯</summary>
+            <p>点选机身分区，再选座位。琥珀色提示有呼叫。选中一条呼叫后点删除图标，可清除该条。「指示灯控制」下的「全关」清除所有呼叫。</p>
+            <p>选座 →「呼叫屏蔽」→「屏蔽」→ 核对座号后确认。要恢复呼叫，选中带屏蔽标记的座位，点「呼叫屏蔽」一行的「取消」。</p>
+            <p>「阅读灯」控制所选座位，「阅读灯控制」作用于全舱。全开后仍可单独关闭某座。阅读灯全开时无法使能情景灯，全开阅读灯会关闭情景灯。</p>
+          </details>
+          <details><summary>客舱娱乐、试听与 IFE 复位</summary>
+            <p>进入登机音乐、预录广播或安全须知。选左侧曲目，点右箭头加入播放列表，再点「播放」。选右侧曲目后点左箭头移回。「清空」移回全部曲目。</p>
+            <p>先选曲目，再点「试听」或「预览」，再次点击结束。节目使用模拟计时，试听为提示音，视频预览显示标题。地图、摄像头等仅供教学演示。</p>
+            <p>按住底部圆箭头超过 5 秒，等待约 5 分钟。等待结束后，点左侧另一系统，再点「客舱娱乐」刷新。若显示 404，重新长按复位。此操作与双键重启 CMT 不同。</p>
+          </details>
+          <details><summary>水系统、废水与区域加热</summary>
+            <p>水系统可预设加水量为 25%、50%、75% 或 100%。预设不会立即改变实际余量。清水低于 10% 时显示琥珀色。废水满箱时自动弹窗。</p>
+            <p>前后服务区可分别开关加热。按键不可用时，检查再循环风扇、管温条件和加热器故障。管温条件由教员设置。</p>
+          </details>
+          <details><summary>注意信息与烟雾告警</summary>
+            <p>点左上角「注意」查看当前告警。点告警条目进入对应系统。关闭弹窗只隐藏提示。</p>
+            <p>在「烟雾告警」核对位置后点「复位」。模拟谐音停止，对应区域琥珀灯由闪烁变为常亮。烟源仍由教员解除。</p>
+          </details>
+          <details><summary>前客舱开关板与撤离演练</summary>
+            <p>展开开关板后，WORK LIGHT 1／2 和 GALLEY LIGHT 分别控制工作灯与厨房灯。操作 EMER LIGHT 或 EVAC COMMAND 前先掀开对应红色保护盖。</p>
+            <p>模拟器中按 EVAC COMMAND 激活撤离告警。HORN SHUT OFF 只切换喇叭静音状态。再次按 EVAC COMMAND 结束模拟告警。</p>
+          </details>
+          <details><summary>语言、时区与广播音量</summary>
+            <p>进入「配置管理」切换中英文。选择时区后点「保存」。商务舱、经济舱和盥洗室可单独调节，每次 2 dB，范围 −4 至 +6 dB。</p>
+          </details>
+          <p>本说明仅用于模拟器练习。实际机上操作请遵循适用机型的现行手册和公司程序。</p>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="app.js?v=16399e29"></script>
+  <script src="app.js?v=29b2b5b1"></script>
 </body>
 </html>

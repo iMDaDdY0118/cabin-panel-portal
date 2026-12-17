@@ -54,19 +54,19 @@
   const LIGHTING_DURATIONS = [0, 5, 20, 30];
 
   const DOOR_META = [
-    { id: '1L', label: '前登机舱门', x: 32.5, y: 24, tilt: 27 },
-    { id: '1R', label: '前服务舱门', x: 118.5, y: 24, tilt: -27 },
+    { id: '1L', label: '前登机舱门', x: 32.5, y: 24, tilt: 16 },
+    { id: '1R', label: '前服务舱门', x: 118.5, y: 24, tilt: -16 },
     { id: '2L', label: '左前翼上应急门', x: 22, y: 118, tilt: 0 },
     { id: '2R', label: '右前翼上应急门', x: 129, y: 118, tilt: 0 },
     { id: '3L', label: '左后翼上应急门', x: 22, y: 156, tilt: 0 },
     { id: '3R', label: '右后翼上应急门', x: 129, y: 156, tilt: 0 },
-    { id: '4L', label: '后登机舱门', x: 34.5, y: 246, tilt: -15.5 },
-    { id: '4R', label: '后服务舱门', x: 116.5, y: 246, tilt: 15.5 },
+    { id: '4L', label: '后登机舱门', x: 34.5, y: 246, tilt: -10 },
+    { id: '4R', label: '后服务舱门', x: 116.5, y: 246, tilt: 10 },
   ];
 
   const BGM_CATALOG = [
     { id: 'bgm1', title: '01 胡歌（第一个播放）_00:41', sec: 41 },
-    { id: 'bgm2', title: '02 马丽（第二个播放）_00:38', sec: 38 },
+    { id: 'bgm2', title: '02 马丽（第二个播放）_00:38', sec: 39 },
     { id: 'bgm3', title: '03 张艺兴（第三个播放）_00:36', sec: 36 },
     { id: 'bgm4', title: '04 周深中文（第四个播放）_00:32', sec: 32 },
     { id: 'bgm5', title: '05 周深英文（第五个播放）_00:29', sec: 29 },
@@ -164,8 +164,7 @@
       history: [],
       sidebarPage: 0,
       soundOn: true,
-      screenOff: false,
-      lockSeconds: 0,
+      locked: false,
       destination: 'VHHH',
       brightness: 100,
       airborne: false,
@@ -188,6 +187,7 @@
         countdownSec: 0,
         paused: false,
       },
+      bottle: { left:'ready', right:'ready' },
       doors: {
         '1L': 'open',
         '1R': 'disarmed',
@@ -233,7 +233,8 @@
       heat: {
         recircOn: true,
         fwdHeaterOn: true,
-        aftHeaterOn: false,
+        aftHeaterOn: true,
+        fwdDemand: true, aftDemand: true,
         fwdFault: false,
         aftFault: false,
       },
@@ -254,7 +255,7 @@
         bgm: {
           available: BGM_CATALOG.filter((t) => t.id !== 'bgm6').map((t) => t.id),
           playlist: ['bgm6'],
-          selectedAvail: 'bgm7',
+          selectedAvail: null,
           selectedPlay: null,
           playingId: null,
           paused: false,
@@ -274,7 +275,7 @@
         safety: {
           available: SAFETY_VIDEO_CATALOG.map((t) => t.id),
           playlist: [],
-          selectedAvail: 'vid2',
+          selectedAvail: null,
           selectedPlay: null,
           playingId: null,
           paused: false,
@@ -284,6 +285,9 @@
           previewing: false,
         },
         avodOn: true,
+        passengerPower: true,
+        overhead: 'off',
+        readyAt: 0, failed: false, visitedOther: false,
       },
       faults: {
         evac: false,
@@ -297,14 +301,17 @@
   let audioCtx = null;
   let evacAudioBuffer = null;
   let evacSourceNode = null;
-  let lockTimer = null;
+  let rebootTimer, chordTimer, toastTimer;
+  const heldKeys = new Set();
+  let chordUsed = false;
+  let pendingSeat = null;
+  const confirmBox = document.getElementById('block-confirm');
   let lightingTimer = null;
-  let tempDebounceTimer = null;
-  let tempRampTimer = null;
+  const tempTimers = { fwd: null, aft: null };
   let mediaTimer = null;
   let ifeHoldTimer = null;
   let ifeHoldInterval = null;
-  let powerHeld = false;
+  let ifePointer = null;
 
   const el = {
     sidebarNav: document.getElementById('sidebar-nav'),
@@ -326,11 +333,8 @@
     btnCloseCaution: document.getElementById('btn-close-caution'),
     ifeResetToast: document.getElementById('ife-reset-toast'),
     cmtRebootOverlay: document.getElementById('cmt-reboot-overlay'),
-    blankOverlay: document.getElementById('lcd-blank-overlay'),
+
     lockOverlay: document.getElementById('lcd-lock-overlay'),
-    lockSeconds: document.getElementById('lock-seconds'),
-    lockProgressFill: document.getElementById('lock-progress-fill'),
-    btnUnlockNow: document.getElementById('btn-unlock-now'),
     hwPower: document.getElementById('hw-power'),
     hwHome: document.getElementById('hw-home'),
     hwMenu: document.getElementById('hw-menu'),
@@ -481,7 +485,40 @@
     }
   }
 
+  // Short synthesized two-tone cue for training only. EVAC keeps its own WAV loop.
+  let smokeTimer = null;
+  const smokeVoices = new Set();
+  const lavatories = { fwd: '前盥洗室', aftL: '后左盥洗室', aftR: '后右盥洗室' };
+  function smokeCue() {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    [880, 660].forEach((hz, i) => {
+      const voice = ctx.createOscillator(), gain = ctx.createGain();
+      const t = ctx.currentTime + i * 0.23;
+      voice.frequency.value = hz;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.075, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      voice.connect(gain).connect(ctx.destination);
+      smokeVoices.add(voice);
+      voice.onended = () => smokeVoices.delete(voice);
+      voice.start(t);
+      voice.stop(t + 0.36);
+    });
+  }
   function syncAlarmLoop() {
+    if (!state.soundOn || state.faults.evac || document.hidden || (!state.smoke.resetAck && Object.keys(lavatories).some(k=>state.smoke[k]))) stopPreview();
+    const cue = Object.keys(lavatories).some(k => state.smoke[k]) && !state.smoke.resetAck
+      && state.soundOn && !document.hidden && !state.faults.evac;
+    if (!cue) {
+      clearInterval(smokeTimer);
+      smokeTimer = null;
+      for (const voice of smokeVoices) voice.stop();
+      smokeVoices.clear();
+    } else if (!smokeTimer) {
+      smokeCue();
+      smokeTimer = setInterval(smokeCue, 2100);
+    }
     const shouldPlay = state.faults.evac && !state.fcp.hornShutOff && state.soundOn && !document.hidden;
     if (!shouldPlay) {
       stopAlarmLoop();
@@ -504,8 +541,8 @@
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopAlarmLoop();
-    else syncAlarmLoop();
+    if (document.hidden) cancelHolds();
+    syncAlarmLoop();
   });
 
   // ==================== 告警汇总与「注意」弹窗 ====================
@@ -532,6 +569,11 @@
     if (state.water.fault !== 'none') {
       items.push({ text: state.water.fault === 'partial' ? '水系统部分可用' : '水系统不可使用', page: 'water', level: state.water.fault === 'partial' ? 'amber' : 'red' });
     }
+    if (state.waste.service === 'maint') items.push({text:'废水系统正在维护',page:'waste',level:'amber'});
+    if (state.waste.fault !== 'none') items.push({ text: state.waste.fault === 'partial' ? '废水系统部分功能可用' : '废水系统功能不可用',page:'waste',level:state.waste.fault === 'partial' ? 'amber':'red' });
+    for (const [id,label] of Object.entries(lavatories)) {
+      if (state.waste.lavFaults[id]) items.push({text:label+'故障',page:'waste',level:'red'});
+    }
     if (state.heat.fwdFault) items.push({ text: '前服务区加热器故障', page: 'heat', level: 'red' });
     if (state.heat.aftFault) items.push({ text: '后服务区加热器故障', page: 'heat', level: 'red' });
     if (state.faults.evac) items.push({ text: '应急撤离指令激活 (EVACUATION)', page: 'status', level: 'red' });
@@ -539,6 +581,7 @@
   }
 
   function openCautionModal() {
+    dismissBlock();
     const items = collectCautionItems();
     if (el.cautionModalTitle) {
       el.cautionModalTitle.textContent = state.config.lang === 'en' ? 'CAUTION' : '注意';
@@ -553,6 +596,7 @@
         `).join('')
         : '<div class="caution-item" style="justify-content:center;cursor:default;">当前无注意告警信息</div>';
     }
+    if (el.cautionModalBody) translate(el.cautionModalBody);
     if (el.cautionModal) el.cautionModal.classList.remove('hidden');
   }
 
@@ -613,26 +657,26 @@
       case 'disc':
         return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><circle cx="17" cy="18" r="10.5" fill="currentColor"/><circle cx="17" cy="18" r="3" fill="#434c57"/><path d="M24 8v12a2.5 2.5 0 1 1-2-2.4V10l6-1.5V17a2.5 2.5 0 1 1-2-2.4V9" fill="#ffffff" stroke="#434c57" stroke-width="0.8"/></svg>';
       case 'megaphone':
-        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><path d="M7 15v6h4l11 5V10L11 15z" fill="currentColor"/><path d="M25 14c2 2 2 6 0 8M28 11c3.5 3.5 3.5 10.5 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><path d="M4 14h5l17-6v19L9 21H4zM8 14v7M29 9v17M10 22l2 6h4l-2-5" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"/></svg>';
       case 'safety':
         return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><rect x="6" y="8" width="22" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M14 13l7 3.5-7 3.5z" fill="currentColor"/><circle cx="27" cy="11" r="4" fill="#ffffff"/><path d="M25.5 11l1 1 2-2" fill="none" stroke="#434c57" stroke-width="1.4"/></svg>';
       case 'film':
-        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><rect x="7" y="8" width="22" height="18" rx="1.5" fill="currentColor"/><path d="M7 13h22" stroke="#434c57" stroke-width="2"/><path d="M10 8v5M26 8v5" stroke="#434c57" stroke-width="2"/></svg>';
+        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><path d="M4 10h28M6 11v17h24V11M14 30h8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="13" width="18" height="12" fill="currentColor"/></svg>';
       case 'globe':
         return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><circle cx="18" cy="18" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="18" cy="18" rx="5" ry="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 15h20M8 21h20M18 7.5v21" stroke="currentColor" stroke-width="1.4"/></svg>';
       case 'gear':
-        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><circle cx="18" cy="18" r="4.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M18 6v4M18 26v4M6 18h4M26 18h4M9.5 9.5l2.8 2.8M23.7 23.7l2.8 2.8M26.5 9.5l-2.8 2.8M12.3 23.7l-2.8 2.8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><circle cx="18" cy="18" r="4.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="18" cy="18" r="7" fill="none" stroke="currentColor" stroke-width="6"/><path d="M18 5v4M18 27v4M5 18h4M27 18h4M9 9l3 3M24 24l3 3M27 9l-3 3M12 24l-3 3" stroke="currentColor" stroke-width="5"/></svg>';
       case 'plane':
-        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><path d="M7 23l21-10-8 15-3.5-5.5L10 25z" fill="currentColor"/></svg>';
+        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><path d="M29 5Q33 3 31 8L22 17 25 29 22 32 16 21 10 26 10 30 8 31 5 26 2 23 4 21 9 22 14 16 3 10 6 7 19 11Z" fill="currentColor"/></svg>';
       case 'cam':
-        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><circle cx="18" cy="16" r="8" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="#434c57"/><path d="M13 26h10l-1.5-3h-7z" fill="currentColor"/></svg>';
+        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><circle cx="18" cy="15" r="11" fill="currentColor"/><circle cx="18" cy="15" r="6" fill="#24394a"/><circle cx="18" cy="15" r="4.4" stroke="currentColor" fill="none"/><circle cx="16" cy="13" r="1.5" fill="currentColor"/><path d="M10 30Q10 25 18 25Q26 25 26 30Z" fill="currentColor"/></svg>';
       default:
-        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><path d="M10 10l16 16M25 8a4.5 4.5 0 0 0-5 7l-9 9a2 2 0 0 0 3 3l9-9a4.5 4.5 0 0 0 2-10z" fill="currentColor"/></svg>';
+        return '<svg viewBox="0 0 36 36" class="ife-tile-icon"><path d="M6 5l4 2 2 4 10 10 3-1 7 8-4 4-8-7 1-3-10-10-4-2zM31 7l-6 6-3-3 6-6Q17 2 18 14L5 26Q2 31 9 31L22 18Q33 19 31 7Z" fill="currentColor"/></svg>';
     }
   }
 
   // ==================== 纯矢量 C919 机身轮廓 ====================
-  const FUSELAGE_OUTLINE_PATH = 'M 44 12 L 116 12 L 138 54 L 138 216 L 118 288 L 42 288 L 22 216 L 22 54 Z';
+  const FUSELAGE_OUTLINE_PATH = 'M 43 12 H 117 Q 121 12 122 17 L 135 56 Q 138 65 138 75 V 203 Q 138 211 136 220 L 126 282 Q 125 288 120 288 H 40 Q 35 288 34 282 L 24 220 Q 22 211 22 203 V 75 Q 22 65 25 56 L 38 17 Q 39 12 43 12 Z';
 
   function buildLightingFuselageSvg(modeId, svgClass = 'status-fuselage-svg') {
     const mode = LIGHTING_MODES.find((m) => m.id === modeId) || LIGHTING_MODES[9];
@@ -650,8 +694,8 @@
           </radialGradient>
         </defs>
         <path d="${FUSELAGE_OUTLINE_PATH}" fill="#e6f1d4" stroke="#b9c6aa" stroke-width="1.5" />
-        <rect x="44" y="28" width="72" height="244" rx="2" fill="${mode.color}" />
-        <g transform="translate(62, 114)" filter="url(#${uid}-shadow)">
+        <rect x="48" y="30" width="64" height="240" rx="2" fill="${mode.color}" />
+        <g transform="translate(62, 121)" filter="url(#${uid}-shadow)">
           <svg viewBox="0 0 24 24" width="36" height="36">
             <path d="M12 4.2a5.1 5.1 0 0 0-3.1 9.1c.5.5.8 1.2.8 2h4.6c0-.8.3-1.5.8-2a5.1 5.1 0 0 0-3.1-9.1z" fill="url(#${uid}-glass)" stroke="#94a3b8" stroke-width="0.65"/>
             <path d="M10.2 8.2a2.6 2.6 0 0 1 2.2-1.8" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/>
@@ -660,14 +704,22 @@
             <path d="M12 0.8v2M5.2 4.2l1.4 1.4M18.8 4.2l-1.4 1.4M2.8 10h2.2M19 10h2.2" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
           </svg>
         </g>
-        <text x="80" y="170" text-anchor="middle" fill="${mode.textColor}" font-size="13.5" font-weight="600">${escapeHtml(mode.label)}</text>
+        <text x="80" y="166" text-anchor="middle" fill="${mode.textColor}" font-size="11.5" font-weight="500">${escapeHtml(mode.label)}</text>
       </svg>
     `;
   }
 
+  function doorState(id) {
+    const status = state.doors[id];
+    if (status === 'open' || status === 'unknown') return status;
+    if (status === 'slideUnknown') return 'unknown';
+    if (/^[23]/.test(id) && state.bottle[id.endsWith('L') ? 'left' : 'right'] !== 'ready') return 'unknown';
+    return status;
+  }
+
   function buildDoorsFuselageSvg(svgClass = 'status-fuselage-svg') {
     const doorsMarkup = DOOR_META.map((d) => {
-      const st = state.doors[d.id] || 'armed';
+      const st = doorState(d.id);
       const w = 9;
       const h = 23;
       const cx = d.x + w / 2;
@@ -721,12 +773,12 @@
       <svg viewBox="0 0 160 300" class="single-fuselage-svg" aria-label="客舱温区选择">
         <path d="${FUSELAGE_OUTLINE_PATH}" fill="#e6f1d4" stroke="#b9c6aa" stroke-width="1.5" />
         <g data-temp-zone="fwd" style="cursor:pointer;">
-          <rect x="43" y="26" width="74" height="96" fill="${fwdActive ? '#b5e4ea' : '#e6f1d4'}" stroke="${fwdActive ? '#63a8e8' : '#a7b49b'}" stroke-width="1.3" stroke-dasharray="3.5 2.5" />
+          <rect x="40" y="26" width="80" height="92" fill="${fwdActive ? '#b5e4ea' : '#e6f1d4'}" stroke="${fwdActive ? '#63a8e8' : '#a7b49b'}" stroke-width="1.3" stroke-dasharray="3.5 2.5" />
           <text x="80" y="79" text-anchor="middle" fill="#374151" font-size="15" font-weight="500">${state.temp.fwdActual}℃</text>
         </g>
         <text x="80" y="140" text-anchor="middle" fill="#374151" font-size="10">设定温度 :${state.temp.fwdSet} ℃</text>
         <g data-temp-zone="aft" style="cursor:pointer;">
-          <rect x="43" y="156" width="74" height="96" fill="${aftActive ? '#b5e4ea' : '#e6f1d4'}" stroke="${aftActive ? '#63a8e8' : '#a7b49b'}" stroke-width="1.3" stroke-dasharray="3.5 2.5" />
+          <rect x="40" y="152" width="80" height="92" fill="${aftActive ? '#b5e4ea' : '#e6f1d4'}" stroke="${aftActive ? '#63a8e8' : '#a7b49b'}" stroke-width="1.3" stroke-dasharray="3.5 2.5" />
           <text x="80" y="209" text-anchor="middle" fill="#374151" font-size="15" font-weight="500">${state.temp.aftActual}℃</text>
         </g>
         <text x="80" y="270" text-anchor="middle" fill="#374151" font-size="10">设定温度 :${state.temp.aftSet} ℃</text>
@@ -739,7 +791,7 @@
     const topY = 230 - ((clamped - 15) / 15) * (230 - 74);
     const height = 248 - topY;
     return `
-      <svg viewBox="0 0 156 300" class="thermo-svg" aria-hidden="true">
+      <svg viewBox="16 0 124 290" class="thermo-svg" aria-hidden="true">
         <text x="48" y="34" text-anchor="middle" fill="#f8fafc" font-size="14">°F</text>
         <text x="108" y="34" text-anchor="middle" fill="#f8fafc" font-size="14">°C</text>
         <text x="44" y="64" text-anchor="end" fill="#f8fafc" font-size="12.5">90°</text>
@@ -823,9 +875,56 @@
     if (el.fcpEvacCmdLed) el.fcpEvacCmdLed.className = `fcp-sw-led ${state.faults.evac ? 'on-red' : ''}`;
   }
 
+  const trainingInputs = document.querySelectorAll('[data-training]');
+  const doorSelect = document.getElementById('training-door');
+  const doorValue = document.getElementById('training-door-state');
+  function addOptions(select, options) {
+    for (const [value,label] of Object.entries(options)) select.add(new Option(label,value));
+  }
+  if (doorSelect && doorValue) {
+    addOptions(doorSelect,Object.fromEntries(DOOR_META.map(d=>[d.id,d.id])));
+    addOptions(doorValue,{armed:'预位',disarmed:'解除预位',open:'打开',unknown:'关闭状态未知',slideUnknown:'预位状态未知'});
+    doorSelect.onchange = () => { doorValue.value = state.doors[doorSelect.value]; };
+    doorValue.onchange = () => { state.doors[doorSelect.value] = doorValue.value; render(); };
+  }
+  const cylinderOptions = {ready:'就绪', unavailable:'未就绪', unknown:'未知'};
+  const trainingOptions = {
+    service:{normal:'正常',maint:'维护'}, fault:{none:'无',partial:'部分可用',unusable:'不可用'},
+    level:{lt75:'<75%',gt75:'>75%',full100:'100%'}, left:cylinderOptions, right:cylinderOptions
+  };
+  function trainingGroup(group) {
+    return group === 'lavFaults' ? state.waste.lavFaults : state[group];
+  }
+  trainingInputs.forEach(input => {
+    const [group,key] = input.dataset.training.split('.');
+    if (input.tagName === 'SELECT') addOptions(input, trainingOptions[key]);
+    input.onchange = () => {
+      trainingGroup(group)[key] = input.type === 'checkbox' ? input.checked : input.value;
+      render();
+      if (key === 'level' && input.value === 'full100') openCautionModal();
+    };
+  });
+  const failIfe = document.getElementById('ife-failure'), skipIfe = document.getElementById('ife-skip');
+  if (failIfe) failIfe.onclick = () => { resetIfe(true); goToPage('ife'); };
+  if (skipIfe) skipIfe.onclick = () => {
+    if (state.ife.failed || !state.ife.readyAt) return;
+    state.ife.readyAt = Date.now();
+    el.ifeResetToast.classList.add('hidden');
+    render();
+  };
   function renderSidebar() {
+    if (doorSelect && doorValue) doorValue.value = state.doors[doorSelect.value];
+    if (skipIfe) skipIfe.disabled = !state.ife.readyAt || state.ife.failed || Date.now() >= state.ife.readyAt;
+    trainingInputs.forEach(input => {
+      const [group,key] = input.dataset.training.split('.');
+      input[input.type === 'checkbox' ? 'checked':'value'] = trainingGroup(group)[key];
+    });
+    if (el.btnToggleRecirc) el.btnToggleRecirc.textContent = 'RECIRC 风扇：' + (state.heat.recircOn ? '开':'关');
+    if (el.btnToggleAirborne) el.btnToggleAirborne.textContent = '飞行阶段：' + (state.airborne ? '空中':'地面');
+    if (el.btnToggleFlightlock) el.btnToggleFlightlock.textContent = '飞行锁：' + ({locked:'锁定',unlocked:'未锁定',unknown:'未知'})[state.flightLock];
     const items = NAV_PAGES[state.sidebarPage] || NAV_PAGES[0];
     const isEn = state.config.lang === 'en';
+    el.sidebarNav.parentElement.lang = isEn ? 'en' : 'zh-CN';
     el.sidebarNav.innerHTML = items.map((item) => `
       <button class="nav-item ${state.page === item.id ? 'active' : ''}" data-nav="${item.id}" type="button">
         ${getNavIconSvg(item.icon)}
@@ -842,6 +941,7 @@
 
     const cautionItems = collectCautionItems();
     const hasAlert = cautionItems.length > 0;
+    if (!el.cautionModal.classList.contains('hidden')) openCautionModal();
     el.btnCaution.textContent = isEn ? 'CAUTION' : '注意';
     el.btnCaution.classList.toggle('has-alert', hasAlert);
 
@@ -854,7 +954,15 @@
         el.topbarAlertPill.textContent = '⚠ EVACUATION COMMAND ACTIVE';
         el.topbarAlertPill.classList.remove('hidden');
       } else if (state.smoke.fwd || state.smoke.aftL || state.smoke.aftR) {
-        el.topbarAlertPill.textContent = '⚠ 盥洗室烟雾告警';
+        el.topbarAlertPill.textContent = '⚠ ' + (isEn ? 'LAV SMOKE' : '盥洗室烟雾告警');
+        for (const [id, label] of Object.entries(lavatories)) {
+          if (!state.smoke[id]) continue;
+          const lamp = document.createElement('span');
+          lamp.className = 'call-lamp' + (state.smoke.resetAck ? '' : ' flashing');
+          lamp.textContent = { fwd:'FWD', aftL:'AFT L', aftR:'AFT R' }[id];
+          lamp.title = isEn ? lamp.textContent : label;
+          el.topbarAlertPill.append(lamp);
+        }
         el.topbarAlertPill.classList.remove('hidden');
       } else {
         el.topbarAlertPill.classList.add('hidden');
@@ -944,7 +1052,7 @@
                 <div class="duration-list">${durHtml}</div>
               </div>
               <div class="lighting-actions">
-                <button class="c919-btn lighting-action-btn ${state.lighting.countdownSec > 0 && !state.lighting.paused ? 'active-blue' : ''}" id="btn-light-run" type="button">运行</button>
+                <button class="c919-btn lighting-action-btn " id="btn-light-run" type="button">运行</button>
                 <button class="c919-btn lighting-action-btn ${state.lighting.paused ? 'active-blue' : ''}" id="btn-light-pause" type="button">暂停</button>
               </div>
             </div>
@@ -956,10 +1064,17 @@
 
   function renderDoorsPage() {
     const warnings = [];
+    for (const side of ['left','right']) {
+      const bottle = state.bottle[side];
+      if (bottle !== 'ready') warnings.push({text: (side === 'left' ? '左' : '右') + '侧滑梯充气瓶' +
+        (bottle === 'unknown' ? '状态未知' : '未就绪'), cls:'door-warn-line', color:'#f87171'});
+    }
     DOOR_META.forEach((d) => {
       const st = state.doors[d.id];
       if (st === 'disarmed' || st === 'open') {
         warnings.push({ text: `${d.label}滑梯解除预位`, cls: 'door-warn-line' });
+      } else if (st === 'slideUnknown') {
+        warnings.push({text:d.label + '滑梯预位状态未知', cls:'door-warn-line', color:'#f87171'});
       } else if (st === 'unknown') {
         warnings.push({ text: `${d.label}关闭状态未知`, cls: 'door-warn-line', color: '#f87171' });
       }
@@ -1008,7 +1123,7 @@
         <div class="c919-card temp-card">
           <div class="c919-card-header">${isFwd ? '前舱温度调节' : '后舱温度调节'}</div>
           <div class="temp-card-body">
-            <div class="temp-cockpit-line">驾驶舱设定： ${state.temp.cockpitSet}℃ （微调范围 ${minT}℃～${maxT}℃）</div>
+            <div class="temp-cockpit-line">驾驶舱设定： ${state.temp.cockpitSet}℃ </div>
             <div class="temp-control-grid">
               <div class="thermo-frame">${buildThermometerSvg(setVal)}</div>
               <div class="temp-stepper-col">
@@ -1026,7 +1141,28 @@
     `;
   }
 
+  const seatIds = Object.values(PAX_ZONES).flatMap(zone =>
+    zone.rows.flatMap(row => row.cols.filter(Boolean).map(col => row.num + col)));
+  function lit(id) {
+    return state.pax.readingSeats[id] ?? state.pax.readingAll;
+  }
+  function dismissBlock() {
+    pendingSeat = null;
+    confirmBox.classList.add('hidden');
+  }
+  document.getElementById('block-no').onclick = dismissBlock;
+  document.getElementById('block-yes').onclick = () => {
+    if (!pendingSeat) return;
+    playTouchBeep();
+    state.pax.inhibitedSeats[pendingSeat] = true;
+    state.pax.calls = state.pax.calls.filter(c => c.seatId !== pendingSeat);
+    dismissBlock();
+    render();
+  };
+
   function renderPaxPage() {
+    state.pax.callScroll = Math.max(0, Math.min(state.pax.callScroll, state.pax.calls.length - 3));
+    if (!state.pax.calls.some(c => c.id === state.pax.selectedCallId)) state.pax.selectedCallId = null;
     const zone = PAX_ZONES[state.pax.selectedZone] || PAX_ZONES.fwd_l;
     const bulbSvg = '<svg viewBox="0 0 16 16" class="seat-bulb-svg" aria-hidden="true"><path d="M8 2a4 4 0 0 0-2.4 7.2c.4.3.6.8.7 1.3h3.4c.1-.5.3-1 .7-1.3A4 4 0 0 0 8 2zM6.5 12.2h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
     const inhibitSvg = '<svg viewBox="0 0 16 16" class="seat-inhibit-svg" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 12.2L12.2 3.8" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -1048,7 +1184,7 @@
         if (!col) return '<div class="seat-cell-empty"></div>';
         const seatId = `${r.num}${col}`;
         const isSel = state.pax.selectedSeat === seatId;
-        const isLit = state.pax.readingAll || !!state.pax.readingSeats[seatId];
+        const isLit = lit(seatId);
         const isInhibited = !!state.pax.inhibitedSeats[seatId];
         const hasCall = state.pax.calls.some((c) => c.seatId === seatId);
         return `
@@ -1086,7 +1222,7 @@
     }).join('');
 
     const hasSeat = !!state.pax.selectedSeat;
-    const seatLit = hasSeat && (state.pax.readingAll || !!state.pax.readingSeats[state.pax.selectedSeat]);
+    const seatLit = hasSeat && lit(state.pax.selectedSeat);
     const seatInhibited = hasSeat && !!state.pax.inhibitedSeats[state.pax.selectedSeat];
 
     el.lcdCanvas.innerHTML = `
@@ -1104,7 +1240,7 @@
           <div class="c919-card pax-call-card">
             <div class="c919-card-header pax-call-header-row">
               <span>呼叫信息</span>
-              <button class="pax-call-del-btn" id="btn-call-delete" type="button" title="删除选中的呼叫信息">🗑</button>
+              <button class="pax-call-del-btn ${state.pax.calls.length ? '' : 'hidden'}" id="btn-call-delete" type="button" title="删除选中的呼叫信息">🗑</button>
             </div>
             <div class="pax-call-body">
               <div class="pax-call-list">${callRowsHtml}</div>
@@ -1124,7 +1260,7 @@
               </div>
               <div class="pax-ctrl-row">
                 <div class="pax-ctrl-label">阅读灯控制:</div>
-                <button class="c919-btn pax-ctrl-btn ${state.pax.readingAll ? 'active-blue' : ''}" id="btn-rl-all-on" type="button">全开</button>
+                <button class="c919-btn pax-ctrl-btn ${seatIds.every(lit) ? 'active-blue' : ''}" id="btn-rl-all-on" type="button">全开</button>
                 <button class="c919-btn pax-ctrl-btn" id="btn-rl-all-off" type="button">全关</button>
               </div>
               <div class="pax-ctrl-row">
@@ -1139,7 +1275,7 @@
               </div>
               <div class="pax-ctrl-row">
                 <div class="pax-ctrl-label">情景灯:</div>
-                <button class="c919-btn pax-ctrl-btn ${state.pax.sceneEnable === true ? 'active-blue' : ''}" id="btn-scene-on" ${state.pax.readingAll ? 'disabled' : ''} type="button">使能</button>
+                <button class="c919-btn pax-ctrl-btn ${state.pax.sceneEnable === true ? 'active-blue' : ''}" id="btn-scene-on" ${seatIds.every(lit) ? 'disabled' : ''} type="button">使能</button>
                 <button class="c919-btn pax-ctrl-btn ${state.pax.sceneEnable === false ? 'active-blue' : ''}" id="btn-scene-off" type="button">不使能</button>
               </div>
             </div>
@@ -1149,12 +1285,60 @@
     `;
   }
 
+  const catalogs = {bgm:BGM_CATALOG, pa:PA_CATALOG, safety:SAFETY_VIDEO_CATALOG};
+  function sortCatalog(media, kind) {
+    const order = catalogs[kind].map(t => t.id);
+    media.available.sort((a,b) => order.indexOf(a) - order.indexOf(b));
+  }
+  let preview = null;
+  function stopPreview() {
+    if (!preview) return;
+    clearInterval(preview.timer);
+    if (preview.voice) preview.voice.stop();
+    state.ife[preview.kind].previewing = false;
+    preview = null;
+  }
+  function togglePreview(kind) {
+    const m = state.ife[kind];
+    const id = m.selectedAvail || m.selectedPlay || m.playlist[0];
+    const same = preview && preview.id === id;
+    stopPreview();
+    if (same || !id) return render();
+    const track = catalogs[kind].find(t => t.id === id);
+    preview = {kind,id,elapsed:0};
+    m.previewing = true;
+    // Short training cue only; no airline recording is shipped.
+    if (state.soundOn && kind !== 'safety' && !state.faults.evac && !smokeTimer) {
+      const ctx = ensureAudioCtx();
+      if (ctx) {
+        const voice = ctx.createOscillator(), g = ctx.createGain();
+        const t = ctx.currentTime;
+        [392,494,587,494].forEach((hz,i) => {
+          const start = t+i*0.32;
+          voice.frequency.setValueAtTime(hz, start);
+          g.gain.setValueAtTime(0, start);
+          g.gain.linearRampToValueAtTime(m.volume*0.0008, start+0.02);
+          g.gain.linearRampToValueAtTime(0, start+0.3);
+        });
+        voice.connect(g).connect(ctx.destination);
+        voice.start(); voice.stop(t+1.3);
+        preview.voice = voice;
+        voice.onended = () => { if (preview?.voice === voice) preview.voice = null; };
+      }
+    }
+    preview.timer = setInterval(() => {
+      if (++preview.elapsed >= track.sec) stopPreview();
+      render();
+    },1000);
+    render();
+  }
+
   function renderIfeAudioSplitPage(kind, titleLeft, catalog) {
     const media = state.ife[kind];
-    const activeTrackId = media.playingId || media.playlist[0];
+    const activeTrackId = preview?.id || media.playingId || media.playlist[0];
     const activeTrack = catalog.find((t) => t.id === activeTrackId);
     const totalSec = activeTrack ? activeTrack.sec : 0;
-    const elapsedSec = media.playingId ? media.elapsed : 0;
+    const elapsedSec = preview ? preview.elapsed : media.playingId ? media.elapsed : 0;
     const pct = totalSec > 0 ? Math.min(100, (elapsedSec / totalSec) * 100) : 0;
 
     const availHtml = media.available.map((id) => {
@@ -1198,7 +1382,7 @@
               </div>
               <div class="media-play-pair">
                 <button class="c919-btn media-small-btn ${media.playingId ? 'active-blue' : ''}" id="btn-media-start" data-media-kind="${kind}" type="button">播放</button>
-                <button class="c919-btn media-small-btn" id="btn-media-preview" data-media-kind="${kind}" type="button">试听</button>
+                <button class="c919-btn media-small-btn ${media.previewing ? 'active-blue' : ''}" id="btn-media-preview" data-media-kind="${kind}" type="button">试听</button>
               </div>
             </div>
             <div class="c919-card media-list-card">
@@ -1219,7 +1403,7 @@
                 <div class="player-fill" style="width:${pct.toFixed(1)}%"></div>
                 <div class="player-thumb" style="left:${pct.toFixed(1)}%"></div>
               </div>
-              <span>${formatMs(media.playingId ? totalSec : 0)}</span>
+              <span>${formatMs(preview || media.playingId ? totalSec : 0)}</span>
             </div>
             <div class="player-controls-row">
               <div class="transport-group">
@@ -1242,9 +1426,9 @@
 
   function renderSafetyVideoPage() {
     const media = state.ife.safety;
-    const activeTrack = SAFETY_VIDEO_CATALOG.find((t) => t.id === (media.playingId || media.playlist[0]));
+    const activeTrack = SAFETY_VIDEO_CATALOG.find((t) => t.id === (preview?.id || media.playingId || media.playlist[0]));
     const totalSec = activeTrack ? activeTrack.sec : 0;
-    const elapsedSec = media.playingId ? media.elapsed : 0;
+    const elapsedSec = preview ? preview.elapsed : media.playingId ? media.elapsed : 0;
     const pct = totalSec > 0 ? Math.min(100, (elapsedSec / totalSec) * 100) : 0;
 
     const availHtml = media.available.map((id) => {
@@ -1332,7 +1516,7 @@
                   <div class="player-fill" style="width:${pct.toFixed(1)}%"></div>
                   <div class="player-thumb" style="left:${pct.toFixed(1)}%"></div>
                 </div>
-                <span>${formatMs(media.playingId ? totalSec : 0)}</span>
+                <span>${formatMs(preview || media.playingId ? totalSec : 0)}</span>
               </div>
             </div>
 
@@ -1354,6 +1538,13 @@
   }
 
   function renderIfePage() {
+    if (state.ife.readyAt) {
+      const msg = state.ife.failed ? '404 Not Found · HOLD IFE RESET > 5 s'
+        : Date.now() < state.ife.readyAt ? 'IFE RESET · ' + formatMs(Math.ceil((state.ife.readyAt - Date.now()) / 1000))
+        : state.config.lang === 'en' ? 'Select another system, then return to IFE' : '请选择其他系统，再返回客舱娱乐';
+      el.lcdCanvas.innerHTML = '<div class="ife-wait">' + escapeHtml(msg) + '</div>';
+      return;
+    }
     if (state.ife.subPage === 'home') {
       const tilesHtml = IFE_TILES.map((t) => `
         <button class="ife-tile" data-ife-tile="${t.id}" type="button">
@@ -1368,38 +1559,47 @@
     if (state.ife.subPage === 'pa') return renderIfeAudioSplitPage('pa', '预录广播列表', PA_CATALOG);
     if (state.ife.subPage === 'safety') return renderSafetyVideoPage();
 
-    const tile = IFE_TILES.find((t) => t.id === state.ife.subPage) || { label: '系统功能' };
+    // 04-70 is not in the supplied manual. Keep these exercises visibly separate.
+    const f = state.ife;
+    const title = IFE_TILES.find(t => t.id === f.subPage).label;
+    const tr = (zh,en) => state.config.lang === 'en' ? en : zh;
+    const destination = escapeHtml(state.destination || '—');
+    const onOff = on => on ? 'ON' : 'OFF';
+    const power = (key,label) => '<button class="c919-btn ' + (f[key] ? 'active-blue' : '') +
+      '" data-power="' + key + '">' + label + ' · ' + onOff(f[key]) + '</button>';
+    const source = (id,label) => '<button class="c919-btn ' + (f.overhead === id ? 'active-blue' : '') +
+      '" data-overhead="' + id + '">' + label + '</button>';
+    const controls = {
+      avod: [power('avodOn', 'AVOD'), tr('未载入影音节目','No programs loaded')],
+      map: [tr('目的地','Destination') + ' · ' + destination, tr('未接入航迹数据','No route data')],
+      flightinfo: [tr('目的地','Destination') + ' · ' + destination, state.config.tzLabel,
+        state.airborne ? tr('空中','Airborne') : tr('地面','Ground')],
+      camera: [tr('未接入摄像头信号','No camera feed')],
+      sysctrl: [power('avodOn','AVOD'), power('passengerPower',tr('乘客电源','Passenger power')),
+        tr('头顶显示器亮度','Overhead brightness') + ' · ' + f.safety.brightness + ' / 10'],
+      maint: [tr('未接入 USB 设备','No USB device'), tr('未载入更新包','No update package')]
+    };
+    const sources = [source('off','OFF'),source('map',tr('飞行地图','Map')),
+      source('flightinfo',tr('飞行信息','Flight info')),source('camera',tr('摄像头','Camera'))];
+    const output = f.overhead === 'off' ? 'OFF' : controls[f.overhead].join('<br>');
+    const overhead = ['camera','map','flightinfo','sysctrl'].includes(f.subPage);
     el.lcdCanvas.innerHTML = `
       <div class="page-ife-sub">
         <div class="ife-back-row">
           <button class="ife-back-btn" id="btn-ife-back" type="button">‹ 返回</button>
-          <span class="ife-sub-title">${tile.label}</span>
+          <span class="ife-sub-title">${title} · ${tr('教学模拟','Training')}</span>
         </div>
         <div class="simple-subpage-grid">
-          <div class="c919-card">
-            <div class="c919-card-header">${tile.label} · 状态概览</div>
-            <div class="doors-list-body">
-              <div class="door-ok-line">系统通信链路：正常 (ARINC 429 / Ethernet)</div>
-              <div class="door-ok-line">当前航段目的地：${escapeHtml(state.destination)}</div>
-              <div class="door-ok-line">头顶显示器亮度：${state.ife.safety.brightness} / 10</div>
-              <div class="door-ok-line">AVOD 娱乐系统供电：${state.ife.avodOn ? '已接通' : '已关闭'}</div>
-            </div>
+          <div class="c919-card"><div class="c919-card-header">${title}</div>
+            <div class="ife-training">${controls[f.subPage].map(v=>'<div>'+v+'</div>').join('')}</div>
           </div>
-          <div class="c919-card">
-            <div class="c919-card-header">快捷操作</div>
-            <div class="pax-ctrl-body" style="justify-content:center; gap:1.4cqw;">
-              <button class="c919-btn pax-ctrl-btn ${state.ife.avodOn ? 'active-blue' : ''}" id="btn-ife-avod-toggle" type="button">
-                旅客娱乐供电：${state.ife.avodOn ? '开' : '关'}
-              </button>
-              <button class="c919-btn pax-ctrl-btn" id="btn-ife-back-2" type="button">返回客舱娱乐菜单</button>
-            </div>
+          <div class="c919-card"><div class="c919-card-header">${tr('头顶显示器','Overhead display')}</div>
+            <div class="ife-training">${overhead ? sources.join('') : ''}<div>${output}</div></div>
           </div>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
-  // ==================== 5 大新增手册页面 ====================
   function renderWaterPage() {
     const pct = state.water.pct;
     const remainL = Math.round((pct / 100) * 171);
@@ -1467,9 +1667,9 @@
           <div class="c919-card sys-status-card">
             <div class="c919-card-header">废水系统状态</div>
             <div class="sys-status-body">
-              <div>废水系统服务： <span style="color:#6fd826;">正常状态</span></div>
-              <div>废水系统故障： ${lv === 'full100' ? '<span style="color:#ef4444;">废水箱水位100%</span>' : ''}</div>
-              <div>盥洗室故障：</div>
+              <div>废水系统服务： ${state.waste.service === 'maint' ? '<span class="warn">正在维护</span>' : '<span style="color:#6fd826">正常状态</span>'}</div>
+              <div>废水系统故障： <span class="${state.waste.fault === 'partial' ? 'warn':'failure'}">${{none:'',partial:'废水系统部分功能可用',unusable:'废水系统功能不可用'}[state.waste.fault]}</span></div>
+              <div>盥洗室故障： <span class="failure">${Object.keys(lavatories).filter(k=>state.waste.lavFaults[k]).map(k=>lavatories[k]+'故障').join(' · ')}</span></div>
             </div>
           </div>
           <div class="c919-card" style="flex:0.9;">
@@ -1494,7 +1694,8 @@
   }
 
   function renderHeatPage() {
-    const canHeat = state.heat.recircOn;
+    const canFwd = state.heat.recircOn && state.heat.fwdDemand && !state.heat.fwdFault;
+    const canAft = state.heat.recircOn && state.heat.aftDemand && !state.heat.aftFault;
     const fwdColor = state.heat.fwdFault ? '#ef4444' : '#6fd826';
     const aftColor = state.heat.aftFault ? '#ef4444' : '#6fd826';
     el.lcdCanvas.innerHTML = `
@@ -1512,15 +1713,15 @@
           <div class="c919-card" style="flex:1;">
             <div class="c919-card-header">前服务区加热器控制</div>
             <div class="config-lang-row">
-              <button class="c919-btn preset-btn ${state.heat.fwdHeaterOn && canHeat ? 'active-blue' : ''}" id="btn-heat-fwd-on" ${canHeat ? '' : 'disabled'} style="width:9cqw;" type="button">打开</button>
-              <button class="c919-btn preset-btn ${!state.heat.fwdHeaterOn ? 'active-blue' : ''}" id="btn-heat-fwd-off" ${canHeat ? '' : 'disabled'} style="width:9cqw;" type="button">关闭</button>
+              <button class="c919-btn preset-btn ${state.heat.fwdHeaterOn && canFwd ? 'active-blue' : ''}" id="btn-heat-fwd-on" ${canFwd ? '' : 'disabled'} style="width:9cqw;" type="button">打开</button>
+              <button class="c919-btn preset-btn ${!state.heat.fwdHeaterOn || !canFwd ? 'active-blue' : ''}" id="btn-heat-fwd-off" ${canFwd ? '' : 'disabled'} style="width:9cqw;" type="button">关闭</button>
             </div>
           </div>
           <div class="c919-card" style="flex:1;">
             <div class="c919-card-header">后服务区加热器控制</div>
             <div class="config-lang-row">
-              <button class="c919-btn preset-btn ${state.heat.aftHeaterOn && canHeat ? 'active-blue' : ''}" id="btn-heat-aft-on" ${canHeat ? '' : 'disabled'} style="width:9cqw;" type="button">打开</button>
-              <button class="c919-btn preset-btn ${!state.heat.aftHeaterOn ? 'active-blue' : ''}" id="btn-heat-aft-off" ${canHeat ? '' : 'disabled'} style="width:9cqw;" type="button">关闭</button>
+              <button class="c919-btn preset-btn ${state.heat.aftHeaterOn && canAft ? 'active-blue' : ''}" id="btn-heat-aft-on" ${canAft ? '' : 'disabled'} style="width:9cqw;" type="button">打开</button>
+              <button class="c919-btn preset-btn ${!state.heat.aftHeaterOn || !canAft ? 'active-blue' : ''}" id="btn-heat-aft-off" ${canAft ? '' : 'disabled'} style="width:9cqw;" type="button">关闭</button>
             </div>
           </div>
         </div>
@@ -1644,8 +1845,69 @@
     `;
   }
 
+  // Rendered controls are regenerated from Chinese source strings. Keep catalog titles intact.
+  const english = {
+    机型:'Aircraft',软件版本:'Software',客舱状态信息:'Cabin status',客舱照明:'Lighting',舱门状态:'Doors',客舱温度:'Temperature',
+    模式选择:'Mode selection',当前模式:'Current',预置模式:'Preset',倒计时:'Timer',分钟:'min',
+    '登机/离机':'Boarding', '起飞/着陆':'Takeoff / landing',巡航:'Cruise',睡眠:'Sleep','娱乐/视频':'Video',
+    就餐:'Dining','日出/日落':'Sunrise / sunset',免税:'Duty free',关闭:'Off',展示:'Demo',运行:'Run',暂停:'Pause',
+    前登机舱门:'FWD entry ',前服务舱门:'FWD service ',后登机舱门:'AFT entry ',后服务舱门:'AFT service ',
+    左前翼上应急门:'2L ',右前翼上应急门:'2R ',左后翼上应急门:'3L ',右后翼上应急门:'3R ',
+    左侧滑梯充气瓶:'L cylinder ',右侧滑梯充气瓶:'R cylinder ',未就绪:'not ready',状态未知:'unknown',
+    滑梯解除预位:'slide disarmed',滑梯预位状态未知:'slide status unknown',关闭状态未知:'position unknown',
+    全部舱门已关闭且滑梯预位:'All doors closed and armed','客舱门/应急出口飞行锁':'Door / exit lock ',
+    未锁定:'unlocked',锁定状态未知:'unknown',打开:'Open',区域选择:'Zone',驾驶舱设定:'Cockpit',设定温度:'Set',
+    前舱温度调节:'FWD temperature',后舱温度调节:'AFT temperature',复位:'Reset',
+    乘客服务与功能控制:'Passenger controls',阅读灯控制:'All lights',阅读灯:'Light',指示灯控制:'Call lights',
+    呼叫屏蔽:'Calls',屏蔽:'Block',取消:'Cancel',情景灯:'Scene',使能:'Enable',不使能:'Disable',全开:'All on',全关:'All off',
+    呼叫信息:'Calls',乘客呼叫:'Call',旅客呼唤:'Call',待应答呼叫:'Pending calls',条:'',
+    驾驶舱紧急呼叫后舱开始:'Cockpit emergency call to AFT',驾驶舱紧急呼叫前舱开始:'Cockpit emergency call to FWD',应急撤离指令激活:'Evacuation active',
+    烟雾告警状态:'Smoke status',烟雾告警复位:'Smoke reset',无烟雾告警:'No smoke alert',烟雾告警:' smoke alert',
+    前盥洗室:'FWD LAV',后左盥洗室:'AFT L',后右盥洗室:'AFT R',盥洗室:'Lavatory',
+    语言切换:'Language',时区选择:'Time zone',中文:'Chinese',英文:'English',保存:'Save',广播分区音量配置:'PA volume by zone',商务舱:'Business',经济舱:'Economy',
+    正常状态:'Normal',水箱水量预设:'Fill preset',废水箱水位:'Waste level ',水箱总量:'Capacity',废水箱总量:'Capacity',
+    剩余水量:'Remaining',清水箱剩余水量过低:'Low potable water',废水系统:'Waste',水系统:'Potable water',
+    状态:' status',服务:' service',故障:' fault',正在维护:' Maintenance',部分可用:' Partially available',部分功能可用:' Partially available',
+    功能不可用:' Unavailable',不可使用:' Unavailable',前服务区:'FWD',后服务区:'AFT',加热器控制:' heater control',加热器:' heater',
+    当前无注意告警信息:'No cautions',登机音乐:'Boarding music',预录广播:'Recorded PA',安全须知:'Safety video',影音节目:'AVOD',
+    飞行地图:'Map',系统控制:'System',飞行信息:'Flight info',摄像头:'Camera',维护模式:'Maintenance',
+    返回客舱娱乐菜单:'Back to IFE',返回:'Back',播放列表:'Playlist',列表:' list',播放中:'Playing',播放:'Play',清空:'Clear',
+    试听:'Listen',预览:'Preview',头顶显示器亮度和音量调节:'Overhead display controls',亮度:'Brightness ',音量:'Volume ',
+    旅客通信:'Pax communications',综合维护:'Maintenance',系统状态:'System status',信息:'Info',目的地:'Destination',
+    客舱:'Cabin',链路:' link',卫星通信:'Satellite',正常:'Normal',待机:'Standby',硬件自检:' self-test',通过:'Passed',
+    再循环风扇:'Recirc fan',状态概览:'Overview',系统通信链路:'System link',当前航段目的地:'Destination',头顶显示器亮度:'Screen brightness',
+    娱乐系统供电:'power',已接通:'On',已关闭:'Off',快捷操作:'Controls',旅客娱乐供电:'AVOD power',关:'Off',开:'On',
+    选中后点击右上角垃圾桶删除:'Select to delete',删除选中的呼叫信息:'Delete selected call'
+  };
+  const phrases = new RegExp(Object.keys(english).sort((a,b)=>b.length-a.length).join('|'),'g');
+  function translate(root) {
+    if (state.config.lang !== 'en') return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!/[\u3400-\u9fff]/.test(node.data) || node.parentElement.closest('.media-list-item-text,.video-playing-overlay')) continue;
+      node.data = node.data.replace(phrases, key => english[key]).replaceAll('：', ': ');
+    }
+    root.querySelectorAll('[title]').forEach(e => { if (english[e.title]) e.title = english[e.title]; });
+  }
+  function localize() {
+    const en = state.config.lang === 'en';
+    el.lcdCanvas.lang = en ? 'en' : 'zh-CN';
+    document.getElementById('block-no').textContent = en ? 'Cancel' : '取消';
+    document.getElementById('block-yes').textContent = en ? 'Confirm' : '确认';
+    el.lockOverlay.querySelector('.lock-card-title').textContent = en ? 'Locked · Press lock to unlock' : '触摸屏已锁定 · 再按锁键解锁';
+    el.cmtRebootOverlay.querySelector('.reboot-text').textContent = en ? 'Restarting CMT…' : 'CMT 正在重新启动…';
+    translate(el.lcdCanvas);
+    if (en) el.lcdCanvas.querySelectorAll('#btn-seat-rl-on,#btn-heat-fwd-on,#btn-heat-aft-on').forEach(btn => {btn.textContent='On';});
+  }
+
   function render() {
+    if (preview && (state.page !== 'ife' || state.ife.subPage !== preview.kind)) stopPreview();
     renderSidebar();
+    renderPage();
+    localize();
+  }
+  function renderPage() {
     switch (state.page) {
       case 'status': return renderStatusPage();
       case 'lighting': return renderLightingPage();
@@ -1666,6 +1928,7 @@
 
   // ==================== 业务控制与定时器 ====================
   function goToPage(pageId, pushHistory = true) {
+    dismissBlock();
     if (pushHistory && state.page !== pageId) {
       state.history.push({ page: state.page, subPage: state.ife.subPage });
       if (state.history.length > 20) state.history.shift();
@@ -1677,19 +1940,17 @@
   }
 
   function scheduleTempRamp() {
-    clearTimeout(tempDebounceTimer);
-    clearInterval(tempRampTimer);
-    tempDebounceTimer = setTimeout(() => {
-      tempRampTimer = setInterval(() => {
-        let changed = false;
-        if (state.temp.fwdActual < state.temp.fwdSet) { state.temp.fwdActual += 1; changed = true; }
-        else if (state.temp.fwdActual > state.temp.fwdSet) { state.temp.fwdActual -= 1; changed = true; }
-        if (state.temp.aftActual < state.temp.aftSet) { state.temp.aftActual += 1; changed = true; }
-        else if (state.temp.aftActual > state.temp.aftSet) { state.temp.aftActual -= 1; changed = true; }
-        if (!changed) { clearInterval(tempRampTimer); return; }
-        if (state.page === 'temp' || state.page === 'status') render();
-      }, 900);
-    }, 2000);
+    const zone = state.temp.selectedZone;
+    const actual = zone + 'Actual', set = zone + 'Set';
+    clearTimeout(tempTimers[zone]);
+    function step() {
+      const delta = state.temp[set] - state.temp[actual];
+      if (!delta) return;
+      state.temp[actual] += Math.sign(delta);
+      if (state.page === 'temp' || state.page === 'status') render();
+      if (Math.abs(delta) > 1) tempTimers[zone] = setTimeout(step, 900);
+    }
+    tempTimers[zone] = setTimeout(step, 2900);
   }
 
   function startLightingCountdown() {
@@ -1706,7 +1967,7 @@
       }
       state.lighting.countdownSec -= 1;
       const cdEl = document.getElementById('lighting-countdown');
-      if (cdEl) cdEl.textContent = `倒计时 :${formatHms(state.lighting.countdownSec)}`;
+      if (cdEl) cdEl.textContent = `${state.config.lang === "en" ? "Timer" : "倒计时"} :${formatHms(state.lighting.countdownSec)}`;
     }, 1000);
   }
 
@@ -1733,37 +1994,30 @@
         }
       });
       if (needRender) render();
-    }, 1000);
-  }
-
-  function startLockCountdown() {
-    clearInterval(lockTimer);
-    state.lockSeconds = 30;
-    el.lockOverlay.classList.remove('hidden');
-    const updateUi = () => {
-      el.lockSeconds.textContent = String(state.lockSeconds);
-      el.lockProgressFill.style.width = `${((30 - state.lockSeconds) / 30) * 100}%`;
-    };
-    updateUi();
-    lockTimer = setInterval(() => {
-      state.lockSeconds -= 1;
-      if (state.lockSeconds <= 0) {
-        clearInterval(lockTimer);
-        state.lockSeconds = 0;
-        el.lockOverlay.classList.add('hidden');
-        return;
+      if (!Object.keys(catalogs).some(k=>state.ife[k].playingId)) {
+        clearInterval(mediaTimer);
+        mediaTimer = null;
       }
-      updateUi();
     }, 1000);
   }
 
-  // ==================== 侧栏与画布事件 ====================
+  function setLocked(locked) {
+    state.locked = locked;
+    el.lockOverlay.classList.toggle('hidden', !locked);
+    el.lcdBrightnessLayer.inert = locked;
+    confirmBox.inert = locked;
+    el.cautionModal.inert = locked;
+  }
+
   el.sidebarNav.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-nav]');
     if (!btn) return;
     playTouchBeep();
     const target = btn.getAttribute('data-nav');
-    if (target === 'ife') state.ife.subPage = 'home';
+    if (target === 'ife') {
+      state.ife.subPage = 'home';
+      if (!state.ife.failed && state.ife.visitedOther && Date.now() >= state.ife.readyAt) state.ife.readyAt = 0;
+    } else if (state.ife.readyAt && Date.now() >= state.ife.readyAt) state.ife.visitedOther = true;
     goToPage(target);
   });
 
@@ -1805,6 +2059,18 @@
     });
   }
 
+  // Local acknowledgement cue for confirmed system controls.
+  el.lcdCanvas.addEventListener('click', e => {
+    const control = e.target.closest('[data-water-preset], [id^="btn-heat-"], #btn-rl-all-on, #btn-scene-on');
+    if (!control) return;
+    const selector = control.id ? '#' + control.id : '[data-water-preset="' + control.dataset.waterPreset + '"]';
+    queueMicrotask(() => {
+      const active = el.lcdCanvas.querySelector(selector);
+      if (!active?.classList.contains('active-blue')) return;
+      active.classList.add('pending-confirm');
+      setTimeout(() => active.classList.remove('pending-confirm'), 480);
+    });
+  });
   el.lcdCanvas.addEventListener('click', (e) => {
     const target = e.target;
 
@@ -1872,18 +2138,14 @@
     if (seatBtn) {
       playTouchBeep();
       const sid = seatBtn.getAttribute('data-seat-id');
-      // 再次点击呼叫座位可清除呼叫
-      if (state.pax.calls.some((c) => c.seatId === sid) && state.pax.selectedSeat === sid) {
-        state.pax.calls = state.pax.calls.filter((c) => c.seatId !== sid);
-      } else {
-        state.pax.selectedSeat = state.pax.selectedSeat === sid ? null : sid;
-      }
+      state.pax.selectedSeat = state.pax.selectedSeat === sid ? null : sid;
       render();
       return;
     }
     if (target.closest('#btn-seat-rl-on') && state.pax.selectedSeat) {
       playTouchBeep();
       state.pax.readingSeats[state.pax.selectedSeat] = true;
+      if (seatIds.every(lit)) state.pax.sceneEnable = false;
       render();
       return;
     }
@@ -1896,6 +2158,7 @@
     if (target.closest('#btn-rl-all-on')) {
       playTouchBeep();
       state.pax.readingAll = true;
+      state.pax.readingSeats = {};
       if (state.pax.sceneEnable === true) state.pax.sceneEnable = false; // 手册互锁逻辑
       render();
       return;
@@ -1918,9 +2181,11 @@
     }
     if (target.closest('#btn-call-inhibit') && state.pax.selectedSeat) {
       playTouchBeep();
-      state.pax.inhibitedSeats[state.pax.selectedSeat] = true;
-      state.pax.calls = state.pax.calls.filter((c) => c.seatId !== state.pax.selectedSeat);
-      render();
+      pendingSeat = state.pax.selectedSeat;
+      document.getElementById('block-title').textContent = state.config.lang === 'en'
+        ? 'Inhibit calls from ' + pendingSeat + '?' : '确认屏蔽 ' + pendingSeat + ' 的呼叫？';
+      confirmBox.classList.remove('hidden');
+      document.getElementById('block-no').focus();
       return;
     }
     if (target.closest('#btn-call-uninhibit') && state.pax.selectedSeat) {
@@ -1930,7 +2195,7 @@
       return;
     }
     if (target.closest('#btn-scene-on')) {
-      if (state.pax.readingAll) return; // 阅读灯全开时无法全开情景灯
+      if (seatIds.every(lit)) return; // 阅读灯全开时无法全开情景灯
       playTouchBeep();
       state.pax.sceneEnable = true;
       render();
@@ -1966,13 +2231,14 @@
     const tileBtn = target.closest('[data-ife-tile]');
     if (tileBtn) {
       playTouchBeep();
-      state.history.push({ page: 'ife', subPage: 'home' });
+
       state.ife.subPage = tileBtn.getAttribute('data-ife-tile');
       render();
       return;
     }
     if (target.closest('#btn-ife-back') || target.closest('#btn-ife-back-2')) { playTouchBeep(); state.ife.subPage = 'home'; render(); return; }
 
+    if (target.closest('[data-media-avail],[data-media-play],#btn-media-clear,#btn-media-add,#btn-media-remove,#btn-media-start,#btn-tr-stop,#btn-tr-next,#btn-tr-prev')) stopPreview();
     const availBtn = target.closest('[data-media-avail]');
     if (availBtn) { playTouchBeep(); state.ife[availBtn.getAttribute('data-media-kind')].selectedAvail = availBtn.getAttribute('data-media-avail'); render(); return; }
     const playItemBtn = target.closest('[data-media-play]');
@@ -1985,8 +2251,8 @@
       if (m.selectedAvail && m.available.includes(m.selectedAvail)) {
         m.available = m.available.filter((x) => x !== m.selectedAvail);
         m.playlist.push(m.selectedAvail);
-        m.selectedPlay = m.selectedAvail;
-        m.selectedAvail = m.available[0] || null;
+        m.selectedPlay = null;
+        m.selectedAvail = null;
         render();
       }
       return;
@@ -1999,6 +2265,7 @@
       if (remId && m.playlist.includes(remId)) {
         m.playlist = m.playlist.filter((x) => x !== remId);
         m.available.push(remId);
+        sortCatalog(m, kind);
         if (m.playingId === remId) { m.playingId = null; m.elapsed = 0; }
         m.selectedPlay = m.playlist[0] || null;
         render();
@@ -2010,6 +2277,7 @@
       const kind = target.closest('#btn-media-clear').getAttribute('data-media-kind');
       const m = state.ife[kind];
       m.available = m.available.concat(m.playlist);
+      sortCatalog(m, kind);
       m.playlist = []; m.selectedPlay = null; m.playingId = null; m.elapsed = 0;
       render();
       return;
@@ -2022,8 +2290,12 @@
       if (targetId) { m.playingId = targetId; m.paused = false; m.elapsed = 0; ensureMediaTimer(); render(); }
       return;
     }
-    if (target.closest('#btn-media-preview')) { playTouchBeep(); addLog('正在试听所选曲目'); return; }
-    if (target.closest('#btn-safety-preview')) { playTouchBeep(); state.ife.safety.previewing = !state.ife.safety.previewing; render(); return; }
+    const listen = target.closest('#btn-media-preview, #btn-safety-preview');
+    if (listen) {
+      playTouchBeep();
+      togglePreview(listen.dataset.mediaKind || 'safety');
+      return;
+    }
     if (target.closest('#btn-tr-pause')) {
       playTouchBeep();
       const m = state.ife[target.closest('#btn-tr-pause').getAttribute('data-media-kind')];
@@ -2064,7 +2336,17 @@
       render();
       return;
     }
-    if (target.closest('#btn-ife-avod-toggle')) { playTouchBeep(); state.ife.avodOn = !state.ife.avodOn; render(); return; }
+    const power = target.closest('[data-power]');
+    const source = target.closest('[data-overhead]');
+    if (power || source) {
+      playTouchBeep();
+      if (power) {
+        const key = power.dataset.power;
+        state.ife[key] = !state.ife[key];
+      } else state.ife.overhead = source.dataset.overhead;
+      render();
+      return;
+    }
 
     // 水系统预设
     const waterBtn = target.closest('[data-water-preset]');
@@ -2113,6 +2395,7 @@
       playTouchBeep();
       if (state.smoke.fwd || state.smoke.aftL || state.smoke.aftR) {
         state.smoke.resetAck = true;
+        syncAlarmLoop();
         addLog('烟雾告警复位：取消客舱扬声器谐音');
         render();
       }
@@ -2120,38 +2403,66 @@
   });
 
   // ==================== 底部 7 格硬件触控栏 ====================
-  el.hwPower.addEventListener('mousedown', () => { powerHeld = true; });
-  el.hwPower.addEventListener('mouseup', () => { powerHeld = false; });
-  el.hwPower.addEventListener('mouseleave', () => { powerHeld = false; });
-  el.hwPower.addEventListener('click', () => {
-    playTouchBeep();
-    state.screenOff = !state.screenOff;
-    el.blankOverlay.classList.toggle('hidden', !state.screenOff);
-  });
-
-  el.blankOverlay.addEventListener('click', () => {
-    playTouchBeep();
-    state.screenOff = false;
-    el.blankOverlay.classList.add('hidden');
-  });
-
-  el.hwHome.addEventListener('click', () => {
-    playTouchBeep();
-    if (powerHeld && el.cmtRebootOverlay) {
-      el.cmtRebootOverlay.classList.remove('hidden');
-      setTimeout(() => {
-        el.cmtRebootOverlay.classList.add('hidden');
-        goToPage('status');
-      }, 1500);
+  // The manual specifies a simultaneous hold, without prescribing its duration.
+  function updateChord(key, down) {
+    if (down) heldKeys.add(key);
+    else heldKeys.delete(key);
+    if (!heldKeys.size) chordUsed = false;
+    if (heldKeys.size !== 2) {
+      clearTimeout(chordTimer);
       return;
     }
-    if (state.screenOff) return;
+    if (chordUsed) return;
+    chordUsed = true;
+    chordTimer = setTimeout(() => {
+      cancelIfeHold();
+      setLocked(false);
+      closeCautionModal();
+      dismissBlock();
+      el.cmtRebootOverlay.classList.remove('hidden');
+      clearTimeout(rebootTimer);
+      rebootTimer = setTimeout(() => {
+        el.cmtRebootOverlay.classList.add('hidden');
+        state.history = [];
+        state.ife.subPage = 'home';
+        goToPage('status', false);
+      }, 1500);
+    }, 2000);
+  }
+
+  for (const [key, button] of [['p', el.hwPower], ['h', el.hwHome]]) {
+    button.addEventListener('pointerdown', e => {
+      button.setPointerCapture(e.pointerId);
+      updateChord(key, true);
+    });
+    button.addEventListener('lostpointercapture', () => updateChord(key, false));
+    button.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  window.addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input,select,textarea,[contenteditable]')) return;
+    if (/^[ph]$/i.test(e.key)) updateChord(e.key.toLowerCase(), true);
+  });
+  window.addEventListener('keyup', e => {
+    if (/^[ph]$/i.test(e.key)) updateChord(e.key.toLowerCase(), false);
+  });
+  function cancelHolds() {
+    heldKeys.clear();
+    chordUsed = false;
+    clearTimeout(chordTimer);
+    cancelIfeHold();
+  }
+  window.addEventListener('blur', cancelHolds);
+  el.hwHome.addEventListener('click', () => {
+    if (state.locked || !el.cmtRebootOverlay.classList.contains('hidden')) return;
+    playTouchBeep();
+    dismissBlock();
+    closeCautionModal();
     goToPage('status');
   });
 
   el.hwMenu.addEventListener('click', () => {
     playTouchBeep();
-    if (state.screenOff) return;
+    if (state.locked || !el.cmtRebootOverlay.classList.contains('hidden')) return;
     if (el.cautionModal && !el.cautionModal.classList.contains('hidden')) {
       closeCautionModal();
     } else {
@@ -2161,84 +2472,77 @@
 
   el.hwBack.addEventListener('click', () => {
     playTouchBeep();
-    if (state.screenOff) return;
+    if (state.locked || !el.cmtRebootOverlay.classList.contains('hidden')) return;
     if (state.page === 'ife' && state.ife.subPage !== 'home') {
       state.ife.subPage = 'home';
       render();
       return;
     }
+    if (pendingSeat) return dismissBlock();
+    if (!el.cautionModal.classList.contains('hidden')) return closeCautionModal();
     const prev = state.history.pop();
     if (prev) {
       state.page = prev.page;
-      if (prev.subPage) state.ife.subPage = prev.subPage;
+      state.sidebarPage = NAV_PAGES.findIndex(group => group.some(item => item.id === prev.page));
+      if (prev.subPage && !state.ife.readyAt) state.ife.subPage = prev.subPage;
       render();
     }
   });
 
   el.hwLock.addEventListener('click', () => {
+    if (!el.cmtRebootOverlay.classList.contains('hidden')) return;
     playTouchBeep();
-    if (state.screenOff) return;
-    if (!el.lockOverlay.classList.contains('hidden')) {
-      clearInterval(lockTimer);
-      state.lockSeconds = 0;
-      el.lockOverlay.classList.add('hidden');
-    } else {
-      startLockCountdown();
-    }
+    setLocked(!state.locked);
   });
 
-  el.btnUnlockNow.addEventListener('click', () => {
-    playTouchBeep();
-    clearInterval(lockTimer);
-    state.lockSeconds = 0;
-    el.lockOverlay.classList.add('hidden');
-  });
-
-  // IFE 复位键：按压并保持超过 5 秒复位 IFE
   function showIfeToast(msg, duration = 2200) {
     if (!el.ifeResetToast) return;
+    clearTimeout(toastTimer);
     el.ifeResetToast.textContent = msg;
     el.ifeResetToast.classList.remove('hidden');
     if (duration > 0) {
-      setTimeout(() => el.ifeResetToast.classList.add('hidden'), duration);
+      toastTimer = setTimeout(() => el.ifeResetToast.classList.add('hidden'), duration);
     }
   }
 
-  function startIfeHold() {
-    if (state.screenOff) return;
-    clearTimeout(ifeHoldTimer);
-    clearInterval(ifeHoldInterval);
-    let sec = 0;
-    showIfeToast('按住 IFE 复位键中… (0/5s)', 0);
-    ifeHoldInterval = setInterval(() => {
-      sec += 1;
-      if (sec < 5) showIfeToast(`按住 IFE 复位键中… (${sec}/5s)`, 0);
-    }, 1000);
-    ifeHoldTimer = setTimeout(() => {
-      clearInterval(ifeHoldInterval);
-      state.ife.subPage = 'home';
-      state.ife.bgm.playingId = null;
-      state.ife.pa.playingId = null;
-      state.ife.safety.playingId = null;
-      addLog('IFE 机载娱乐系统已复位');
-      showIfeToast('IFE 机载娱乐系统已复位完成', 2400);
-      render();
-    }, 5000);
+  function resetIfe(failed = false) {
+    stopPreview();
+    for (const kind of ['bgm','pa','safety']) {
+      Object.assign(state.ife[kind], { playingId: null, elapsed: 0, paused: false });
+    }
+    state.ife.subPage = 'home';
+    state.history.forEach(item => { item.subPage = 'home'; });
+    state.ife.overhead = 'off';
+    state.ife.failed = failed;
+    state.ife.readyAt = Date.now() + 300000;
+    state.ife.visitedOther = false;
+    if (state.page === 'ife' || failed) el.ifeResetToast.classList.add('hidden');
+    else showIfeToast('IFE RESET · 05:00');
+    render();
   }
 
   function cancelIfeHold() {
     clearTimeout(ifeHoldTimer);
     clearInterval(ifeHoldInterval);
-    if (el.ifeResetToast && el.ifeResetToast.textContent.includes('按住')) {
-      el.ifeResetToast.classList.add('hidden');
-    }
+    if (ifePointer !== null) el.ifeResetToast.classList.add('hidden');
+    ifePointer = null;
   }
-
-  el.hwRefresh.addEventListener('mousedown', startIfeHold);
-  el.hwRefresh.addEventListener('touchstart', startIfeHold, { passive: true });
-  el.hwRefresh.addEventListener('mouseup', cancelIfeHold);
-  el.hwRefresh.addEventListener('mouseleave', cancelIfeHold);
-  el.hwRefresh.addEventListener('touchend', cancelIfeHold);
+  el.hwRefresh.addEventListener('contextmenu', e => e.preventDefault());
+  el.hwRefresh.addEventListener('pointerdown', e => {
+    if (state.locked || ifePointer !== null || !el.cmtRebootOverlay.classList.contains('hidden')) return;
+    ifePointer = e.pointerId;
+    el.hwRefresh.setPointerCapture(e.pointerId);
+    let sec = 0;
+    showIfeToast('IFE RESET · 0 / 5 s', 0);
+    ifeHoldInterval = setInterval(() => showIfeToast('IFE RESET · ' + (++sec) + ' / 5 s', 0), 1000);
+    ifeHoldTimer = setTimeout(() => {
+      cancelIfeHold();
+      resetIfe();
+    }, 5001);
+  });
+  el.hwRefresh.addEventListener('lostpointercapture', e => {
+    if (ifePointer === e.pointerId) cancelIfeHold();
+  });
 
   // ==================== 前客舱控制板事件 ====================
   if (el.fcpEmerGuard) {
@@ -2393,16 +2697,23 @@
   }
   if (el.btnDoorsAllArmed) {
     el.btnDoorsAllArmed.addEventListener('click', () => {
+      state.bottle = { left:'ready', right:'ready' };
       DOOR_META.forEach((d) => { state.doors[d.id] = 'armed'; });
       render();
     });
   }
   if (el.btnDoorsDefault) {
     el.btnDoorsDefault.addEventListener('click', () => {
+      state.bottle = { left:'ready', right:'ready' };
       state.doors = { '1L': 'open', '1R': 'disarmed', '2L': 'armed', '2R': 'armed', '3L': 'armed', '3R': 'armed', '4L': 'disarmed', '4R': 'disarmed' };
       render();
     });
   }
+  const cockpitAft = document.getElementById('btn-cockpit-call-aft');
+  if (cockpitAft) cockpitAft.onclick = () => {
+    state.cockpitCallMsg = '驾驶舱紧急呼叫后舱开始';
+    render();
+  };
   if (el.btnCockpitCallFwd) {
     el.btnCockpitCallFwd.addEventListener('click', () => {
       state.cockpitCallMsg = '驾驶舱紧急呼叫前舱开始';
@@ -2418,8 +2729,9 @@
 
   function toggleSmoke(key, label) {
     state.smoke[key] = !state.smoke[key];
+    if (state.smoke[key]) state.smoke.resetAck = false;
+    syncAlarmLoop();
     if (state.smoke[key]) {
-      state.smoke.resetAck = false;
       addLog(`注入告警：${label}`);
       render();
       openCautionModal();
@@ -2468,10 +2780,13 @@
 
   function injectCall(label, seatId, zone) {
     if (seatId && state.pax.inhibitedSeats[seatId]) return;
-    state.pax.calls.unshift({ id: `c_${Date.now()}_${Math.random()}`, label, seatId, zone });
+    const match = state.pax.calls.find(c => c.seatId === seatId);
+    if (match) state.pax.calls = state.pax.calls.filter(c => c !== match);
+    else state.pax.calls.unshift({ id: 'call-' + (seatId || 'lav'), label, seatId, zone });
+    state.pax.callScroll = 0;
     render();
   }
-  if (el.btnInject2lCall) el.btnInject2lCall.addEventListener('click', () => injectCall('2L 乘客呼叫', '31A', 'fwd_l'));
+  if (el.btnInject2lCall) el.btnInject2lCall.addEventListener('click', () => injectCall('31A 乘客呼叫', '31A', 'fwd_l'));
   if (el.btnInjectPaxCall) el.btnInjectPaxCall.addEventListener('click', () => injectCall('32A 旅客呼唤', '32A', 'fwd_l'));
   if (el.btnInjectLavCall) el.btnInjectLavCall.addEventListener('click', () => injectCall('LAV1 乘客呼叫', null, 'fwd_l'));
 
@@ -2479,7 +2794,15 @@
     el.btnClearFaults.addEventListener('click', () => {
       state.faults.evac = false;
       state.smoke = { fwd: false, aftL: false, aftR: false, resetAck: false };
-      state.waste.level = 'lt75';
+      const defaults = createInitialState();
+      state.waste = defaults.waste;
+      Object.assign(state.water,{service:'normal',fault:'none'});
+      if (state.water.pct < 10) state.water.pct = defaults.water.pct;
+      state.bottle = defaults.bottle;
+      state.heat.fwdFault = state.heat.aftFault = false;
+      state.flightLock = 'locked';
+      for (const d of DOOR_META) state.doors[d.id] = 'armed';
+      if (state.ife.failed) { state.ife.failed = false; state.ife.readyAt = 0; }
       state.cockpitCallMsg = '';
       state.pax.calls = [];
       state.pax.selectedCallId = null;
@@ -2492,12 +2815,17 @@
   if (el.btnResetAll) {
     el.btnResetAll.addEventListener('click', () => {
       clearInterval(lightingTimer);
-      clearInterval(lockTimer);
-      clearTimeout(tempDebounceTimer);
-      clearInterval(tempRampTimer);
+      clearInterval(mediaTimer);
+      mediaTimer = null;
+      cancelHolds();
+      clearTimeout(rebootTimer);
+      stopPreview();
+      dismissBlock();
+      el.cmtRebootOverlay.classList.add('hidden');
+      el.ifeResetToast.classList.add('hidden');
+      Object.values(tempTimers).forEach(clearTimeout);
       state = createInitialState();
-      el.blankOverlay.classList.add('hidden');
-      el.lockOverlay.classList.add('hidden');
+      setLocked(false);
       closeCautionModal();
       if (el.inputDest) el.inputDest.value = state.destination;
       updateSoundPill();
@@ -2508,12 +2836,20 @@
 
   // ==================== 实时时钟 ====================
   function updateClock() {
+    if (state.page === 'ife' && state.ife.readyAt) renderIfePage();
     const now = new Date();
     const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
     const local = new Date(utcMs + state.config.tzOffset * 3600000);
     if (el.clockDate) el.clockDate.textContent = `${local.getFullYear()}/${pad2(local.getMonth() + 1)}/${pad2(local.getDate())}`;
     if (el.clockTime) el.clockTime.textContent = `${pad2(local.getHours())}:${pad2(local.getMinutes())}:${pad2(local.getSeconds())}`;
   }
+
+  const panelView = document.getElementById('btn-panel-view');
+  if (panelView) panelView.onclick = () => {
+    const full = document.getElementById('c919-unit').classList.toggle('with-switches');
+    panelView.setAttribute('aria-pressed', String(full));
+    panelView.textContent = full ? '仅看 CMT' : '显示开关板';
+  };
 
   updateClock();
   setInterval(updateClock, 1000);
