@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="C919 CMT" />
+  <meta name="theme-color" content="#111317" />
+  <link rel="manifest" href="manifest.json" />
+  <title>C919 客舱管理终端（CMT） 1:1 数字仿真（开发中）</title>
+  <link rel="stylesheet" href="styles.css?v=29e7deb4" />
+  <style id="portal-nav-style">
+    .portal-nav-left {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top, 10px));
+      left: 12px;
+      z-index: 41;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .portal-nav-left .pill-btn { text-decoration: none; }
+    @media (max-width: 720px) {
+      .portal-nav-left { top: 6px; left: 6px; gap: 5px; }
+    }
+  </style>
+  <script src="../auth-guard.js"></script>
+</head>
+<body>
+  <script>if (window.CabinPortalAuth) window.CabinPortalAuth.enforceSubpage('c919-fap');</script>
+  <div class="app-shell">
+    <!-- 顶部极简控制条（面板之外，中文） -->
+    <nav class="portal-nav-left" aria-label="页面导航">
+  <a href="../#home" class="pill-btn">返回首页</a>
+  <a href="../#fap" class="pill-btn">返回上级</a>
+</nav>
+    <div class="floating-controls">
+      <div class="floating-right-group">
+        <span class="pill-btn" style="border-color:rgba(245,158,11,0.5);color:#fcd34d;background:rgba(120,53,15,0.45);cursor:default;">开发中</span>
+        <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
+          <span class="pill-dot active"></span> 音效: 开
+        </button>
+        <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
+      </div>
+    </div>
+
+    <!-- 主舞台：1:1 纯矢量复刻 COMAC C919 前乘务员控制面板（CMT + 前客舱控制板） -->
+    <main class="stage">
+      <div id="c919-unit" class="c919-unit" aria-label="COMAC C919 Forward Attendant Panel">
+        <!-- 机壁暖米白凹槽框 -->
+        <div class="wall-recess">
+          <!-- 上部：黑色一体玻璃触控面板 (CMT) -->
+          <div class="glass-bezel">
+            <!-- LCD 有效视窗 -->
+            <div id="lcd-screen" class="lcd-screen">
+              <div id="lcd-brightness-layer" class="lcd-brightness-layer">
+                <!-- 左侧常驻导航栏 -->
+                <aside id="lcd-sidebar" class="lcd-sidebar">
+                  <button id="btn-caution" class="sidebar-caution" type="button" title="客舱注意告警">注意</button>
+                  <button id="btn-sidebar-prev" class="sidebar-more-btn sidebar-prev-btn hidden" type="button" aria-label="上一页菜单">
+                    <svg viewBox="0 0 24 24" class="sidebar-arrow-svg" aria-hidden="true">
+                      <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <nav id="sidebar-nav" class="sidebar-nav" aria-label="主功能导航"></nav>
+                  <button id="btn-sidebar-more" class="sidebar-more-btn" type="button" aria-label="下一页菜单">
+                    <svg viewBox="0 0 24 24" class="sidebar-arrow-svg" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <!-- 东航纯矢量徽标（严格引用工作区官方矢量飞燕路径） -->
+                  <div class="cea-logo-box" aria-label="中国东方航空 CHINA EASTERN">
+                    <svg viewBox="0 0 120 72" class="cea-logo-svg" aria-hidden="true">
+                      <g transform="translate(42, 4) scale(2.5)" fill-rule="evenodd">
+                        <path d="M9.0867 11.782c-2.5292-.6339-5.0358-2.7566-4.6409-4.7232.577-2.8693 4.4358-5.6488 9.2514-6.955.1086-.032.1487-.1038.0095-.1038H7.1342c-1.138 0-1.3846.1471-1.8254.7435C5.074 1.0607 3.107 3.773 2.22 4.9955c-.1141.1455-.2755.3021-.6345.3021H0c0 .0005 0 .0008.0013.0016 1.879 5.3087 3.8973 6.5605 5.919 6.5605h3.1922c.045 0 .0902-.0485-.0258-.0778" fill="#df0011"/>
+                        <path d="M14.4728 4.2279c-4.869.135-9.581 1.24-10.0188 2.8068-.04.1422-.05.2827-.05.4258 0 1.5432 3.2213 2.071 6.7087 2.5058.0598.007.0572-.0406.0377-.0749-.0137-.0243-.066-.1165-.1017-.18-.014-.0249-.029-.0412-.0778-.0552-1.9087-.4856-3.8464-1.1951-3.8464-1.8566 0-1.2513 3.2467-2.4908 6.9439-3.0574.122-.0235.1803-.0464.2622-.1115.1026-.0817.3282-.266.4236-.3422.0622-.0517.0401-.068.0166-.0675-.099.002-.1982.004-.298.007z" fill="#1b1d80"/>
+                      </g>
+                      <text x="60" y="50" text-anchor="middle" fill="#df0011" font-size="13.2" font-weight="700" font-family="'PingFang SC','Microsoft YaHei',serif" letter-spacing="0.6">中國東方航空</text>
+                      <text x="60" y="64" text-anchor="middle" fill="#1b1d80" font-size="9.6" font-weight="700" font-family="Arial, sans-serif" letter-spacing="0.3">CHINA EASTERN</text>
+                    </svg>
+                  </div>
+                </aside>
+
+                <!-- 右侧主区域：顶栏 + 主画布 -->
+                <div class="lcd-right-pane">
+                  <header id="lcd-topbar" class="lcd-topbar">
+                    <div id="topbar-alert-pill" class="topbar-alert-pill hidden"></div>
+                    <div id="topbar-pax-call-icon" class="topbar-pax-call-icon hidden" title="有待应答旅客呼叫">
+                      <svg viewBox="0 0 24 24" class="topbar-call-svg" aria-hidden="true">
+                        <circle cx="12" cy="7" r="3.2" fill="currentColor" />
+                        <path d="M6 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill="currentColor" />
+                      </svg>
+                    </div>
+                    <div class="topbar-clock-group">
+                      <div class="topbar-time-row">
+                        <span id="clock-tz">UTC +8</span>
+                        <span id="clock-date">2026/12/17</span>
+                        <span id="clock-time">07:57:46</span>
+                      </div>
+                      <div class="topbar-dest-row">
+                        <span id="clock-dest-label">目的地：</span><span id="clock-dest">VHHH</span>
+                      </div>
+                    </div>
+                  </header>
+                  <div id="lcd-canvas" class="lcd-canvas"></div>
+                </div>
+              </div>
+
+              <!-- 「注意」模态提示弹窗（对照 PDF 第 10、21 页） -->
+              <div id="caution-modal" class="caution-modal hidden" role="dialog" aria-modal="true" aria-label="注意">
+                <div class="caution-dialog">
+                  <div class="caution-dialog-header">
+                    <span id="caution-modal-title">注意</span>
+                    <button id="btn-close-caution" class="caution-close-btn" type="button" aria-label="关闭">✕</button>
+                  </div>
+                  <div id="caution-modal-body" class="caution-dialog-body"></div>
+                </div>
+              </div>
+
+              <!-- IFE 系统 5 秒按压复位提示 -->
+              <div id="ife-reset-toast" class="ife-reset-toast hidden"></div>
+
+              <!-- CMT 重启开机画面 -->
+              <div id="cmt-reboot-overlay" class="cmt-reboot-overlay hidden">
+                <div class="reboot-spinner"></div>
+                <div class="reboot-text">CMT 正在重新启动…</div>
+              </div>
+
+              <!-- 屏幕息屏遮罩 -->
+              <div id="lcd-blank-overlay" class="lcd-blank-overlay hidden" role="button" aria-label="轻触唤醒屏幕">
+                <div class="blank-hint">屏幕已关闭 · 轻触任意处唤醒</div>
+              </div>
+
+              <!-- 30 秒锁屏遮罩 -->
+              <div id="lcd-lock-overlay" class="lcd-lock-overlay hidden" aria-label="屏幕已锁定">
+                <div class="lock-card">
+                  <svg viewBox="0 0 24 24" class="lock-card-icon" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" />
+                  </svg>
+                  <div class="lock-card-title">触摸屏已锁定（防误触清洁模式）</div>
+                  <div class="lock-card-timer">剩余 <span id="lock-seconds">30</span> 秒自动解锁</div>
+                  <div class="lock-progress-track">
+                    <div id="lock-progress-fill" class="lock-progress-fill"></div>
+                  </div>
+                  <button id="btn-unlock-now" class="lock-unlock-btn" type="button">立即解锁</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 底部 7 格黑边电容触控图标栏 -->
+            <div class="bezel-bottom-bar" aria-label="面板底部硬件触控栏">
+              <!-- 1. 关闭/重启组合键 -->
+              <button class="bezel-key" id="hw-power" type="button" title="息屏 / 与主页键同时长按重启 CMT">
+                <svg viewBox="0 0 24 24" class="bezel-icon" aria-hidden="true">
+                  <path d="M12 3v8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+                  <path d="M7.5 6.2a7.5 7.5 0 1 0 9 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+                </svg>
+              </button>
+              <!-- 2. 主页键 -->
+              <button class="bezel-key" id="hw-home" type="button" title="返回客舱状态主页">
+                <svg viewBox="0 0 24 24" class="bezel-icon" aria-hidden="true">
+                  <path d="M4 11l8-7 8 7v9h-5v-5H9v5H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <!-- 3. 菜单键（弹出注意信息栏） -->
+              <button class="bezel-key" id="hw-menu" type="button" title="弹出注意提示信息栏">
+                <svg viewBox="0 0 24 24" class="bezel-icon" aria-hidden="true">
+                  <rect x="5" y="4" width="14" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+                  <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </button>
+              <!-- 4. 返回键 -->
+              <button class="bezel-key" id="hw-back" type="button" title="返回上一页">
+                <svg viewBox="0 0 24 24" class="bezel-icon" aria-hidden="true">
+                  <path d="M11 6l-6 6 6 6v-4h8v-4h-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <!-- 5. 锁屏/解锁键 -->
+              <button class="bezel-key" id="hw-lock" type="button" title="锁定 / 解锁触摸屏">
+                <svg viewBox="0 0 24 24" class="bezel-icon" aria-hidden="true">
+                  <rect x="6" y="11" width="12" height="9" rx="2" fill="currentColor" />
+                  <path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" />
+                  <circle cx="12" cy="15.5" r="1.2" fill="#0d0f12" />
+                </svg>
+              </button>
+              <!-- 6. IFE 系统复位键（按住超过 5s 复位 IFE） -->
+              <button class="bezel-key" id="hw-refresh" type="button" title="按住 5 秒复位机载娱乐 (IFE) 系统">
+                <svg viewBox="0 0 24 24" class="bezel-icon" aria-hidden="true">
+                  <path d="M19 11a7 7 0 1 0-2 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+                  <path d="M19 6.5v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <!-- 7. 3.5mm 耳机孔（纯展示） -->
+              <div class="bezel-audio-jack" aria-hidden="true" title="耳机插孔 (音频输出)">
+                <span class="jack-ring"><span class="jack-hole"></span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 下部：前客舱控制板（扩展型物理按键条，对照 PDF 第 7-8 页） -->
+          <div class="fwd-control-strip" aria-label="前客舱控制板 Forward Cabin Control Panel">
+            <!-- ① 应急照明 EMER LIGHT (带红色透明保护盖) -->
+            <div class="fcp-guarded-slot">
+              <button class="fcp-switch fcp-emer-btn" id="fcp-emer-light" type="button">
+                <span class="fcp-sw-led" id="fcp-emer-led"></span>
+                <span class="fcp-sw-txt">EMER<br/>LIGHT</span>
+              </button>
+              <button class="fcp-guard-cover" id="fcp-emer-guard" type="button" title="点击掀开/合上 EMER LIGHT 保护盖" aria-label="EMER LIGHT 保护盖"></button>
+            </div>
+            <!-- ② WORK LIGHT1 -->
+            <button class="fcp-switch" id="fcp-work1" type="button">
+              <span class="fcp-sw-led" id="fcp-work1-led"></span>
+              <span class="fcp-sw-txt">WORK<br/>LIGHT1</span>
+            </button>
+            <!-- ③ WORK LIGHT2 -->
+            <button class="fcp-switch" id="fcp-work2" type="button">
+              <span class="fcp-sw-led" id="fcp-work2-led"></span>
+              <span class="fcp-sw-txt">WORK<br/>LIGHT2</span>
+            </button>
+            <!-- ④ GALLEY LIGHT -->
+            <button class="fcp-switch" id="fcp-galley" type="button">
+              <span class="fcp-sw-led" id="fcp-galley-led"></span>
+              <span class="fcp-sw-txt">GALLEY<br/>LIGHT</span>
+            </button>
+            <!-- ⑤ 蜂鸣器发声孔 -->
+            <div class="fcp-speaker-grill" aria-hidden="true" title="告警蜂鸣器">
+              <svg viewBox="0 0 40 24" class="fcp-speaker-svg">
+                <circle cx="20" cy="12" r="2.6" fill="#4b5563" />
+                <path d="M14 7.5a7 7 0 0 0 0 9M26 7.5a7 7 0 0 1 0 9M10.5 4.5a11 11 0 0 0 0 15M29.5 4.5a11 11 0 0 1 0 15" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </div>
+            <!-- ⑥ EVAC 应急撤离指示灯 -->
+            <div class="fcp-evac-indicator" id="fcp-evac-ind" aria-label="EVAC 指示灯">
+              <span>EVAC</span>
+            </div>
+            <!-- ⑦ HORN SHUT OFF 喇叭关断开关 -->
+            <button class="fcp-switch" id="fcp-horn-shutoff" type="button">
+              <span class="fcp-sw-led" id="fcp-horn-led"></span>
+              <span class="fcp-sw-txt">HORN<br/>SHUT OFF</span>
+            </button>
+            <!-- ⑧ EVAC COMMAND 应急撤离开关 (带红色透明保护盖) -->
+            <div class="fcp-guarded-slot">
+              <button class="fcp-switch fcp-evac-cmd-btn" id="fcp-evac-cmd" type="button">
+                <span class="fcp-sw-led" id="fcp-evac-cmd-led"></span>
+                <span class="fcp-sw-txt">EVAC<br/>COMMAND</span>
+              </button>
+              <button class="fcp-guard-cover" id="fcp-evac-guard" type="button" title="点击掀开/合上 EVAC COMMAND 保护盖" aria-label="EVAC COMMAND 保护盖"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 操作说明弹窗 -->
+    <div id="guide-modal" class="guide-modal hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="guide-dialog">
+        <div class="guide-header">
+          <h2 id="guide-title">COMAC C919 控制面板操作说明（依据操作手册）</h2>
+          <button id="btn-close-guide" class="drawer-close" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="guide-body">
+          <p><strong>1. 前客舱控制板（底部物理条）：</strong>点击红色保护盖掀开后可操作 <code>EMER LIGHT</code> 与 <code>EVAC COMMAND</code>；支持 <code>WORK LIGHT1/2</code>、<code>GALLEY LIGHT</code> 照明开关；撤离告警响起时按 <code>HORN SHUT OFF</code> 可静音客舱喇叭。</p>
+          <p><strong>2. CMT 底部 7 格硬件键：</strong>「关闭键」+「主页键」可组合重启 CMT；「菜单键」弹出注意提示信息栏；「返回键」返回上一页；「锁屏键」锁定/解锁；「复位键（↻）」长按 5 秒复位机载娱乐 (IFE) 系统。</p>
+          <p><strong>3. 左侧导航（3 页完整菜单）：</strong>第 1 页含客舱状态、客舱照明、舱门状态、客舱温度、乘客服务、客舱娱乐；点击「∨」进入第 2/3 页：水系统、废水系统、区域加热、旅客通信、综合维护、配置管理（中英切换、时区、广播分区音量 ±2dB）、烟雾告警。</p>
+          <p><strong>4. 客舱温度 &amp; 乘客服务逻辑：</strong>客舱温度仅可在驾驶舱设定值 ±2℃ 内微调；乘客服务中旅客呼叫在列表、缩略图及座位上同步亮琥珀色，支持选中后点垃圾桶 🗑 删除、<code>指示灯控制: 全关</code> 全部清除、单座呼叫屏蔽 ⊘、以及阅读灯全开与情景灯使能互锁。</p>
+          <p><strong>5. 自动注意弹窗：</strong>废水箱水位 100% 或任一盥洗室烟雾告警触发时，顶部「注意」按钮变琥珀色并自动弹出提示框。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=16399e29"></script>
+</body>
+</html>

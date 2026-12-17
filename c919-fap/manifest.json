@@ -1,0 +1,10 @@
+{
+  "name": "C919 客舱管理终端（CMT） 1:1 数字仿真（开发中）",
+  "short_name": "C919 CMT",
+  "description": "中国商飞 COMAC C919 客舱管理终端（CMT）与前客舱控制板 1:1 纯矢量数字仿真（开发中体验版）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111317",
+  "theme_color": "#111317"
+}
