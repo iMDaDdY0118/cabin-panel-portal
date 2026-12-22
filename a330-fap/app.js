@@ -2084,7 +2084,7 @@
   }
 
   function startScreenLock30s() {
-    if (lockInterval) clearInterval(lockInterval);
+    if (state.lockSeconds > 0 || lockInterval) return;
     state.lockSeconds = 30;
     logAction('按下 SCREEN 30 sec. LOCK（锁定触摸屏 30 秒）');
     render();
@@ -2110,6 +2110,7 @@
   }
 
   function handleHardkey(id) {
+    if (id === 'screenLock' && state.lockSeconds > 0) return;
     if (id === 'emer') {
       playEmerMechanicalClick();
     } else {

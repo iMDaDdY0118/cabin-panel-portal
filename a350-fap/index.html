@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="A350 CIDS FAP" />
+  <meta name="theme-color" content="#111317" />
+  <link rel="manifest" href="manifest.json" />
+  <title>A350 CIDS FAP 乘务员面板 1:1 数字仿真</title>
+  <link rel="stylesheet" href="styles.css?v=7a8514ed" />
+  <style id="portal-nav-style">
+    .floating-controls { justify-content: flex-start; }
+    .floating-right-group { margin-left: auto; }
+    .portal-nav-left { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .portal-nav-left .pill-btn { text-decoration: none; }
+  </style>
+  <script src="../auth-guard.js"></script>
+</head>
+<body>
+  <script>if (window.CabinPortalAuth) window.CabinPortalAuth.enforceSubpage('a350-fap');</script>
+  <div class="app-shell">
+    <!-- 顶部极简控制条（支持 1L / 2L 切换，不遮挡面板本体） -->
+    <div class="floating-controls">
+      <nav class="portal-nav-left" aria-label="页面导航">
+  <a href="../#home" class="pill-btn">返回首页</a>
+  <a href="../#fap" class="pill-btn">返回上级</a>
+</nav>
+      <div id="panel-switcher" class="panel-switcher" role="tablist" aria-label="A350 FAP 面板位置切换">
+        <button class="panel-tab active" type="button" role="tab" aria-selected="true" data-station="1L">1L FAP（主面板）</button>
+        <button class="panel-tab" type="button" role="tab" aria-selected="false" data-station="2L">2L FAP</button>
+      </div>
+      <div class="floating-right-group">
+        <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
+        <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
+          <span class="pill-dot active"></span> 音效: 开
+        </button>
+      </div>
+    </div>
+
+    <!-- 主面板舞台：1:1 矢量复刻 A350 CIDS FAP 硬件与屏幕 -->
+    <main class="stage">
+      <div id="fap-unit" class="fap-unit" aria-label="Airbus A350 CIDS Flight Attendant Panel">
+        <div class="bezel-outer-groove" aria-hidden="true"></div>
+
+        <!-- 内嵌 4:3 LCD 液晶显示屏 -->
+        <div id="lcd-window" class="lcd-window">
+          <div id="lcd-surface" class="lcd-surface">
+            <!-- 动态屏幕主内容区 -->
+            <div id="lcd-content" class="lcd-content"></div>
+
+            <!-- 弹窗层（Caution Summary / Scenario / Filter / Authentication / Keyboard / Clean Confirm） -->
+            <div id="lcd-modal-layer" class="lcd-modal-layer hidden"></div>
+
+            <!-- 告警横幅与轻提示 -->
+            <div id="lcd-alert-banner" class="lcd-alert-banner hidden"></div>
+            <div id="lcd-toast" class="lcd-toast hidden"></div>
+          </div>
+
+          <!-- Screen Off 熄屏遮罩 -->
+          <div id="screen-off-mask" class="screen-off-mask hidden" role="button" aria-label="唤醒屏幕">
+            <div class="screen-off-hint">屏幕已关闭 · 轻触任意处唤醒</div>
+          </div>
+
+          <!-- SCREEN 30 sec LOCK 30秒蓝色清洁锁屏遮罩 -->
+          <div id="screen-lock-mask" class="screen-lock-mask hidden">
+            <div class="clean-lock-inner">
+              <div class="clean-lock-title">Clean Function</div>
+              <div class="clean-lock-bar-track">
+                <div id="lock-progress-fill" class="clean-lock-bar-fill"></div>
+              </div>
+              <div class="clean-lock-times">
+                <span id="lock-elapsed">00:00</span>
+                <span>00:30</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 屏幕下方中框：左侧 CIDS 硬键 + 居中 Airbus 立体徽标 + 右侧 MENU 硬键 -->
+        <div class="mid-bezel-row">
+          <button id="btn-hw-cids" class="mid-hw-key lit-green" type="button" aria-label="CIDS Mode">CIDS</button>
+
+          <div class="fap-emblem" aria-hidden="true">
+            <svg viewBox="0 0 64 64" class="emblem-svg">
+              <defs>
+                <radialGradient id="emblemBg" cx="34%" cy="26%" r="74%">
+                  <stop offset="0%" stop-color="#8b877d"/>
+                  <stop offset="45%" stop-color="#6d695f"/>
+                  <stop offset="85%" stop-color="#58544b"/>
+                  <stop offset="100%" stop-color="#423e37"/>
+                </radialGradient>
+                <linearGradient id="emblemBezel" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+                  <stop offset="0%" stop-color="#a29d91"/>
+                  <stop offset="45%" stop-color="#6d685e"/>
+                  <stop offset="100%" stop-color="#36322c"/>
+                </linearGradient>
+                <radialGradient id="emblemGloss" cx="36%" cy="22%" r="58%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+                  <stop offset="55%" stop-color="rgba(255,255,255,0.06)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                </radialGradient>
+                <filter id="emblemShadow" x="-20%" y="-20%" width="140%" height="145%">
+                  <feDropShadow dx="0.6" dy="1.8" stdDeviation="1.4" flood-color="#171512" flood-opacity="0.62"/>
+                </filter>
+                <clipPath id="emblemClipCircle">
+                  <circle cx="32" cy="32" r="24.6"/>
+                </clipPath>
+                <clipPath id="emblemClipTop">
+                  <rect x="0" y="0" width="64" height="32.2"/>
+                </clipPath>
+                <clipPath id="emblemClipBot">
+                  <rect x="0" y="31.8" width="64" height="32.2"/>
+                </clipPath>
+              </defs>
+              <circle cx="32" cy="32" r="30.2" fill="none" stroke="rgba(22,20,17,0.55)" stroke-width="1.2"/>
+              <g filter="url(#emblemShadow)">
+                <circle cx="32" cy="32" r="28.6" fill="url(#emblemBezel)"/>
+                <circle cx="32" cy="32" r="25.8" fill="url(#emblemBg)" stroke="#142e4c" stroke-width="2.1"/>
+                <g clip-path="url(#emblemClipCircle)">
+                  <g clip-path="url(#emblemClipTop)" fill="none" stroke="#142e4c" stroke-linecap="butt">
+                    <circle cx="41.5" cy="32" r="11.6" stroke-width="3.3"/>
+                    <circle cx="41.5" cy="32" r="18.0" stroke-width="3.5"/>
+                    <circle cx="41.5" cy="32" r="24.4" stroke-width="3.7"/>
+                    <circle cx="41.5" cy="32" r="30.8" stroke-width="3.7"/>
+                  </g>
+                  <g clip-path="url(#emblemClipBot)" fill="none" stroke="#142e4c" stroke-linecap="butt">
+                    <circle cx="22.5" cy="32" r="11.6" stroke-width="3.3"/>
+                    <circle cx="22.5" cy="32" r="18.0" stroke-width="3.5"/>
+                    <circle cx="22.5" cy="32" r="24.4" stroke-width="3.7"/>
+                    <circle cx="22.5" cy="32" r="30.8" stroke-width="3.7"/>
+                  </g>
+                </g>
+                <circle cx="32" cy="32" r="25.6" fill="url(#emblemGloss)"/>
+                <circle cx="32" cy="32" r="27.2" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+              </g>
+            </svg>
+          </div>
+
+          <button id="btn-hw-menu" class="mid-hw-key lit-amber" type="button" aria-label="Application Menu">MENU</button>
+        </div>
+
+        <!-- 底部物理硬按键区 + 透明防误触翻盖 -->
+        <div id="hardkey-bay" class="hardkey-bay">
+          <div class="hardkey-hinge-bar"></div>
+          <div class="hardkey-recess">
+            <span class="hk-pinhole" aria-hidden="true"></span>
+
+            <!-- 1. EMER 红色应急按键 -->
+            <button id="hk-emer" class="hk-emer" type="button" data-hk="emer">
+              <span class="hk-emer-led"></span>
+              <span class="hk-emer-text">EMER</span>
+            </button>
+
+            <!-- 2. 上 USB-A + 下 3.5mm 插孔 -->
+            <div class="hk-io-stack" aria-hidden="true">
+              <div class="hk-usb"><span class="hk-usb-tongue"></span></div>
+              <div class="hk-jack"><span class="hk-jack-inner"></span></div>
+            </div>
+
+            <!-- 3-12. 10 个方形背光硬按键（8 个有字 + 2 个空白备用） -->
+            <div class="hk-squares">
+              <button class="hk-key hk-amber" type="button" data-hk="pedPower">
+                <span>PED</span><span>POWER</span>
+              </button>
+              <button class="hk-key hk-amber" type="button" data-hk="lightsMain">
+                <span>LIGHTS</span><span>MAIN</span><span>ON/OFF</span>
+              </button>
+              <button class="hk-key hk-amber" type="button" data-hk="lavMaint">
+                <span>LAV</span><span>MAINT</span>
+              </button>
+              <button class="hk-key hk-amber" type="button" data-hk="screenLock">
+                <span>SCREEN</span><span>30 sec</span><span>LOCK</span>
+              </button>
+              <div class="hk-key hk-blank" aria-hidden="true"></div>
+              <div class="hk-key hk-blank" aria-hidden="true"></div>
+              <button class="hk-key hk-amber" type="button" data-hk="evacCmd">
+                <span>EVAC</span><span>CMD</span>
+              </button>
+              <button class="hk-key hk-amber" type="button" data-hk="evacReset">
+                <span>EVAC</span><span>RESET</span>
+              </button>
+              <button class="hk-key hk-amber" type="button" data-hk="smokeReset">
+                <span>SMOKE</span><span>RESET</span>
+              </button>
+              <button class="hk-key hk-amber" type="button" data-hk="paxSys">
+                <span>PAX</span><span>SYS</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 透明防误触保护盖（默认合上；点击掀开，再点顶部条合上） -->
+          <button id="cover-closed-trigger" class="cover-guard-closed" type="button" aria-label="掀开防误触保护盖">
+            <span class="cover-guard-lip"></span>
+            <span class="cover-tip">点击掀开保护盖</span>
+          </button>
+
+          <button id="cover-close-bar" class="cover-close-bar hidden" type="button">
+            ▼ 合上保护盖
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 学员操作说明弹窗 -->
+    <div id="guide-modal-overlay" class="guide-modal-overlay hidden" aria-hidden="true">
+      <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="guide-modal-header">
+          <div>
+            <h2 id="guide-modal-title">A350 CIDS FAP 乘务员面板操作说明</h2>
+            <p class="guide-modal-sub">1L 主面板与 2L 面板 1:1 数字仿真</p>
+          </div>
+          <button id="btn-close-guide" class="drawer-close" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="guide-modal-body">
+          <div class="guide-grid">
+            <section class="guide-card">
+              <h3>1. 1L 与 2L 面板差异</h3>
+              <p>顶部可随时切换 <strong>1L FAP</strong> 与 <strong>2L FAP</strong>。展开底部导航抽屉后，2L 的 <code>CIDS Configuration</code> 行比 1L 缺少 <code>Layout Select</code> 与 <code>SW Load</code> 两项。</p>
+            </section>
+            <section class="guide-card">
+              <h3>2. CIDS 与 MENU 模式</h3>
+              <p>点击屏幕下方中框左侧 <code>CIDS</code> 键或右侧 <code>MENU</code> 键可切换系统模式（含 <code>Crew Wifi</code>、<code>Manuals</code>、<code>Mail</code>、<code>Applications Status</code>）。</p>
+            </section>
+            <section class="guide-card">
+              <h3>3. 三行底部导航抽屉</h3>
+              <p>点击底栏最右侧 <code>⌃⌃</code> 可向上展开完整的 3 行导航菜单（<code>CIDS</code> 第 1/2 行 + <code>CIDS Configuration</code>），选择任意页面自动收起。</p>
+            </section>
+            <section class="guide-card">
+              <h3>4. 保护盖硬键与认证密码</h3>
+              <p>点击底部透明保护盖掀开后可按压硬键：<code>SCREEN 30 sec LOCK</code> 弹出清洁确认后进入 30 秒蓝屏倒计时；<code>EVAC CMD</code> 触发撤离警报。工程设置与 IFE 分区控制测试密码为 <code>123</code>。</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=fb3eb2ff"></script>
+</body>
+</html>

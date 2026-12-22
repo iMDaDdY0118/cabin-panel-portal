@@ -299,8 +299,13 @@
   let state = createInitialState();
 
   let audioCtx = null;
+  let evacRawBytes = null;
   let evacAudioBuffer = null;
   let evacSourceNode = null;
+  let evacHasCustomAudio = false;
+  let evacLoadToken = 0;
+  let evacStarting = false;
+  let evacPulseInterval = null;
   let rebootTimer, chordTimer, toastTimer;
   const heldKeys = new Set();
   let chordUsed = false;
@@ -439,43 +444,75 @@
     return audioCtx;
   }
 
+  function playTone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
+    if (!state.soundOn) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
   function playTouchBeep() {
+    playTone(960, 0.045, 'sine', 0.06);
+  }
+
+  function playHardkeyClick() {
+    playTone(210, 0.055, 'triangle', 0.12);
+    playTone(110, 0.045, 'sine', 0.09, 0.015);
+  }
+
+  function playCoverFlip() {
+    playTone(340, 0.05, 'triangle', 0.08);
+    playTone(520, 0.04, 'sine', 0.05, 0.03);
+  }
+
+  function playEvacPulse() {
     if (!state.soundOn) return;
     const ctx = ensureAudioCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(960, now);
-    gain.gain.setValueAtTime(0.06, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.048);
-  }
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2900, now);
+    filter.Q.setValueAtTime(2.2, now);
 
-  async function probeDefaultEvacAudio() {
-    try {
-      let res = await fetch('./assets/evac.wav');
-      if (!res.ok) {
-        const apiRes = await fetch('/api/has-evac-audio');
-        if (apiRes.ok) {
-          const info = await apiRes.json();
-          if (info.available && info.url) res = await fetch(info.url);
-        }
-      }
-      if (!res.ok) return;
-      const arr = await res.arrayBuffer();
-      const ctx = ensureAudioCtx();
-      if (!ctx) return;
-      evacAudioBuffer = await ctx.decodeAudioData(arr);
-      syncAlarmLoop();
-    } catch {}
+    const osc1 = ctx.createOscillator();
+    osc1.type = 'square';
+    osc1.frequency.setValueAtTime(2860, now);
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'sawtooth';
+    osc2.frequency.setValueAtTime(2910, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.01);
+    gain.gain.setValueAtTime(0.09, now + 0.48);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.52);
+    osc2.stop(now + 0.52);
   }
 
   function stopAlarmLoop() {
+    evacStarting = false;
     if (evacSourceNode) {
       try {
         evacSourceNode.stop();
@@ -483,6 +520,77 @@
       } catch {}
       evacSourceNode = null;
     }
+    if (evacPulseInterval) {
+      clearInterval(evacPulseInterval);
+      evacPulseInterval = null;
+    }
+  }
+
+  async function startEvacAudio() {
+    const shouldPlay = state.faults.evac && !state.fcp.hornShutOff && state.soundOn && !document.hidden;
+    if (!evacHasCustomAudio || !shouldPlay || evacSourceNode || evacStarting) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const token = evacLoadToken;
+    evacStarting = true;
+    try {
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
+      }
+      if (!evacAudioBuffer && evacRawBytes) {
+        try {
+          evacAudioBuffer = await ctx.decodeAudioData(evacRawBytes.slice(0));
+        } catch {
+          return;
+        }
+      }
+      const stillPlay = state.faults.evac && !state.fcp.hornShutOff && state.soundOn && !document.hidden;
+      if (token !== evacLoadToken || !evacAudioBuffer || !stillPlay || evacSourceNode) return;
+      const src = ctx.createBufferSource();
+      src.buffer = evacAudioBuffer;
+      src.loop = true;
+      src.loopStart = 0;
+      src.loopEnd = evacAudioBuffer.duration;
+      src.onended = () => {
+        if (evacSourceNode === src) evacSourceNode = null;
+      };
+      src.connect(ctx.destination);
+      src.start(0);
+      evacSourceNode = src;
+    } finally {
+      evacStarting = false;
+    }
+  }
+
+  function probeDefaultEvacAudio() {
+    const tryLoadUrl = (url) =>
+      fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((buf) => {
+          if (buf && !evacHasCustomAudio) {
+            stopAlarmLoop();
+            evacLoadToken += 1;
+            evacRawBytes = buf;
+            evacAudioBuffer = null;
+            evacHasCustomAudio = true;
+            syncAlarmLoop();
+            return true;
+          }
+          return false;
+        })
+        .catch(() => false);
+
+    tryLoadUrl('./assets/evac.wav?v=48937144').then((loaded) => {
+      if (loaded || evacHasCustomAudio) return;
+      fetch('/api/has-evac-audio')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((info) => {
+          const url = info && (info.url || (info.available ? './assets/evac.wav' : null));
+          if (url && !evacHasCustomAudio) return tryLoadUrl(url);
+          return false;
+        })
+        .catch(() => {});
+    });
   }
 
   // Short synthesized two-tone cue for training only. EVAC keeps its own WAV loop.
@@ -524,20 +632,16 @@
       stopAlarmLoop();
       return;
     }
-    if (evacSourceNode || !evacAudioBuffer) return;
-    const ctx = ensureAudioCtx();
-    if (!ctx) return;
-    const src = ctx.createBufferSource();
-    src.buffer = evacAudioBuffer;
-    src.loop = true;
-    src.loopStart = 0;
-    src.loopEnd = evacAudioBuffer.duration;
-    const gain = ctx.createGain();
-    gain.gain.value = 0.65;
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(0);
-    evacSourceNode = src;
+    if (evacHasCustomAudio) {
+      if (evacPulseInterval) {
+        clearInterval(evacPulseInterval);
+        evacPulseInterval = null;
+      }
+      if (!evacSourceNode && !evacStarting) startEvacAudio();
+    } else if (!evacPulseInterval) {
+      playEvacPulse();
+      evacPulseInterval = setInterval(playEvacPulse, 600);
+    }
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -2547,7 +2651,7 @@
   // ==================== 前客舱控制板事件 ====================
   if (el.fcpEmerGuard) {
     el.fcpEmerGuard.addEventListener('click', () => {
-      playTouchBeep();
+      playCoverFlip();
       state.fcp.emerGuardOpen = !state.fcp.emerGuardOpen;
       renderFcpStrip();
     });
@@ -2555,7 +2659,7 @@
   if (el.fcpEmerLight) {
     el.fcpEmerLight.addEventListener('click', () => {
       if (!state.fcp.emerGuardOpen) return;
-      playTouchBeep();
+      playHardkeyClick();
       state.fcp.emerLight = !state.fcp.emerLight;
       addLog(`前客舱控制板 EMER LIGHT -> ${state.fcp.emerLight ? 'ON' : 'OFF'}`);
       renderFcpStrip();
@@ -2563,28 +2667,28 @@
   }
   if (el.fcpWork1) {
     el.fcpWork1.addEventListener('click', () => {
-      playTouchBeep();
+      playHardkeyClick();
       state.fcp.work1 = !state.fcp.work1;
       renderFcpStrip();
     });
   }
   if (el.fcpWork2) {
     el.fcpWork2.addEventListener('click', () => {
-      playTouchBeep();
+      playHardkeyClick();
       state.fcp.work2 = !state.fcp.work2;
       renderFcpStrip();
     });
   }
   if (el.fcpGalley) {
     el.fcpGalley.addEventListener('click', () => {
-      playTouchBeep();
+      playHardkeyClick();
       state.fcp.galley = !state.fcp.galley;
       renderFcpStrip();
     });
   }
   if (el.fcpHornShutoff) {
     el.fcpHornShutoff.addEventListener('click', () => {
-      playTouchBeep();
+      playHardkeyClick();
       state.fcp.hornShutOff = !state.fcp.hornShutOff;
       syncAlarmLoop();
       addLog(`HORN SHUT OFF -> ${state.fcp.hornShutOff ? '已静音' : '恢复'}`);
@@ -2593,7 +2697,7 @@
   }
   if (el.fcpEvacGuard) {
     el.fcpEvacGuard.addEventListener('click', () => {
-      playTouchBeep();
+      playCoverFlip();
       state.fcp.evacGuardOpen = !state.fcp.evacGuardOpen;
       renderFcpStrip();
     });
@@ -2601,7 +2705,7 @@
   if (el.fcpEvacCmd) {
     el.fcpEvacCmd.addEventListener('click', () => {
       if (!state.fcp.evacGuardOpen) return;
-      playTouchBeep();
+      playHardkeyClick();
       state.faults.evac = !state.faults.evac;
       if (state.faults.evac) state.fcp.hornShutOff = false;
       syncAlarmLoop();

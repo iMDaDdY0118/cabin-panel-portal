@@ -261,7 +261,7 @@
       lavCalls: ['LAV 5A-1L'],
       areaChimes: { first: true, bizFwd: true, bizAft: true, econFwd: true, econAft: true },
       disabledChimes: [],
-      tempZones: INITIAL_TEMP_ZONES.map((z) => ({ ...z })),
+      tempZones: INITIAL_TEMP_ZONES.map((z) => ({ ...z, rampStartAt: null, lastStepAt: 0 })),
       wasteTanks: INITIAL_WASTE_TANKS.map((t) => ({ ...t, lavs: [...t.lavs] })),
       lavStatuses,
       potableBars: 4,
@@ -983,7 +983,7 @@
             <div class="group-title">ACTUAL</div>
             <div class="group-body temp-actual-body">
               <div class="temp-digit-card">${actualRounded}<span class="temp-unit-sub">C</span></div>
-              <div class="temp-digit-card">${cToF(z.actualC)}<span class="temp-unit-sub">F</span></div>
+              <div class="temp-digit-card">${cToF(actualRounded)}<span class="temp-unit-sub">F</span></div>
             </div>
           </div>
           <div class="group-box temp-target-box">
@@ -1650,6 +1650,8 @@
       const minC = Math.max(18, z.masterC - 6);
       const maxC = Math.min(29, z.masterC + 6);
       z.targetC = Math.max(minC, Math.min(maxC, z.targetC + delta));
+      z.rampStartAt = Date.now() + 2000;
+      z.lastStepAt = 0;
       addLog(`[${cfg.label}] 调温 ${z.name} -> ${z.targetC}°C`);
       render();
       return;
@@ -1657,6 +1659,8 @@
     if (target.dataset.action === 'temp-reset') {
       const z = state.tempZones[p.tempZoneIdx];
       z.targetC = z.masterC;
+      z.rampStartAt = Date.now() + 2000;
+      z.lastStepAt = 0;
       addLog(`[${cfg.label}] 重置温区 ${z.name} -> ${z.masterC}°C`);
       render();
       return;
@@ -1855,15 +1859,35 @@
     }, 1000);
 
     setInterval(() => {
+      if (state.faults.tempLockout) return;
+      const now = Date.now();
       let changed = false;
       state.tempZones.forEach((z) => {
-        if (Math.abs(z.actualC - z.targetC) > 0.05) {
-          z.actualC += z.actualC < z.targetC ? 0.5 : -0.5;
+        if (z.rampStartAt === null) return;
+        const diff = z.targetC - z.actualC;
+        if (Math.abs(diff) <= 0.05) {
+          z.actualC = z.targetC;
+          z.rampStartAt = null;
+          z.lastStepAt = 0;
+          return;
+        }
+        if (now >= z.rampStartAt && (z.lastStepAt === 0 || now - z.lastStepAt >= 2000)) {
+          if (Math.abs(diff) >= 1) {
+            z.actualC += diff > 0 ? 1 : -1;
+          } else {
+            z.actualC = z.targetC;
+          }
+          z.lastStepAt = now;
+          if (Math.abs(z.targetC - z.actualC) <= 0.05) {
+            z.actualC = z.targetC;
+            z.rampStartAt = null;
+            z.lastStepAt = 0;
+          }
           changed = true;
         }
       });
       if (changed && activePanel().page === 'cabinTemp') render();
-    }, 1500);
+    }, 250);
   }
 
   initStaticShell();
