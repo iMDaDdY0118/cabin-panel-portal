@@ -259,6 +259,7 @@
     ],
 
     video: {
+      preview: true,
       loading: false,
       brightness: 0,
     },
@@ -923,13 +924,15 @@
         subtleDoors +
         `
         <rect x="88" y="38" width="8" height="9" fill="none" stroke="#c7eb1f" stroke-width="1.3"/>
-        <text x="52" y="47" font-size="9.5" font-weight="700" fill="#e8f2ff">Ckpt</text>
+        <text x="40" y="47" font-size="10.5" font-weight="700" fill="#e8f2ff">Ckpt</text>
       `;
     }
 
     const vb =
-      mode === 'doors' || mode === 'videoCam'
+      mode === 'doors'
         ? '0 0 184 440'
+        : mode === 'videoCam'
+        ? '24 0 132 440'
         : mode === 'water' || mode === 'tempRooms' || mode === 'tempEntries'
         ? '12 0 160 440'
         : '32 0 120 440';
@@ -2440,7 +2443,26 @@
     });
   }
 
+  function buildVideoLoadingSpinnerSvg() {
+    const count = 12;
+    let chevrons = '';
+    for (let i = 0; i < count; i++) {
+      const deg = i * (360 / count);
+      // 顺时针前端（约 3 点钟→6 点钟方向）最亮，其余渐隐呈灰色小圈
+      const t = (i + 1) / count;
+      const opacity = (0.1 + Math.pow(t, 2.2) * 0.88).toFixed(2);
+      chevrons += `<path d="M -2.7 -29.5 L 1.4 -26.2 L -2.7 -22.9" fill="none" stroke="#dce4ee" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}" transform="rotate(${deg})"/>`;
+    }
+    return `
+      <svg viewBox="-40 -40 80 80" class="video-loading-spinner" aria-label="Loading Camera Feed">
+        <circle cx="0" cy="0" r="26.2" fill="none" stroke="rgba(165, 185, 212, 0.24)" stroke-width="7.2"/>
+        ${chevrons}
+      </svg>
+    `;
+  }
+
   function renderVideoSetUpPage() {
+    const V = state.video;
     const sb = state.configUnlocked && !isInFlightRestricted('videoSetUp')
       ? `<div class="sb-band" style="margin-top:2.0cqh;">
            <div class="sb-band-subhead">Video Inhibition Mode</div>
@@ -2463,32 +2485,34 @@
          </div>`
       : '';
     return renderConfigGate('Video Systems Set-up', sb, () => {
+      const brightFactor = (1 + (V.brightness / 50) * 0.55).toFixed(2);
+      const stageContent = !V.preview
+        ? ''
+        : V.loading
+        ? buildVideoLoadingSpinnerSvg()
+        : `<div class="video-feed-wrap" style="filter:brightness(${brightFactor}) contrast(1.06);"><img src="./assets/cockpit-entrance-cctv.jpg" alt="Cockpit Entrance Live Camera" class="video-feed-img" draggable="false"/></div>`;
       const body = `
-        <div class="fuselage-col" style="width:18.5%;">${buildFuselageSvg('videoCam')}</div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:1.0cqh;padding-bottom:0.8cqh;">
-          <div style="flex:1;background:rgba(16, 46, 110, 0.25);display:flex;align-items:center;justify-content:center;">
-            ${state.video.loading
-              ? '<div style="font-size:1.35cqw;font-weight:700;color:#b4d6ff;">Loading Camera Feed...</div>'
-              : `<svg viewBox="0 0 320 180" style="width:86%;height:86%;">
-                   <rect x="20" y="15" width="280" height="150" fill="#172338" stroke="#4f6d9a" stroke-width="2"/>
-                   <polygon points="70,165 110,45 210,45 250,165" fill="#283956" stroke="#6482b0"/>
-                   <rect x="125" y="48" width="70" height="108" fill="#1e2d47" stroke="#89a8d8" stroke-width="2"/>
-                   <circle cx="182" cy="105" r="4" fill="#cbd5e1"/>
-                   <text x="160" y="30" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="bold">CAM 1 · COCKPIT ENTRANCE (LIVE)</text>
-                 </svg>`}
-          </div>
-          <div style="background:rgba(110,168,250,0.16);padding:0.9cqh 0.9cqw;display:flex;align-items:flex-end;gap:0.8cqw;">
+        <div class="fuselage-col" style="width:21%;">${buildFuselageSvg('videoCam')}</div>
+        <div class="video-right-col">
+          <div class="video-stage">${stageContent}</div>
+          <div class="video-ctrl-bar">
             <div style="display:flex;flex-direction:column;gap:0.8cqh;">
-              <div style="font-size:1.0cqw;font-weight:700;">COCKPIT ENTRANCE</div>
+              <div style="font-size:1.02cqw;font-weight:700;">COCKPIT ENTRANCE</div>
               <div style="display:flex;gap:0.55cqw;">
-                <button class="a350-btn sq-btn active" data-action="video-preview" type="button">Preview</button>
-                <button class="a350-btn sq-btn no-notch" disabled type="button">Default</button>
+                <button class="a350-btn sq-btn ${V.preview ? 'active' : ''}" data-action="video-preview" type="button">Preview</button>
+                <button class="a350-btn sq-btn no-notch" data-action="video-default" ${V.brightness === 0 ? 'disabled' : ''} type="button">Default</button>
                 <button class="a350-btn sq-btn no-notch" disabled type="button">Set-up<br/>Detail</button>
               </div>
             </div>
             <div style="margin-left:auto;display:flex;align-items:center;gap:0.75cqw;">
               <span style="font-size:1.02cqw;font-weight:600;align-self:flex-start;">Brightness</span>
-              ${renderGaugeBox(`${state.video.brightness}`, 50 + state.video.brightness, 'white', 'data-video-bright="10"', 'data-video-bright="-10"')}
+              ${renderGaugeBox(
+                `${V.brightness}`,
+                50 + V.brightness,
+                'white',
+                `data-video-bright="10" ${V.brightness >= 50 ? 'disabled' : ''}`,
+                `data-video-bright="-10" ${V.brightness <= -50 ? 'disabled' : ''}`
+              )}
             </div>
             <div style="display:flex;flex-direction:column;gap:0.65cqh;">
               <button class="a350-btn sq-btn no-notch" disabled type="button">Zoom<br/>In</button>
@@ -2503,7 +2527,7 @@
           </div>
         </div>
       `;
-      return wrapPage('Video Systems Set-up', '', sb, body, false, 'full-bleed-bottom');
+      return wrapPage('Video Systems Set-up', '', sb, body, false, 'full-bleed-bottom video-setup-body');
     });
   }
 
@@ -3328,6 +3352,29 @@
     }
   }
 
+  // ==================== Video Systems Set-up 2 秒读取转圈 ====================
+  let videoLoadTimer = null;
+
+  function clearVideoFeedTimer() {
+    if (videoLoadTimer) {
+      clearTimeout(videoLoadTimer);
+      videoLoadTimer = null;
+    }
+  }
+
+  function startVideoFeedLoading() {
+    clearVideoFeedTimer();
+    state.video.preview = true;
+    state.video.loading = true;
+    videoLoadTimer = setTimeout(() => {
+      videoLoadTimer = null;
+      if (state.hardwareMode === 'cids' && state.page === 'videoSetUp' && state.configUnlocked && !isInFlightRestricted('videoSetUp') && state.video.preview) {
+        state.video.loading = false;
+        render();
+      }
+    }, 2000);
+  }
+
   // ==================== 事件绑定 ====================
   function navigateTo(pageId) {
     if (state.station === '2L' && (pageId === 'layoutSelect' || pageId === 'swLoad')) {
@@ -3339,6 +3386,8 @@
       state.ifeUnlocked = false;
       state.seat.multiSelect = false;
       state.seat.multiAnchor = null;
+      clearVideoFeedTimer();
+      state.video.loading = false;
     }
     state.hardwareMode = 'cids';
     state.page = pageId;
@@ -3349,11 +3398,7 @@
     else state.dockRow = 'config';
 
     if (pageId === 'videoSetUp' && state.configUnlocked && !isInFlightRestricted('videoSetUp')) {
-      state.video.loading = true;
-      setTimeout(() => {
-        state.video.loading = false;
-        render();
-      }, 650);
+      startVideoFeedLoading();
     }
     addLog(`切换页面: ${pageId}`);
     render();
@@ -3714,7 +3759,12 @@
         if (state.authBuffer === expected) {
           state.authBuffer = '';
           if (target === 'ife') state.ifeUnlocked = true;
-          else state.configUnlocked = true;
+          else {
+            state.configUnlocked = true;
+            if (state.page === 'videoSetUp' && !isInFlightRestricted('videoSetUp')) {
+              startVideoFeedLoading();
+            }
+          }
           addLog(`认证通过 (${target})`);
           render();
         } else {
@@ -3768,8 +3818,28 @@
         render();
         return;
       }
+      if (act === 'video-preview') {
+        if (state.video.preview) {
+          clearVideoFeedTimer();
+          state.video.preview = false;
+          state.video.loading = false;
+          addLog('关闭 Video Preview 画面');
+        } else {
+          startVideoFeedLoading();
+          addLog('开启 Video Preview（读取中 2s）');
+        }
+        render();
+        return;
+      }
+      if (act === 'video-default') {
+        state.video.brightness = 0;
+        addLog('Video Brightness 恢复默认 0');
+        render();
+        return;
+      }
       if (btn.dataset.videoBright) {
         state.video.brightness = Math.max(-50, Math.min(50, state.video.brightness + Number(btn.dataset.videoBright)));
+        addLog(`Video Brightness -> ${state.video.brightness}`);
         render();
         return;
       }
@@ -3935,15 +4005,32 @@
 
   // 教员控制项
   if (el.btnPhaseGround) {
-    el.btnPhaseGround.addEventListener('click', () => { state.flightPhase = 'ground'; addLog('教员切换: 地面状态'); render(); });
+    el.btnPhaseGround.addEventListener('click', () => {
+      state.flightPhase = 'ground';
+      if (state.page === 'videoSetUp' && state.configUnlocked) startVideoFeedLoading();
+      addLog('教员切换: 地面状态');
+      render();
+    });
   }
   if (el.btnPhaseInflight) {
-    el.btnPhaseInflight.addEventListener('click', () => { state.flightPhase = 'inflight'; addLog('教员切换: 空中状态'); render(); });
+    el.btnPhaseInflight.addEventListener('click', () => {
+      state.flightPhase = 'inflight';
+      clearVideoFeedTimer();
+      state.video.loading = false;
+      addLog('教员切换: 空中状态');
+      render();
+    });
   }
   if (el.btnToggleConfigAuth) {
     el.btnToggleConfigAuth.addEventListener('click', () => {
       state.configUnlocked = !state.configUnlocked;
       state.ifeUnlocked = state.configUnlocked;
+      if (state.configUnlocked && state.page === 'videoSetUp' && !isInFlightRestricted('videoSetUp')) {
+        startVideoFeedLoading();
+      } else {
+        clearVideoFeedTimer();
+        state.video.loading = false;
+      }
       addLog(`教员${state.configUnlocked ? '解锁' : '锁定'}工程认证`);
       render();
     });
