@@ -95,15 +95,15 @@
       },
       selectedZone: 'Business Class',
       zones: {
-        'Business Class': { scenario: 'TTL', pct: 32 },
-        'Premium Economy': { scenario: 'TTL', pct: 32 },
-        'Economy Class': { scenario: 'TTL', pct: 32 },
+        'Business Class': { scenario: 'TTL', localScenario: null, pct: 32, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
+        'Premium Economy': { scenario: 'TTL', localScenario: null, pct: 32, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
+        'Economy Class': { scenario: 'TTL', localScenario: null, pct: 32, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
       },
       selectedRoom: 'Door 2 Bar Area',
       rooms: {
-        'Door 2 Bar Area': { scenario: 'TTL', pct: 43 },
-        'ECO Galley': { scenario: 'Low Dim', pct: 47 },
-        'YC AFT Galley': { scenario: 'Low Dim', pct: 47 },
+        'Door 2 Bar Area': { scenario: 'TTL', localScenario: null, pct: 43, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
+        'ECO Galley': { scenario: 'Low Dim', localScenario: null, pct: 47, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
+        'YC AFT Galley': { scenario: 'Low Dim', localScenario: null, pct: 47, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
       },
     },
 
@@ -1200,9 +1200,15 @@
                   .map((name) => {
                     const z = L.zones[name];
                     const act = L.selectedZone === name ? 'active' : '';
+                    const stText =
+                      z.timerTotal > 0 && z.timerState === 'held'
+                        ? 'Hold'
+                        : z.timerTotal > 0 && z.timerState === 'running'
+                        ? formatMMSS(z.timerRemain)
+                        : 'End';
                     return `<button class="a350-btn list-item-btn ${act}" data-select-zone="${name}" type="button">
-                      <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${z.scenario}</span></div>
-                      <div class="list-item-right top-align"><span>End</span></div>
+                      <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${escapeHtml(z.scenario)}</span></div>
+                      <div class="list-item-right top-align"><span data-light-zone-status="${escapeHtml(name)}">${stText}</span></div>
                     </button>`;
                   })
                   .join('')}
@@ -1213,25 +1219,30 @@
         </div>
       `;
       const cur = L.zones[L.selectedZone];
+      const hasActiveTimer = cur.timerTotal > 0 && (cur.timerState === 'running' || cur.timerState === 'held');
+      const fillPct = cur.timerTotal > 0 ? Math.max(0, Math.min(100, ((cur.timerTotal - cur.timerRemain) / cur.timerTotal) * 100)) : 100;
+      const fillCls = cur.timerState === 'running' ? 'running' : cur.timerState === 'held' ? 'held' : '';
+      const remStr = cur.timerTotal > 0 ? formatMMSS(cur.timerRemain) : '00:10';
+      const totStr = cur.timerTotal > 0 ? formatMMSS(cur.timerTotal) : '00:10';
       rightPanel = `
         <div class="a350-panel" style="width:36%;align-self:flex-start;">
           <div class="a350-panel-head">Local Adjustment</div>
           <div class="a350-panel-body" style="gap:0.95cqh;padding:1.0cqh 1.0cqw 1.4cqh;">
             <div style="display:flex;align-items:flex-end;gap:0.8cqw;">
-              <div style="flex:1;height:3.5cqh;background:#d6e6f8;color:#0f172a;padding:0 0.55cqw;font-size:1.05cqw;font-weight:700;display:flex;align-items:center;">None</div>
+              <div style="flex:1;height:3.5cqh;background:#d6e6f8;color:#0f172a;padding:0 0.55cqw;font-size:1.02cqw;font-weight:700;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" data-local-scenario-display="zone">${escapeHtml(cur.localScenario || 'None')}</div>
               <button class="a350-btn sq-btn no-notch" data-action="open-local-scenario" type="button">Select</button>
               <div style="width:4.2cqw;"></div>
             </div>
             <div>
               <div style="font-size:1.05cqw;font-weight:600;color:#e6f0ff;margin-bottom:0.45cqh;">Entire Scenario: ${escapeHtml(L.entireScenario)}</div>
-              <div style="height:0.9cqh;background:#e6f0ff;border-radius:0.1cqw;"></div>
-              <div style="display:flex;justify-content:space-between;font-size:0.95cqw;color:#dbeafe;margin-top:0.35cqh;"><span>00:10</span><span>00:10</span></div>
+              <div class="light-timer-track"><div class="light-timer-fill ${fillCls}" data-light-timer-fill="active" style="width:${fillPct.toFixed(1)}%;"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:0.95cqw;color:#dbeafe;margin-top:0.35cqh;"><span data-light-timer-rem="active">${remStr}</span><span data-light-timer-total="active">${totStr}</span></div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(4, 5.35cqw);justify-content:space-between;gap:0.5cqw;">
-              <button class="a350-btn sq-btn no-notch" disabled type="button">Hold</button>
-              <button class="a350-btn sq-btn no-notch" disabled type="button">Recov</button>
-              <button class="a350-btn sq-btn no-notch" disabled type="button">Skip<br/>to End</button>
-              <button class="a350-btn sq-btn no-notch" disabled type="button">Repeat</button>
+              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="hold" ${hasActiveTimer ? '' : 'disabled'} type="button">Hold</button>
+              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="recov" ${hasActiveTimer ? '' : 'disabled'} type="button">Recov</button>
+              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="skip" ${hasActiveTimer ? '' : 'disabled'} type="button">Skip<br/>to End</button>
+              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="repeat" ${hasActiveTimer ? '' : 'disabled'} type="button">Repeat</button>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.6cqh;">
               <div style="display:flex;flex-direction:column;gap:0.85cqh;">
@@ -1254,12 +1265,18 @@
                   .map((name) => {
                     const r = L.rooms[name];
                     const act = L.selectedRoom === name ? 'active' : '';
+                    const stText =
+                      r.timerTotal > 0 && r.timerState === 'held'
+                        ? 'Hold'
+                        : r.timerTotal > 0 && r.timerState === 'running'
+                        ? formatMMSS(r.timerRemain)
+                        : 'End';
                     const rightContent =
-                      name === 'Door 2 Bar Area'
-                        ? '<div class="list-item-right top-align"><span>End</span></div>'
+                      name === 'Door 2 Bar Area' || (r.timerTotal > 0 && (r.timerState === 'running' || r.timerState === 'held'))
+                        ? `<div class="list-item-right top-align"><span data-light-room-status="${escapeHtml(name)}">${stText}</span></div>`
                         : `<div class="list-item-right"><span>${r.pct}%</span><span class="light-swatch" style="background:#f5f2d0;"></span></div>`;
                     return `<button class="a350-btn list-item-btn ${act}" data-select-room="${name}" type="button">
-                      <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${r.scenario}</span></div>
+                      <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${escapeHtml(r.scenario)}</span></div>
                       ${rightContent}
                     </button>`;
                   })
@@ -1271,25 +1288,30 @@
         </div>
       `;
       const cur = L.rooms[L.selectedRoom];
+      const hasActiveTimer = cur.timerTotal > 0 && (cur.timerState === 'running' || cur.timerState === 'held');
+      const fillPct = cur.timerTotal > 0 ? Math.max(0, Math.min(100, ((cur.timerTotal - cur.timerRemain) / cur.timerTotal) * 100)) : 100;
+      const fillCls = cur.timerState === 'running' ? 'running' : cur.timerState === 'held' ? 'held' : '';
+      const remStr = cur.timerTotal > 0 ? formatMMSS(cur.timerRemain) : '00:10';
+      const totStr = cur.timerTotal > 0 ? formatMMSS(cur.timerTotal) : '00:10';
       rightPanel = `
         <div class="a350-panel" style="width:36%;align-self:flex-start;">
           <div class="a350-panel-head">Local Adjustment</div>
           <div class="a350-panel-body" style="gap:0.95cqh;padding:1.0cqh 1.0cqw 1.4cqh;">
             <div style="display:flex;align-items:flex-end;gap:0.8cqw;">
-              <div style="flex:1;height:3.5cqh;background:#d6e6f8;color:#0f172a;padding:0 0.55cqw;font-size:1.05cqw;font-weight:700;display:flex;align-items:center;">None</div>
+              <div style="flex:1;height:3.5cqh;background:#d6e6f8;color:#0f172a;padding:0 0.55cqw;font-size:1.02cqw;font-weight:700;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" data-local-scenario-display="room">${escapeHtml(cur.localScenario || 'None')}</div>
               <button class="a350-btn sq-btn no-notch" data-action="open-local-scenario" type="button">Select</button>
               <div style="width:4.2cqw;"></div>
             </div>
             <div>
               <div style="font-size:1.05cqw;font-weight:600;color:#e6f0ff;margin-bottom:0.45cqh;">Entire Scenario: ${escapeHtml(L.entireScenario)}</div>
-              <div style="height:0.9cqh;background:#e6f0ff;border-radius:0.1cqw;"></div>
-              <div style="display:flex;justify-content:space-between;font-size:0.95cqw;color:#dbeafe;margin-top:0.35cqh;"><span>00:10</span><span>00:10</span></div>
+              <div class="light-timer-track"><div class="light-timer-fill ${fillCls}" data-light-timer-fill="active" style="width:${fillPct.toFixed(1)}%;"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:0.95cqw;color:#dbeafe;margin-top:0.35cqh;"><span data-light-timer-rem="active">${remStr}</span><span data-light-timer-total="active">${totStr}</span></div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(4, 5.35cqw);justify-content:space-between;gap:0.5cqw;">
-              <button class="a350-btn sq-btn no-notch" disabled type="button">Hold</button>
-              <button class="a350-btn sq-btn no-notch" disabled type="button">Recov</button>
-              <button class="a350-btn sq-btn no-notch" disabled type="button">Skip<br/>to End</button>
-              <button class="a350-btn sq-btn no-notch" disabled type="button">Repeat</button>
+              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="hold" ${hasActiveTimer ? '' : 'disabled'} type="button">Hold</button>
+              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="recov" ${hasActiveTimer ? '' : 'disabled'} type="button">Recov</button>
+              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="skip" ${hasActiveTimer ? '' : 'disabled'} type="button">Skip<br/>to End</button>
+              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="repeat" ${hasActiveTimer ? '' : 'disabled'} type="button">Repeat</button>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.6cqh;">
               <div style="display:flex;flex-direction:column;gap:0.85cqh;">
@@ -3352,6 +3374,88 @@
     }
   }
 
+  // ==================== Lighting Local Scenario 倒计时引擎 ====================
+  let lightScenarioInterval = null;
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  function getLocalScenarioDuration(sc) {
+    if (sc === 'Board/Deboard' || sc === 'Cruise') return 0;
+    if (/relax/i.test(sc)) return 180; // Relax 3 分钟
+    return 60; // 其余 1 分钟
+  }
+
+  function getActiveLightTarget() {
+    if (state.lights.tab === 'Zones') return state.lights.zones[state.lights.selectedZone];
+    if (state.lights.tab === 'Rooms') return state.lights.rooms[state.lights.selectedRoom];
+    return null;
+  }
+
+  function syncLightTimerDom() {
+    if (state.hardwareMode !== 'cids' || state.page !== 'lights') return;
+    const cur = getActiveLightTarget();
+    if (cur && cur.timerTotal > 0) {
+      const fillEl = document.querySelector('[data-light-timer-fill="active"]');
+      const remEl = document.querySelector('[data-light-timer-rem="active"]');
+      const totEl = document.querySelector('[data-light-timer-total="active"]');
+      const pct = Math.max(0, Math.min(100, ((cur.timerTotal - cur.timerRemain) / cur.timerTotal) * 100));
+      if (fillEl) {
+        fillEl.style.width = `${pct.toFixed(1)}%`;
+        fillEl.classList.toggle('running', cur.timerState === 'running');
+        fillEl.classList.toggle('held', cur.timerState === 'held');
+      }
+      if (remEl) remEl.textContent = formatMMSS(cur.timerRemain);
+      if (totEl) totEl.textContent = formatMMSS(cur.timerTotal);
+    }
+    Object.keys(state.lights.zones).forEach((name) => {
+      const z = state.lights.zones[name];
+      const node = document.querySelector(`[data-light-zone-status="${name}"]`);
+      if (!node) return;
+      node.textContent = z.timerTotal > 0 && z.timerState === 'held' ? 'Hold' : z.timerTotal > 0 && z.timerState === 'running' ? formatMMSS(z.timerRemain) : 'End';
+    });
+    Object.keys(state.lights.rooms).forEach((name) => {
+      const r = state.lights.rooms[name];
+      const node = document.querySelector(`[data-light-room-status="${name}"]`);
+      if (!node) return;
+      node.textContent = r.timerTotal > 0 && r.timerState === 'held' ? 'Hold' : r.timerTotal > 0 && r.timerState === 'running' ? formatMMSS(r.timerRemain) : 'End';
+    });
+  }
+
+  function ensureLightScenarioTimer() {
+    if (lightScenarioInterval) return;
+    lightScenarioInterval = setInterval(() => {
+      let anyRunning = false;
+      let anyFinished = false;
+      const tickTarget = (item) => {
+        if (item.timerTotal > 0 && item.timerState === 'running') {
+          item.timerRemain = Math.max(0, item.timerRemain - 1);
+          if (item.timerRemain <= 0) {
+            item.timerState = 'done';
+            anyFinished = true;
+          } else {
+            anyRunning = true;
+          }
+        }
+      };
+      Object.values(state.lights.zones).forEach(tickTarget);
+      Object.values(state.lights.rooms).forEach(tickTarget);
+      if (!anyRunning) {
+        clearInterval(lightScenarioInterval);
+        lightScenarioInterval = null;
+      }
+      if (anyFinished) {
+        if (state.hardwareMode === 'cids' && state.page === 'lights') render();
+      } else {
+        syncLightTimerDom();
+      }
+    }, 1000);
+  }
+
   // ==================== Video Systems Set-up 2 秒读取转圈 ====================
   let videoLoadTimer = null;
 
@@ -3413,10 +3517,10 @@
 
   if (el.lcdSurface) {
     el.lcdSurface.addEventListener('pointerdown', (e) => {
-      const wdimBtn = e.target.closest('.wdim-btn[data-wdim]');
-      if (wdimBtn) {
-        activeWdimBtn = wdimBtn;
-        wdimBtn.classList.add('pressing');
+      const pressBtn = e.target.closest('.wdim-btn[data-wdim], .light-ctrl-btn[data-light-ctrl]');
+      if (pressBtn && !pressBtn.disabled) {
+        activeWdimBtn = pressBtn;
+        pressBtn.classList.add('pressing');
         return;
       }
       const seatBtn = e.target.closest('.seat-cell[data-seat]');
@@ -3575,8 +3679,41 @@
         return;
       }
       if (act === 'open-entire-scenario') { state.modal = { type: 'entireScenario', val: state.lights.entireScenario }; render(); return; }
-      if (act === 'open-local-scenario') { state.modal = { type: 'localScenario', val: 'Board/Deboard' }; render(); return; }
+      if (act === 'open-local-scenario') {
+        const cur = getActiveLightTarget();
+        const defaultVal = state.lights.tab === 'Rooms' ? 'Board/Vulcano' : 'Board/Deboard';
+        state.modal = { type: 'localScenario', val: (cur && cur.localScenario) || defaultVal };
+        render();
+        return;
+      }
       if (btn.dataset.pickScenario) { state.modal.val = btn.dataset.pickScenario; render(); return; }
+      if (btn.dataset.lightCtrl) {
+        const cur = getActiveLightTarget();
+        if (!cur || cur.timerTotal <= 0 || (cur.timerState !== 'running' && cur.timerState !== 'held')) return;
+        const ctrl = btn.dataset.lightCtrl;
+        if (ctrl === 'hold') {
+          cur.timerState = 'held';
+          addLog(`Lighting Scenario Hold (${cur.localScenario})`);
+          syncLightTimerDom();
+        } else if (ctrl === 'recov') {
+          cur.timerState = 'running';
+          ensureLightScenarioTimer();
+          addLog(`Lighting Scenario Recov (${cur.localScenario})`);
+          syncLightTimerDom();
+        } else if (ctrl === 'skip') {
+          cur.timerRemain = 0;
+          cur.timerState = 'done';
+          addLog(`Lighting Scenario Skip to End (${cur.localScenario})`);
+          render();
+        } else if (ctrl === 'repeat') {
+          cur.timerRemain = cur.timerTotal;
+          cur.timerState = 'running';
+          ensureLightScenarioTimer();
+          addLog(`Lighting Scenario Repeat (${cur.localScenario})`);
+          syncLightTimerDom();
+        }
+        return;
+      }
       if (act === 'apply-scenario') {
         if (state.modal.type === 'entireScenario') {
           const sc = state.modal.val;
@@ -3584,18 +3721,37 @@
           const targetPct = pctMap[sc] !== undefined ? pctMap[sc] : 50;
           state.lights.entireScenario = sc;
           Object.keys(state.lights.zones).forEach((zKey) => {
-            state.lights.zones[zKey].scenario = sc;
-            state.lights.zones[zKey].pct = targetPct;
+            const z = state.lights.zones[zKey];
+            z.scenario = sc;
+            z.localScenario = null;
+            z.pct = targetPct;
+            z.timerTotal = 0;
+            z.timerRemain = 0;
+            z.timerState = 'idle';
           });
           if (state.lights.rooms['Door 2 Bar Area']) {
-            state.lights.rooms['Door 2 Bar Area'].scenario = sc;
-            state.lights.rooms['Door 2 Bar Area'].pct = targetPct;
+            const r = state.lights.rooms['Door 2 Bar Area'];
+            r.scenario = sc;
+            r.localScenario = null;
+            r.pct = targetPct;
+            r.timerTotal = 0;
+            r.timerRemain = 0;
+            r.timerState = 'idle';
           }
           addLog(`Entire Scenario 同步全舱与 Door 2 Bar Area -> ${sc}`);
-        } else if (state.lights.tab === 'Zones') {
-          state.lights.zones[state.lights.selectedZone].scenario = state.modal.val;
         } else {
-          state.lights.rooms[state.lights.selectedRoom].scenario = state.modal.val;
+          const cur = getActiveLightTarget();
+          const sc = state.modal.val;
+          if (cur) {
+            cur.scenario = sc;
+            cur.localScenario = sc;
+            const dur = getLocalScenarioDuration(sc);
+            cur.timerTotal = dur;
+            cur.timerRemain = dur;
+            cur.timerState = dur > 0 ? 'running' : 'done';
+            if (dur > 0) ensureLightScenarioTimer();
+            addLog(`Local Scenario 启动: ${sc}${dur > 0 ? ` (${formatMMSS(dur)} 倒计时)` : ''}`);
+          }
         }
         state.modal = null;
         render();

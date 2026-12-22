@@ -1657,13 +1657,33 @@ html, body {
 }
 
 .wdim-btn:active,
-.wdim-btn.pressing {
+.wdim-btn.pressing,
+.light-ctrl-btn:active:not(:disabled),
+.light-ctrl-btn.pressing:not(:disabled) {
   background: linear-gradient(180deg, var(--lime-top) 0%, var(--lime-mid) 58%, var(--lime-bot) 100%) !important;
   border-color: #546e04 !important;
   border-top-color: #f4ff9c !important;
   border-left-color: #e4fc70 !important;
   color: #101706 !important;
   font-weight: 700 !important;
+}
+.light-timer-track {
+  height: 1.0cqh;
+  background: rgba(15, 42, 102, 0.72);
+  border: 1px solid rgba(190, 222, 255, 0.45);
+  border-radius: 0.12cqw;
+  overflow: hidden;
+}
+.light-timer-fill {
+  height: 100%;
+  background: #e6f0ff;
+  transition: width 0.25s linear;
+}
+.light-timer-fill.running {
+  background: linear-gradient(90deg, #c7eb1f 0%, #e6ff66 100%);
+}
+.light-timer-fill.held {
+  background: #f59e0b;
 }
 .seat-bottom-bar {
   display: flex;
