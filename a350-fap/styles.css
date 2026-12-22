@@ -566,6 +566,22 @@ html, body {
   border-color: #ffd089;
   color: #140b00;
   box-shadow: 0 0 8px rgba(242, 116, 5, 0.55);
+  animation: cautionBlink 1.1s steps(1, end) infinite;
+}
+
+@keyframes cautionBlink {
+  0%, 54% {
+    background: linear-gradient(180deg, #ff8b14 0%, #ec6c00 100%);
+    border-color: #ffd089;
+    color: #140b00;
+    box-shadow: 0 0 8px rgba(242, 116, 5, 0.55);
+  }
+  55%, 100% {
+    background: linear-gradient(180deg, #172e66 0%, #0c1c45 100%);
+    border-color: rgba(120, 165, 235, 0.42);
+    color: #dbeafe;
+    box-shadow: none;
+  }
 }
 
 /* 左侧边栏实机全宽分段色带 */
@@ -1553,7 +1569,25 @@ html, body {
   border-color: #4f6903;
 }
 .seat-cell.anchor-sel {
-  box-shadow: 0 0 0 2px #f4ff9c;
+  box-shadow: 0 0 8px rgba(199, 235, 31, 0.75);
+  z-index: 2;
+}
+.seat-cell.anchor-sel::before {
+  content: "";
+  position: absolute;
+  inset: -0.34cqw;
+  border-radius: 0.48cqw;
+  padding: 0.18cqw;
+  background: conic-gradient(from 0deg, #a6ff24 0deg 105deg, rgba(166, 255, 36, 0.12) 160deg 260deg, #eaff7a 310deg 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: seatHaloSpin 1.15s linear infinite;
+  pointer-events: none;
+}
+@keyframes seatHaloSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 .seat-cell.inhibited::after,
 .seat-cell.anchor-sel::after {

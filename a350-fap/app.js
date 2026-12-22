@@ -346,11 +346,13 @@
     btnClearLog: document.getElementById('btn-clear-log'),
   };
 
-  // ==================== 音频引擎 ====================
+  // ==================== 音频引擎 (复用 A330/A320 无缝循环 evac.wav) ====================
   let audioCtx = null;
+  let evacRawBytes = null;
   let evacBuffer = null;
   let evacSource = null;
-  let evacProbePromise = null;
+  let evacStarting = false;
+  let evacFallbackTimer = null;
   let lockTimer = null;
   let toastTimer = null;
 
@@ -407,39 +409,33 @@
     playTone(659.25, 0.34, 'sine', 0.1, 0.2);
   }
 
-  async function probeDefaultEvacAudio() {
-    if (evacBuffer) return evacBuffer;
-    if (evacProbePromise) return evacProbePromise;
-    evacProbePromise = (async () => {
-      const ctx = getAudioCtx();
-      if (!ctx) return null;
-      const tryDecode = async (url) => {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const buf = await res.arrayBuffer();
-        return ctx.decodeAudioData(buf);
-      };
-      try {
-        evacBuffer = await tryDecode('./assets/evac.wav');
-        return evacBuffer;
-      } catch (_) {
-        try {
-          const r = await fetch('/api/has-evac-audio');
-          const d = await r.json();
-          if (d && d.url) {
-            evacBuffer = await tryDecode('./' + d.url);
-            return evacBuffer;
-          }
-        } catch (__) {
-          return null;
-        }
-      }
-      return null;
-    })();
-    return evacProbePromise;
+  function probeDefaultEvacAudio() {
+    if (evacRawBytes) return Promise.resolve(evacRawBytes);
+    return fetch('./assets/evac.wav', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error('HTTP ' + res.status))))
+      .then((buf) => {
+        evacRawBytes = buf;
+        return buf;
+      })
+      .catch(() =>
+        fetch('/api/has-evac-audio', { cache: 'no-store' })
+          .then((r) => r.json())
+          .then((d) => (d && d.url ? fetch('./' + d.url, { cache: 'no-store' }) : null))
+          .then((r) => (r && r.ok ? r.arrayBuffer() : null))
+          .then((buf) => {
+            if (buf) evacRawBytes = buf;
+            return buf;
+          })
+          .catch(() => null)
+      );
   }
 
   function stopEvacLoop() {
+    evacStarting = false;
+    if (evacFallbackTimer) {
+      clearInterval(evacFallbackTimer);
+      evacFallbackTimer = null;
+    }
     if (evacSource) {
       try {
         evacSource.stop();
@@ -449,27 +445,59 @@
     }
   }
 
+  function startFallbackEvacBeep() {
+    if (evacFallbackTimer || !state.faults.evac || !state.soundEnabled) return;
+    const pulse = () => {
+      if (!state.faults.evac || !state.soundEnabled) return;
+      playTone(2550, 0.14, 'square', 0.11, 0);
+      playTone(2550, 0.14, 'square', 0.11, 0.2);
+    };
+    pulse();
+    evacFallbackTimer = setInterval(pulse, 520);
+  }
+
   async function syncAlarmLoop() {
     if (!state.faults.evac || !state.soundEnabled) {
       stopEvacLoop();
       return;
     }
-    if (evacSource) return;
+    if (evacSource || evacStarting) return;
     const ctx = getAudioCtx();
     if (!ctx) return;
-    const buf = await probeDefaultEvacAudio();
-    if (!buf || !state.faults.evac || !state.soundEnabled || evacSource) return;
-    const src = ctx.createBufferSource();
-    const gain = ctx.createGain();
-    src.buffer = buf;
-    src.loop = true;
-    src.loopStart = 0;
-    src.loopEnd = buf.duration;
-    gain.gain.value = 0.72 * volumeScale();
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(0);
-    evacSource = src;
+    evacStarting = true;
+    try {
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
+      }
+      if (!evacBuffer) {
+        if (!evacRawBytes) await probeDefaultEvacAudio();
+        if (evacRawBytes) {
+          try {
+            evacBuffer = await ctx.decodeAudioData(evacRawBytes.slice(0));
+          } catch (_) {
+            evacBuffer = null;
+          }
+        }
+      }
+      if (!state.faults.evac || !state.soundEnabled || evacSource) return;
+      if (evacBuffer) {
+        const src = ctx.createBufferSource();
+        src.buffer = evacBuffer;
+        src.loop = true;
+        src.loopStart = 0;
+        src.loopEnd = evacBuffer.duration;
+        src.onended = () => {
+          if (evacSource === src) evacSource = null;
+        };
+        src.connect(ctx.destination);
+        src.start(0);
+        evacSource = src;
+      } else {
+        startFallbackEvacBeep();
+      }
+    } finally {
+      evacStarting = false;
+    }
   }
 
   // ==================== 工具函数 ====================
@@ -537,17 +565,32 @@
       if (!m) continue;
       const row = Number(m[1]);
       const col = m[2];
-      if (!byRow.has(row)) byRow.set(row, []);
-      byRow.get(row).push(col);
+      if (!byRow.has(row)) byRow.set(row, new Set());
+      byRow.get(row).add(col);
     }
     const rows = Array.from(byRow.keys()).sort((a, b) => a - b);
     const parts = [];
     for (const row of rows) {
-      const cols = byRow.get(row).sort((a, b) => ALL_COLS.indexOf(a) - ALL_COLS.indexOf(b));
-      if (cols.length >= 2) {
-        parts.push(`${row}: ${cols[0]}..${cols[cols.length - 1]}`);
-      } else {
-        parts.push(`${row}: ${cols[0]}`);
+      const rowDef = SEAT_LAYOUT.find((r) => r.row === row);
+      const validCols = rowDef ? rowDef.cols : ALL_COLS;
+      const selectedSet = byRow.get(row);
+      const ordered = validCols.filter((c) => selectedSet.has(c));
+      let i = 0;
+      while (i < ordered.length) {
+        const startIdx = validCols.indexOf(ordered[i]);
+        let j = i;
+        while (
+          j + 1 < ordered.length &&
+          validCols.indexOf(ordered[j + 1]) === validCols.indexOf(ordered[j]) + 1
+        ) {
+          j += 1;
+        }
+        if (j > i) {
+          parts.push(`${row}${ordered[i]}-${ordered[j]}`);
+        } else {
+          parts.push(`${row}${ordered[i]}`);
+        }
+        i = j + 1;
       }
     }
     return parts.join(', ');
@@ -1946,9 +1989,12 @@
         shellOverlay = renderAuthBox('ife', 'Authentication', '', 'auth-lcd-center');
       }
     } else if (I.tab === 'Overview') {
+      const right = state.ifeUnlocked
+        ? renderSummaryBox('Information', 'Electrical power supply OK.', { isInfo: true, showRail: false, style: 'width:46%;height:15.5cqh;align-self:flex-start;margin-top:22cqh;margin-left:14cqw;' })
+        : renderAuthBox('ife', 'Authentication', 'margin:0;align-self:center;margin-left:15cqw;');
       body = `
         <div class="fuselage-col" style="width:19%;">${buildFuselageSvg('ifeOverview')}</div>
-        ${renderSummaryBox('Information', 'Electrical power supply OK.', { isInfo: true, showRail: false, style: 'width:46%;height:15.5cqh;align-self:flex-start;margin-top:22cqh;margin-left:14cqw;' })}
+        ${right}
       `;
     } else {
       const modeMap = { Forward: 'ifeForward', Middle: 'ifeMiddle', Aft: 'ifeAft' };
@@ -3615,10 +3661,9 @@
       }
       if (act === 'apply-qwerty') { state.seat.readingText = state.modal.text; state.modal = null; render(); return; }
 
-      // IFE Power (切换子页/标签重置密码认证)
+      // IFE Power (同子菜单内切换子页/页签免重复输密，离开子菜单后才重锁)
       if (act === 'toggle-ife-dd') { state.ife.dropdownOpen = !state.ife.dropdownOpen; render(); return; }
       if (btn.dataset.ifeSubpage) {
-        if (state.ife.subpage !== btn.dataset.ifeSubpage) state.ifeUnlocked = false;
         state.ife.subpage = btn.dataset.ifeSubpage;
         state.ife.dropdownOpen = false;
         state.authBuffer = '';
@@ -3626,7 +3671,6 @@
         return;
       }
       if (btn.dataset.ifeTab) {
-        if (state.ife.tab !== btn.dataset.ifeTab) state.ifeUnlocked = false;
         state.ife.tab = btn.dataset.ifeTab;
         state.authBuffer = '';
         render();
