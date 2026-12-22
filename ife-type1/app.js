@@ -538,8 +538,8 @@
   }
 
   function getVideoPaMeta(title) {
-    const hasPreviewImg = title.startsWith('MU_A330_VA');
-    const totalSec = hasPreviewImg || title.includes('MU_A330_VA') ? 395 : 180;
+    const hasPreviewImg = title.includes('MU_A330_VA');
+    const totalSec = hasPreviewImg ? 395 : 180;
     const langMap = [
       ['French', 'French'],
       ['German', 'German'],
@@ -557,6 +557,17 @@
       totalSec,
       lang: matched ? matched[1] : 'English',
     };
+  }
+
+  function isBusinessClassSeat(seatStr) {
+    const tokens = String(seatStr || '').toUpperCase().split(/[\s,;]+/).filter(Boolean);
+    if (!tokens.length) return false;
+    return tokens.every((tok) => {
+      const m = tok.match(/^(\d+)[A-Z]+$/);
+      if (!m) return false;
+      const row = Number(m[1]);
+      return row >= 6 && row <= 24;
+    });
   }
 
   function nowHHMM() {
@@ -804,7 +815,7 @@
   function getBadges() {
     const sysFaults = state.system.printerFault ? 1 : 0;
     const pssCount = state.seats.pssCalls.length;
-    const resetCount = state.seats.resetList.length;
+    const resetCount = state.seats.resetList.filter((r) => r.status === 'next' || r.status === 'prompt').length;
     return {
       system: sysFaults,
       seatReset: resetCount,
@@ -1249,7 +1260,7 @@
       const previewHtml = vp
         ? `<div class="video-preview-frame">
              ${vp.hasPreviewImg
-               ? '<img class="video-preview-img" src="./assets/video-pa-preview.jpg" alt="Video PA Preview" draggable="false" />'
+               ? '<img class="video-preview-img" src="./assets/video-pa-preview.jpg?v=20261222a" alt="Video PA Preview" draggable="false" />'
                : '<div class="video-preview-black" aria-label="Black Screen Preview"></div>'}
            </div>`
         : '';
@@ -1824,34 +1835,47 @@
     if (sub === 'reset') {
       const canReset = Boolean(s.resetInput.trim());
       const rowsHtml = s.resetList.map((r, idx) => {
-        if (r.status === 'prompt') {
+        if (r.status === 'next') {
           return `
-            <div class="reset-table-row reset-prompt-row" data-reset-seat="${escHtml(r.seat)}">
+            <div class="reset-table-row reset-highlight-row" data-reset-idx="${idx}">
               <span>${escHtml(r.seat)}</span>
-              <span class="reset-prompt-msg">QUICK reset complete. Issue resolved?</span>
-              <div style="display:flex;gap:0.55cqw;justify-content:flex-end;">
-                <button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.0cqw;font-size:1.15cqw;" type="button" data-reset-resolve="${idx}:yes">YES</button>
-                <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 1.0cqw;font-size:1.15cqw;" type="button" data-reset-resolve="${idx}:no">NO</button>
+              <span>${escHtml(r.timeStr)}</span>
+              <span>${escHtml(r.type)}</span>
+              <div class="reset-status-cell">
+                <button class="ex-btn btn-blue reset-next-btn" type="button" data-reset-next="${idx}">
+                  <span>NEXT</span><span class="reset-next-arrow">›</span>
+                </button>
               </div>
             </div>
           `;
         }
-        if (r.status === 'done') {
+        if (r.status === 'prompt') {
           return `
-            <div class="reset-table-row" data-reset-seat="${escHtml(r.seat)}">
+            <div class="reset-table-row reset-prompt-row" data-reset-idx="${idx}">
+              <span>${escHtml(r.seat)}</span>
+              <span class="reset-prompt-msg">${escHtml(r.type)} reset complete. Issue resolved?</span>
+              <div style="display:flex;gap:0.55cqw;justify-content:flex-end;">
+                <button class="ex-btn btn-blue" style="height:3.9cqh;padding:0 1.1cqw;font-size:1.18cqw;" type="button" data-reset-resolve="${idx}:yes">YES</button>
+                <button class="ex-btn btn-grey" style="height:3.9cqh;padding:0 1.1cqw;font-size:1.18cqw;" type="button" data-reset-resolve="${idx}:no">NO</button>
+              </div>
+            </div>
+          `;
+        }
+        if (r.status === 'complete' || r.status === 'failed') {
+          return `
+            <div class="reset-table-row" data-reset-idx="${idx}">
               <span>${escHtml(r.seat)}</span>
               <span>${escHtml(r.timeStr)}</span>
               <span>${escHtml(r.type)}</span>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5cqw;">
-                <span style="color:var(--green-text);font-weight:600;font-size:1.22cqw;">Finish</span>
-                <button class="btn-sq-icon" style="width:2.6cqw;height:3.2cqh;" type="button" data-reset-resolve="${idx}:yes">✕</button>
+              <div class="reset-status-cell">
+                <span>${r.status === 'complete' ? 'Complete' : 'Failed'}</span>
               </div>
             </div>
           `;
         }
         const pct = r.totalSec > 0 ? Math.min(100, Math.round(((r.totalSec - r.remainingSec) / r.totalSec) * 100)) : 0;
         return `
-          <div class="reset-table-row" data-reset-seat="${escHtml(r.seat)}">
+          <div class="reset-table-row" data-reset-idx="${idx}">
             <span>${escHtml(r.seat)}</span>
             <span>${escHtml(r.timeStr)}</span>
             <span>${escHtml(r.type)}</span>
@@ -2499,6 +2523,7 @@
                         <div class="dropdown-menu downward">
                           <button class="dropdown-item" type="button" data-reset-set-type="QUICK">QUICK</button>
                           <button class="dropdown-item" type="button" data-reset-set-type="FULL">FULL</button>
+                          ${isBusinessClassSeat(m.seat) ? '<button class="dropdown-item" type="button" data-reset-set-type="HANDSET">HANDSET</button>' : ''}
                         </div>
                       ` : ''}
                     </div>
@@ -2595,7 +2620,7 @@
 
     if (m.type === 'previewMedia') {
       const innerPreview = m.hasPreviewImg
-        ? `<img class="ex-preview-img" src="${m.imgSrc || './assets/video-pa-preview.jpg'}" alt="${escHtml(m.title)}" draggable="false" />`
+        ? `<img class="ex-preview-img" src="${m.imgSrc || './assets/video-pa-preview.jpg?v=20261222a'}" alt="${escHtml(m.title)}" draggable="false" />`
         : `<div class="ex-preview-placeholder"><span class="ex-preview-spin">⟳</span></div>`;
       return `
         <div class="ex-modal-overlay">
@@ -3573,6 +3598,7 @@
       if (seatId) {
         const activeSeats = new Set();
         state.seats.resetList.forEach((r) => {
+          if (r.status && r.status !== 'running') return;
           r.seat.toUpperCase().split(/[\s,;]+/).filter(Boolean).forEach((s) => activeSeats.add(s));
         });
         if (activeSeats.has(seatId)) {
@@ -3601,6 +3627,17 @@
       render();
       return;
     }
+    const resetNextBtn = target.closest('[data-reset-next]');
+    if (resetNextBtn) {
+      playTouchBeep();
+      const idx = Number(resetNextBtn.dataset.resetNext);
+      const item = state.seats.resetList[idx];
+      if (item) {
+        item.status = 'prompt';
+        render();
+      }
+      return;
+    }
     const resetResolveBtn = target.closest('[data-reset-resolve]');
     if (resetResolveBtn) {
       playTouchBeep();
@@ -3609,10 +3646,11 @@
       const item = state.seats.resetList[idx];
       if (!item) return;
       if (ans === 'yes') {
-        state.seats.resetList.splice(idx, 1);
-        addLog(`座椅重置已确认完成：${item.seat}`);
+        item.status = 'complete';
+        addLog(`座椅重置完成 (Complete)：${item.seat} (${item.type})`);
       } else {
-        state.modal = { type: 'confirmReset', seat: item.seat, resetType: 'FULL', dropdownOpen: false, replaceIdx: idx };
+        item.status = 'failed';
+        addLog(`座椅重置未解决 (Failed)：${item.seat} (${item.type})`);
       }
       render();
       return;
@@ -3991,7 +4029,7 @@
         const title = state.pa.videoSelected;
         if (!title) break;
         const meta = getVideoPaMeta(title);
-        state.modal = { type: 'previewMedia', title, hasPreviewImg: meta.hasPreviewImg, imgSrc: './assets/video-pa-preview.jpg' };
+        state.modal = { type: 'previewMedia', title, hasPreviewImg: meta.hasPreviewImg, imgSrc: './assets/video-pa-preview.jpg?v=20261222a' };
         break;
       }
       case 'videopa-assign': {
@@ -4167,6 +4205,7 @@
         const reqSeats = seatVal.split(/[\s,;]+/).filter(Boolean);
         const activeSeats = new Set();
         state.seats.resetList.forEach((r) => {
+          if (r.status && r.status !== 'running') return;
           r.seat.toUpperCase().split(/[\s,;]+/).filter(Boolean).forEach((s) => activeSeats.add(s));
         });
         const dups = reqSeats.filter((s) => activeSeats.has(s));
@@ -4327,15 +4366,16 @@
         if (item.status && item.status !== 'running') continue;
         item.remainingSec -= 1;
         if (item.remainingSec <= 0) {
-          state.seats.resetList.splice(i, 1);
-          addLog(`座椅重置完成：${item.seat} (${item.type})`);
+          item.remainingSec = 0;
+          item.status = 'next';
+          addLog(`座椅重置倒计时完成，等待确认：${item.seat} (${item.type})`);
           changed = true;
         }
       }
       if (!changed && state.mode === 'main' && state.mainTab === 'seats' && state.subTab.seats === 'reset') {
-        state.seats.resetList.forEach((r) => {
+        state.seats.resetList.forEach((r, idx) => {
           if (r.status && r.status !== 'running') return;
-          const row = el.lcdScreen.querySelector(`.reset-table-row[data-reset-seat="${r.seat}"]`);
+          const row = el.lcdScreen.querySelector(`.reset-table-row[data-reset-idx="${idx}"]`);
           if (row) {
             const pct = r.totalSec > 0 ? Math.min(100, Math.round(((r.totalSec - r.remainingSec) / r.totalSec) * 100)) : 0;
             const fill = row.querySelector('.reset-progress-fill');

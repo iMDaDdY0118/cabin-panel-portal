@@ -1279,6 +1279,39 @@ html, body {
   font-variant-numeric: tabular-nums;
   color: #42454c;
 }
+.reset-table-row.reset-highlight-row,
+.reset-table-row.reset-prompt-row {
+  background: var(--row-highlight);
+}
+.reset-table-row.reset-prompt-row {
+  grid-template-columns: 15% 1fr auto;
+  gap: 1.0cqw;
+}
+.reset-prompt-msg {
+  color: #3d4045;
+  font-size: 1.35cqw;
+}
+.reset-status-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 1.0cqw;
+  font-size: 1.38cqw;
+  color: #3d4045;
+}
+.reset-next-btn {
+  height: 4.1cqh;
+  min-width: 7.4cqw;
+  padding: 0 1.0cqw;
+  justify-content: space-between;
+  gap: 0.9cqw;
+  font-size: 1.2cqw;
+}
+.reset-next-arrow {
+  font-size: 1.8cqw;
+  line-height: 1;
+  font-weight: 700;
+}
 
 /* 向上/向下展开下拉菜单 */
 .dropdown-wrap {
