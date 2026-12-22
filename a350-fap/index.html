@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="A350 CIDS FAP" />
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
-  <title>A350 CIDS FAP 乘务员面板 1:1 数字仿真</title>
-  <link rel="stylesheet" href="styles.css?v=7a8514ed" />
+  <title>A350 CIDS FAP 乘务员面板 1:1 数字仿真（开发中）</title>
+  <link rel="stylesheet" href="styles.css?v=23d0348a" />
   <style id="portal-nav-style">
     .floating-controls { justify-content: flex-start; }
     .floating-right-group { margin-left: auto; }
@@ -32,6 +32,7 @@
         <button class="panel-tab" type="button" role="tab" aria-selected="false" data-station="2L">2L FAP</button>
       </div>
       <div class="floating-right-group">
+        <span class="pill-btn" style="border-color:rgba(245,158,11,0.5);color:#fcd34d;background:rgba(120,53,15,0.45);cursor:default;">开发中</span>
         <button id="btn-guide" class="pill-btn" type="button" title="查看操作说明">操作说明</button>
         <button id="btn-sound" class="pill-btn" type="button" title="切换音效">
           <span class="pill-dot active"></span> 音效: 开
@@ -229,7 +230,7 @@
             </section>
             <section class="guide-card">
               <h3>4. 保护盖硬键与认证密码</h3>
-              <p>点击底部透明保护盖掀开后可按压硬键：<code>SCREEN 30 sec LOCK</code> 弹出清洁确认后进入 30 秒蓝屏倒计时；<code>EVAC CMD</code> 触发撤离警报。工程设置与 IFE 分区控制测试密码为 <code>123</code>。</p>
+              <p>点击底部透明保护盖掀开后可按压硬键：<code>SCREEN 30 sec LOCK</code> 弹出清洁确认后进入 30 秒蓝屏倒计时；<code>EVAC CMD</code> 触发撤离警报。<code>CIDS Configuration</code> 子菜单密码为 <code>350</code>，其他功能（如 <code>IFE Power</code>）密码为 <code>433</code>。</p>
             </section>
           </div>
         </div>
@@ -237,6 +238,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=fb3eb2ff"></script>
+  <script src="app.js?v=a0525ac1"></script>
 </body>
 </html>

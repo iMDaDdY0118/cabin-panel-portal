@@ -1,7 +1,7 @@
 {
-  "name": "A350 CIDS FAP 乘务员面板 1:1 数字仿真",
+  "name": "A350 CIDS FAP 乘务员面板 1:1 数字仿真（开发中）",
   "short_name": "A350 CIDS FAP",
-  "description": "空客 A350-900 CIDS 乘务员面板（1L / 2L）1:1 纯矢量数字仿真",
+  "description": "空客 A350-900 CIDS 乘务员面板（1L / 2L）1:1 纯矢量数字仿真（开发中体验版）",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

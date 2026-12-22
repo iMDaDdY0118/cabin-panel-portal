@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  const ACCESS_CODE = '123';
+  const ACCESS_CODE_CONFIG = '350';
+  const ACCESS_CODE_OTHER = '433';
 
   const DOCK_ROW1 = [
     { id: 'status', label: 'Cabin\nStatus' },
@@ -55,14 +56,14 @@
   const TOTAL_SEATS = SEAT_LAYOUT.reduce((sum, r) => sum + r.cols.length, 0);
 
   const DOOR_DEFS = [
-    { id: '1L', x: 64, y: 42, w: 7, h: 17, tilt: 11, labelX: 22, labelY: 53 },
-    { id: '1R', x: 109, y: 42, w: 7, h: 17, tilt: -11, labelX: 124, labelY: 53 },
-    { id: '2L', x: 56, y: 106, w: 7, h: 18, tilt: 0, labelX: 16, labelY: 118 },
-    { id: '2R', x: 117, y: 106, w: 7, h: 18, tilt: 0, labelX: 130, labelY: 118 },
-    { id: '3L', x: 56, y: 234, w: 7, h: 18, tilt: 0, labelX: 16, labelY: 246 },
-    { id: '3R', x: 117, y: 234, w: 7, h: 18, tilt: 0, labelX: 130, labelY: 246 },
-    { id: '4L', x: 63, y: 316, w: 7, h: 17, tilt: -9, labelX: 22, labelY: 328 },
-    { id: '4R', x: 110, y: 316, w: 7, h: 17, tilt: 9, labelX: 124, labelY: 328 },
+    { id: '1L', x: 74, y: 54, w: 6, h: 17, tilt: 10, labelX: 25, labelY: 66 },
+    { id: '1R', x: 104, y: 54, w: 6, h: 17, tilt: -10, labelX: 120, labelY: 66 },
+    { id: '2L', x: 72, y: 128, w: 6, h: 19, tilt: 0, labelX: 25, labelY: 141 },
+    { id: '2R', x: 106, y: 128, w: 6, h: 19, tilt: 0, labelX: 120, labelY: 141 },
+    { id: '3L', x: 72, y: 280, w: 6, h: 19, tilt: 0, labelX: 25, labelY: 293 },
+    { id: '3R', x: 106, y: 280, w: 6, h: 19, tilt: 0, labelX: 120, labelY: 293 },
+    { id: '4L', x: 74, y: 354, w: 6, h: 17, tilt: -8, labelX: 25, labelY: 366 },
+    { id: '4R', x: 104, y: 354, w: 6, h: 17, tilt: 8, labelX: 120, labelY: 366 },
   ];
 
   const state = {
@@ -113,19 +114,19 @@
       tab: 'Zones', // 'Zones' | 'Rooms' | 'Entries'
       selectedZone: 6, // index 0..6
       zones: [
-        { name: 'Seat Rows 1-8', temp: 24.0 },
-        { name: 'Seat Rows 9-12', temp: 24.0 },
-        { name: 'Seat Rows 15-16', temp: 24.0 },
-        { name: 'Seat Rows 25-32', temp: 24.0 },
-        { name: 'Seat Rows 33-39', temp: 24.0 },
-        { name: 'Seat Rows 61-69', temp: 24.0 },
-        { name: 'Seat Rows 70-76', temp: 24.0 },
+        { name: 'Seat Rows 1-8', temp: 24.0, actualTemp: 24.0 },
+        { name: 'Seat Rows 9-12', temp: 24.0, actualTemp: 24.0 },
+        { name: 'Seat Rows 15-16', temp: 24.0, actualTemp: 24.0 },
+        { name: 'Seat Rows 25-32', temp: 24.0, actualTemp: 24.0 },
+        { name: 'Seat Rows 33-39', temp: 24.0, actualTemp: 24.0 },
+        { name: 'Seat Rows 61-69', temp: 24.0, actualTemp: 24.0 },
+        { name: 'Seat Rows 70-76', temp: 24.0, actualTemp: 24.0 },
       ],
       selectedRoom: 'CCRC',
       rooms: [
-        { name: 'FCRC', temp: 23.0, min: 15, max: 30 },
-        { name: 'CCRC', temp: 23.0, min: 15, max: 30 },
-        { name: 'Aft Galley', temp: 0, min: 0, max: 30 },
+        { name: 'FCRC', temp: 23.0, actualTemp: 23.0, min: 15, max: 30 },
+        { name: 'CCRC', temp: 23.0, actualTemp: 23.0, min: 15, max: 30 },
+        { name: 'Aft Galley', temp: 0, actualTemp: 0, min: 0, max: 30 },
       ],
       entryPage: 0,
       selectedEntry: 0,
@@ -181,6 +182,7 @@
       tab: 'Passenger Call', // 'Passenger Call' | 'Reading Light'
       page: 0,
       multiSelect: false,
+      multiAnchor: null,
       inhibited: new Set(),
       readingText: '',
       chimeInhibit: { FC: false, BC: false, PC: false, YC: false },
@@ -199,15 +201,15 @@
       page: 0,
       selected: 0,
       units: [
-        { name: 'G1F-ACU', on: false, set: 4.0, actual: 12.0, x: 102, y: 46 },
-        { name: 'G1A-ACU', on: true, set: 4.0, actual: 5.0, x: 86, y: 68 },
-        { name: 'G2F-ACU', on: true, set: 4.0, actual: 3.0, x: 86, y: 102 },
-        { name: 'B2A-LH ACU', on: true, set: 4.0, actual: 3.0, x: 86, y: 122 },
-        { name: 'B2A-RH ACU', on: false, set: 4.0, actual: 4.0, x: 86, y: 234 },
-        { name: 'G3A-ACU', on: true, set: 4.0, actual: 3.5, x: 86, y: 312 },
-        { name: 'G4F-ACU', on: true, set: 4.0, actual: 3.5, x: 86, y: 326 },
-        { name: 'G4AR-ACU', on: true, set: 4.0, actual: 3.5, x: 98, y: 344 },
-        { name: 'G4AL-ACU', on: true, set: 4.0, actual: 3.0, x: 74, y: 344 },
+        { name: 'G1F-ACU', on: false, set: 4.0, actual: 12.0, x: 98, y: 52 },
+        { name: 'G1A-ACU', on: true, set: 4.0, actual: 5.0, x: 92, y: 68 },
+        { name: 'G2F-ACU', on: true, set: 4.0, actual: 3.0, x: 92, y: 126 },
+        { name: 'B2A-LH ACU', on: true, set: 4.0, actual: 3.0, x: 92, y: 140 },
+        { name: 'B2A-RH ACU', on: false, set: 4.0, actual: 4.0, x: 92, y: 286 },
+        { name: 'G3A-ACU', on: true, set: 4.0, actual: 3.5, x: 92, y: 356 },
+        { name: 'G4F-ACU', on: true, set: 4.0, actual: 3.5, x: 92, y: 374 },
+        { name: 'G4AR-ACU', on: true, set: 4.0, actual: 3.5, x: 99, y: 390 },
+        { name: 'G4AL-ACU', on: true, set: 4.0, actual: 3.0, x: 85, y: 390 },
       ],
     },
 
@@ -551,194 +553,365 @@
     return parts.join(', ');
   }
 
-  // ==================== A350 机身矢量 SVG 生成器 ====================
+  // ==================== 纯矢量小图标与通用组件 ====================
+  function svgDoubleTri(dir) {
+    if (dir === 'up') {
+      return '<svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><polygon points="12,4 5,11 19,11"/><polygon points="12,12 5,19 19,19"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><polygon points="5,5 19,5 12,12"/><polygon points="5,13 19,13 12,20"/></svg>';
+  }
+
+  function svgSingleTri(dir) {
+    if (dir === 'up') {
+      return '<svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><polygon points="12,6 5,17 19,17"/></svg>';
+    }
+    if (dir === 'left') {
+      return '<svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><polygon points="6,12 17,5 17,19"/></svg>';
+    }
+    if (dir === 'right') {
+      return '<svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><polygon points="18,12 7,5 7,19"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true"><polygon points="5,7 19,7 12,18"/></svg>';
+  }
+
+  function svgKeyboardIcon() {
+    return `<svg viewBox="0 0 36 24" class="kbd-icon-svg" aria-hidden="true">
+      <rect x="2" y="4" width="32" height="17" rx="1.5" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+      <rect x="5" y="7" width="3" height="2.6" fill="#ffffff"/><rect x="9.5" y="7" width="3" height="2.6" fill="#ffffff"/>
+      <rect x="14" y="7" width="3" height="2.6" fill="#ffffff"/><rect x="18.5" y="7" width="3" height="2.6" fill="#ffffff"/>
+      <rect x="23" y="7" width="3" height="2.6" fill="#ffffff"/><rect x="27.5" y="7" width="3.5" height="2.6" fill="#ffffff"/>
+      <rect x="5" y="11" width="3.5" height="2.6" fill="#ffffff"/><rect x="10" y="11" width="3" height="2.6" fill="#ffffff"/>
+      <rect x="14.5" y="11" width="3" height="2.6" fill="#ffffff"/><rect x="19" y="11" width="3" height="2.6" fill="#ffffff"/>
+      <rect x="23.5" y="11" width="3" height="2.6" fill="#ffffff"/><rect x="28" y="11" width="3" height="2.6" fill="#ffffff"/>
+      <rect x="5" y="15.2" width="4" height="2.6" fill="#ffffff"/><rect x="10.5" y="15.2" width="15" height="2.6" fill="#ffffff"/>
+      <rect x="27" y="15.2" width="4" height="2.6" fill="#ffffff"/>
+    </svg>`;
+  }
+
+  function renderScrollRail(opts = {}) {
+    const {
+      upAttr = '',
+      downAttr = '',
+      upDisabled = true,
+      downDisabled = true,
+      showThumb = false,
+      thumbTop = 0,
+      thumbHeight = 35,
+      single = false,
+      narrow = false,
+    } = opts;
+    const upIcon = single ? svgSingleTri('up') : svgDoubleTri('up');
+    const downIcon = single ? svgSingleTri('down') : svgDoubleTri('down');
+    const cls = narrow ? 'scroll-rail narrow' : 'scroll-rail';
+    return `
+      <div class="${cls}">
+        <div class="scroll-track">
+          ${showThumb ? `<div class="scroll-thumb" style="top:${thumbTop}%;height:${thumbHeight}%;"></div>` : ''}
+        </div>
+        <button class="a350-btn a350-arrow-btn no-notch" ${upDisabled ? 'disabled' : ''} ${upAttr} type="button">${upIcon}</button>
+        <button class="a350-btn a350-arrow-btn no-notch" ${downDisabled ? 'disabled' : ''} ${downAttr} type="button">${downIcon}</button>
+      </div>
+    `;
+  }
+
+  function renderSummaryBox(head, bodyHtml, opts = {}) {
+    const { isInfo = false, style = '', showRail = true, doubleArrow = false, horizontalRail = false } = opts;
+    const upIcon = doubleArrow ? svgDoubleTri('up') : svgSingleTri('up');
+    const downIcon = doubleArrow ? svgDoubleTri('down') : svgSingleTri('down');
+    const railHtml = !showRail
+      ? ''
+      : horizontalRail
+      ? `<div class="summary-scroll-rail horizontal-split">
+           <div class="scroll-track" style="width:2.0cqw;flex:none;"></div>
+           <div style="display:flex;flex-direction:column;gap:0.45cqh;flex:1;">
+             <button class="a350-btn no-notch" style="flex:1;width:100%;padding:0;" disabled type="button">${upIcon}</button>
+             <button class="a350-btn no-notch" style="flex:1;width:100%;padding:0;" disabled type="button">${downIcon}</button>
+           </div>
+         </div>`
+      : `<div class="summary-scroll-rail">
+           <div class="scroll-track"></div>
+           <button class="a350-btn sq-btn-sm no-notch" style="width:100%;height:6.4cqh;" disabled type="button">${upIcon}</button>
+           <button class="a350-btn sq-btn-sm no-notch" style="width:100%;height:6.4cqh;" disabled type="button">${downIcon}</button>
+         </div>`;
+    return `
+      <div class="summary-box ${isInfo ? 'info' : ''}" style="${style}">
+        <div class="summary-box-head">${head}</div>
+        <div class="summary-box-content">
+          <div class="summary-box-body">${bodyHtml}</div>
+          ${railHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGaugeBox(valLabel, fillPct, fillCls = '', plusAttr = '', minusAttr = '') {
+    return `
+      <div class="v-gauge-group">
+        <div class="v-gauge-track">
+          <div class="v-gauge-val">${valLabel}</div>
+          <div class="v-gauge-inner-groove">
+            <div class="v-gauge-fill ${fillCls}" style="height:${Math.max(0, Math.min(100, fillPct))}%;"></div>
+          </div>
+        </div>
+        <div class="v-gauge-btns">
+          <button class="a350-btn a350-arrow-btn no-notch" ${plusAttr} type="button">+</button>
+          <button class="a350-btn a350-arrow-btn no-notch" ${minusAttr} type="button">−</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==================== A350 机身矢量 SVG 生成器 (1:1 实机修长比例) ====================
   function buildFuselageSvg(mode) {
-    const bodyPath =
-      'M 90 12 C 102 12, 117 44, 121 88 L 121 152 L 166 218 L 166 250 L 121 232 L 121 312 C 121 344, 114 366, 102 384 L 136 408 L 136 416 L 96 402 L 90 416 L 84 402 L 44 416 L 44 408 L 78 384 C 66 366, 59 344, 59 312 L 59 232 L 14 250 L 14 218 L 59 152 L 59 88 C 63 44, 78 12, 90 12 Z';
+    const uid = 'f_' + mode;
+    // 统一中心 cx = 92, 纵跨 y = 4 .. 439 (高 435)，标准裁切视口 32..152 (120×440, 0.273 宽高比)
+    const fuselageBodyPath =
+      'M 92 4 C 102 4, 110 42, 111 82 L 111 338 C 111 364, 106 382, 99 398 L 130 434 L 130 439 L 54 439 L 54 434 L 85 398 C 78 382, 73 364, 73 338 L 73 82 C 74 42, 82 4, 92 4 Z';
+    const wingLeftPath = 'M 73 152 L 38 198 L 38 274 L 73 274 Z';
+    const wingRightPath = 'M 111 152 L 146 198 L 146 274 L 111 274 Z';
+
+    const subtleDoors = DOOR_DEFS.map((d) => {
+      const cx = d.x + d.w / 2;
+      const cy = d.y + d.h / 2;
+      return `<g transform="rotate(${d.tilt} ${cx} ${cy})"><rect x="${d.x}" y="${d.y}" width="${d.w - 0.8}" height="${d.h}" fill="none" stroke="rgba(168, 210, 255, 0.52)" stroke-width="0.85"/></g>`;
+    }).join('');
 
     let inner = '';
     if (mode === 'lights' || mode === 'statusLights') {
       const main = state.lights.mainOn;
-      const e1 = main ? '#fff338' : '#324e82';
-      const e4 = main ? '#fff338' : '#324e82';
-      const bc = main ? '#f5f2d8' : '#324e82';
-      const pc = main ? '#f5f2d8' : '#324e82';
-      const yc = main ? '#f5f2d8' : '#324e82';
+      const e1 = main ? '#ffec2b' : '#2d4c84';
+      const e4 = main ? '#ffec2b' : '#2d4c84';
+      const cream = main ? '#eff1e0' : '#2d4c84';
       const sel = mode === 'lights' ? state.lights.tab : '';
-      inner = `
-        <rect x="75" y="45" width="30" height="11" fill="${e1}" stroke="#102552" stroke-width="1"/>
-        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 1' ? '<rect x="73" y="43" width="34" height="15" fill="none" stroke="#c7eb1f" stroke-width="2"/>' : ''}
-        <rect x="75" y="59" width="30" height="24" fill="${bc}" stroke="#102552" stroke-width="1"/>
-        <text x="90" y="75" text-anchor="middle" font-size="9" font-weight="700" fill="#0e1b38">BC</text>
-        ${sel === 'Zones' && state.lights.selectedZone === 'Business Class' ? '<rect x="73" y="57" width="34" height="28" fill="none" stroke="#c7eb1f" stroke-width="2"/>' : ''}
-        <rect x="75" y="86" width="30" height="13" fill="${pc}" stroke="#102552" stroke-width="1"/>
-        <text x="90" y="96" text-anchor="middle" font-size="8" font-weight="700" fill="#0e1b38">PC</text>
-        ${sel === 'Zones' && state.lights.selectedZone === 'Premium Economy' ? '<rect x="73" y="84" width="34" height="17" fill="none" stroke="#c7eb1f" stroke-width="2"/>' : ''}
-        <rect x="75" y="102" width="30" height="17" fill="${yc}" stroke="#102552" stroke-width="1"/>
-        <text x="90" y="114" text-anchor="middle" font-size="8" font-weight="700" fill="#0e1b38">YC</text>
-        <rect x="75" y="122" width="30" height="9" fill="#d8e3f5" stroke="#102552" stroke-width="1"/>
-        ${sel === 'Rooms' && state.lights.selectedRoom === 'Door 2 Bar Area' ? '<rect x="73" y="120" width="34" height="13" fill="none" stroke="#c7eb1f" stroke-width="2"/>' : ''}
-        <rect x="75" y="134" width="30" height="106" fill="${yc}" stroke="#102552" stroke-width="1"/>
-        <text x="90" y="155" text-anchor="middle" font-size="9" font-weight="700" fill="#0e1b38">YC</text>
-        <text x="90" y="210" text-anchor="middle" font-size="9" font-weight="700" fill="#0e1b38">YC</text>
-        <rect x="75" y="244" width="30" height="60" fill="${yc}" stroke="#102552" stroke-width="1"/>
-        <rect x="75" y="307" width="30" height="11" fill="${e4}" stroke="#102552" stroke-width="1"/>
-        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 4' ? '<rect x="73" y="305" width="34" height="15" fill="none" stroke="#c7eb1f" stroke-width="2"/>' : ''}
+      inner = subtleDoors + `
+        <rect x="81" y="54" width="22" height="10" fill="${e1}" stroke="#122854" stroke-width="0.9"/>
+        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 1' ? '<rect x="78" y="52" width="28" height="14" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="66" width="22" height="18" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="78" text-anchor="middle" font-size="8.5" font-weight="700" fill="#10203e">BC</text>
+        ${sel === 'Zones' && state.lights.selectedZone === 'Business Class' ? '<rect x="78" y="64" width="28" height="22" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="86" width="22" height="4.5" fill="${cream}" stroke="#122854" stroke-width="0.8"/>
+        <rect x="81" y="92" width="22" height="10" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="100" text-anchor="middle" font-size="7.8" font-weight="700" fill="#10203e">PC</text>
+        ${sel === 'Zones' && state.lights.selectedZone === 'Premium Economy' ? '<rect x="78" y="90" width="28" height="14" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="104" width="22" height="19" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="116" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
+        <rect x="81" y="126" width="22" height="11" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        ${sel === 'Rooms' && state.lights.selectedRoom === 'Door 2 Bar Area' ? '<rect x="78" y="124" width="28" height="15" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="140" width="22" height="52" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="151" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
+        <rect x="81" y="194" width="22" height="78" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="206" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
+        ${sel === 'Zones' && state.lights.selectedZone === 'Economy Class' ? '<rect x="78" y="102" width="28" height="172" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="275" width="22" height="10" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <rect x="81" y="288" width="22" height="78" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <rect x="81" y="369" width="22" height="10" fill="${e4}" stroke="#122854" stroke-width="0.9"/>
+        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 4' ? '<rect x="78" y="367" width="28" height="14" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
       `;
     } else if (mode === 'tempZones' || mode === 'statusTemp') {
-      const rects = [
-        { y: 46, h: 36 }, { y: 84, h: 34 }, { y: 120, h: 34 },
-        { y: 156, h: 36 }, { y: 194, h: 36 }, { y: 232, h: 38 }, { y: 272, h: 42 },
-      ];
-      inner = rects
-        .map((r, idx) => {
-          const t = state.temp.zones[idx].temp.toFixed(1);
-          const sel = mode === 'tempZones' && state.temp.selectedZone === idx;
-          return `
-            <rect x="74" y="${r.y}" width="32" height="${r.h}" fill="#bde4ff" stroke="${sel ? '#c7eb1f' : '#204d94'}" stroke-width="${sel ? 2.4 : 1}"/>
-            <text x="90" y="${r.y + 14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0c1d3d">${t}</text>
-          `;
-        })
-        .join('') + `<text x="90" y="346" text-anchor="middle" font-size="11" font-weight="700" fill="#e2eeff">°C</text>`;
+      const yStarts = [62, 108, 152, 196, 240, 284, 329];
+      const hs = [44, 42, 42, 42, 42, 43, 45];
+      inner =
+        subtleDoors +
+        yStarts
+          .map((y, idx) => {
+            const h = hs[idx];
+            const t = state.temp.zones[idx].actualTemp.toFixed(1);
+            const sel = mode === 'tempZones' && state.temp.selectedZone === idx;
+            return `
+              <rect x="82" y="${y}" width="20" height="${h}" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
+              <text x="92" y="${y + 11.5}" text-anchor="middle" font-size="8.4" font-weight="700" fill="#0d2148" data-fuse-zone="${idx}">${t}</text>
+              ${sel ? `<rect x="77" y="${y - 2}" width="30" height="${h + 4}" fill="none" stroke="#e4fb72" stroke-width="1.5"/>` : ''}
+            `;
+          })
+          .join('') +
+        `<text x="92" y="427" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e8f2ff">°C</text>`;
     } else if (mode === 'tempRooms' || mode === 'tempEntries') {
-      const fcrc = state.temp.rooms[0].temp.toFixed(1);
-      const ccrc = state.temp.rooms[1].temp.toFixed(1);
-      const galley = state.temp.rooms[2].temp;
+      const fcrc = state.temp.rooms[0].actualTemp.toFixed(1);
+      const ccrc = state.temp.rooms[1].actualTemp.toFixed(1);
+      const galley = state.temp.rooms[2].actualTemp === 0 ? '0' : state.temp.rooms[2].actualTemp.toFixed(1);
       const heaterFault = state.faults.heater;
-      inner = `
-        <rect x="74" y="48" width="32" height="24" fill="#bde4ff" stroke="#1f498c" stroke-width="1"/>
-        <text x="90" y="63" text-anchor="middle" font-size="9" font-weight="700" fill="#0c1d3d">${fcrc}</text>
-        <rect x="74" y="264" width="32" height="24" fill="#bde4ff" stroke="#1f498c" stroke-width="1"/>
-        <text x="90" y="279" text-anchor="middle" font-size="9" font-weight="700" fill="#0c1d3d">${ccrc}</text>
-        <rect x="74" y="302" width="32" height="20" fill="#bde4ff" stroke="#1f498c" stroke-width="1"/>
-        <text x="90" y="315" text-anchor="middle" font-size="9" font-weight="700" fill="#0c1d3d">${galley}</text>
-        <rect x="65" y="106" width="7" height="7" fill="#fff"/>
-        <rect x="108" y="106" width="7" height="7" fill="#fff"/>
-        <rect x="65" y="236" width="7" height="7" fill="${heaterFault ? '#f27405' : '#fff'}"/>
-        <rect x="108" y="236" width="7" height="7" fill="${heaterFault ? '#f27405' : '#fff'}"/>
+      const highlightFwd = mode === 'tempEntries' && state.temp.selectedEntry <= 1;
+      inner =
+        subtleDoors +
+        `
+        <rect x="82" y="60" width="20" height="22" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
+        <text x="92" y="72" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0d2148" data-fuse-room="FCRC">${fcrc}</text>
+        <rect x="84" y="48" width="5" height="5" fill="#ffffff"/><rect x="95" y="48" width="5" height="5" fill="#ffffff"/>
+        <rect x="75" y="76" width="6" height="6" fill="#ffffff" stroke="${highlightFwd ? '#c7eb1f' : 'none'}" stroke-width="1.5"/>
+        <rect x="103" y="76" width="6" height="6" fill="#ffffff" stroke="${highlightFwd ? '#c7eb1f' : 'none'}" stroke-width="1.5"/>
+        <rect x="76" y="114" width="6" height="6" fill="#ffffff"/><rect x="102" y="114" width="6" height="6" fill="#ffffff"/>
+        <rect x="76" y="142" width="6" height="6" fill="#ffffff"/><rect x="102" y="142" width="6" height="6" fill="#ffffff"/>
+        <rect x="76" y="256" width="6" height="6" fill="#ffffff"/><rect x="102" y="256" width="6" height="6" fill="#ffffff"/>
+        <rect x="76" y="280" width="6" height="6" fill="${heaterFault ? '#f29307' : '#ffffff'}"/>
+        <rect x="102" y="280" width="6" height="6" fill="${heaterFault ? '#f29307' : '#ffffff'}"/>
         ${heaterFault ? `
-          <rect x="16" y="232" width="42" height="14" rx="2" fill="#f27405"/>
-          <text x="37" y="242" text-anchor="middle" font-size="8.5" font-weight="700" fill="#140b00">Heater</text>
-          <rect x="122" y="232" width="42" height="14" rx="2" fill="#f27405"/>
-          <text x="143" y="242" text-anchor="middle" font-size="8.5" font-weight="700" fill="#140b00">Heater</text>
+          <rect x="16" y="275" width="52" height="14" fill="#f29307"/>
+          <text x="42" y="285" text-anchor="middle" font-size="9.5" font-weight="700" fill="#140b00">Heater</text>
+          <rect x="116" y="275" width="52" height="14" fill="#f29307"/>
+          <text x="142" y="285" text-anchor="middle" font-size="9.5" font-weight="700" fill="#140b00">Heater</text>
         ` : ''}
+        <rect x="82" y="314" width="20" height="22" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
+        <text x="92" y="326" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0d2148" data-fuse-room="CCRC">${ccrc}</text>
+        <rect x="82" y="346" width="20" height="20" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
+        <text x="92" y="357" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0d2148" data-fuse-room="Aft Galley">${galley}</text>
+        <rect x="75" y="348" width="5" height="5" fill="#ffffff"/><rect x="104" y="348" width="5" height="5" fill="#ffffff"/>
+        <text x="92" y="427" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e8f2ff">°C</text>
       `;
     } else if (mode === 'doors' || mode === 'statusDoors') {
       const showLabels = mode === 'doors';
       inner = DOOR_DEFS.map((d) => {
         const st = state.doors[d.id];
-        const fill = st === 'armed' ? '#c7eb1f' : st === 'attention' ? '#f27405' : '#ff2d20';
+        const fill = st === 'armed' ? '#c7eb1f' : st === 'attention' ? '#f29307' : '#ff2d20';
         const cx = d.x + d.w / 2;
         const cy = d.y + d.h / 2;
         return `
           <g transform="rotate(${d.tilt} ${cx} ${cy})">
-            <rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" rx="1.2" fill="${fill}" stroke="#102552" stroke-width="0.9"/>
-            ${st === 'unlocked' ? `<rect x="${d.x - 2}" y="${d.y - 2}" width="${d.w + 4}" height="${d.h + 4}" fill="none" stroke="#ff5e54" stroke-width="1"/>` : ''}
+            <rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" fill="${fill}" stroke="#102552" stroke-width="0.8"/>
+            ${st === 'unlocked' ? `<rect x="${d.x - 3}" y="${d.y + 4}" width="${d.w}" height="${d.h}" fill="none" stroke="#ff4e45" stroke-width="1.1"/>` : ''}
           </g>
           ${showLabels ? `<text x="${d.labelX}" y="${d.labelY}" font-size="10.5" font-weight="700" fill="#ffffff">Door ${d.id}</text>` : ''}
         `;
       }).join('');
     } else if (mode === 'water' || mode === 'statusWater') {
       const lavs = [
-        { x: 76, y: 40 }, { x: 96, y: 40 },
-        { x: 74, y: 112 }, { x: 98, y: 112 },
-        { x: 72, y: 230, warn: state.faults.water, tag: 'Lav 53', side: 'L' },
-        { x: 100, y: 230, warn: state.faults.water, tag: 'Lav 54', side: 'R' },
-        { x: 76, y: 314 }, { x: 96, y: 314 },
+        { x: 83, y: 46 }, { x: 96, y: 46 },
+        { x: 90, y: 66 },
+        { x: 89, y: 126 }, { x: 89, y: 138 },
+        { x: 77, y: 152 }, { x: 101, y: 152 },
+        { x: 77, y: 264, warn: state.faults.water, tag: 'Lav 53', side: 'L' },
+        { x: 101, y: 264, warn: state.faults.water, tag: 'Lav 54', side: 'R' },
+        { x: 89, y: 280 }, { x: 89, y: 291 },
+        { x: 77, y: 368 }, { x: 88, y: 374 }, { x: 101, y: 368 },
+        { x: 84, y: 394 }, { x: 95, y: 394 },
       ];
-      inner = lavs
-        .map((l) => {
-          const fill = l.warn ? '#f27405' : '#537ac2';
-          let callout = '';
-          if (l.warn && mode === 'water') {
-            if (l.side === 'L') {
-              callout = `<rect x="14" y="${l.y - 3}" width="44" height="14" rx="2" fill="#f27405"/>
-                <text x="36" y="${l.y + 7}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#140b00">${l.tag}</text>`;
-            } else {
-              callout = `<rect x="122" y="${l.y - 3}" width="44" height="14" rx="2" fill="#f27405"/>
-                <text x="144" y="${l.y + 7}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#140b00">${l.tag}</text>`;
+      inner =
+        subtleDoors +
+        lavs
+          .map((l) => {
+            const fill = l.warn ? '#f29307' : '#5382ce';
+            let callout = '';
+            if (l.warn && mode === 'water') {
+              if (l.side === 'L') {
+                callout = `<rect x="14" y="${l.y + 4}" width="54" height="14" fill="#f29307"/>
+                  <text x="41" y="${l.y + 14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#140b00">${l.tag}</text>`;
+              } else {
+                callout = `<rect x="116" y="${l.y - 4}" width="54" height="14" fill="#f29307"/>
+                  <text x="143" y="${l.y + 6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#140b00">${l.tag}</text>`;
+              }
             }
-          }
-          return `<rect x="${l.x}" y="${l.y}" width="8" height="8" fill="${fill}" stroke="#14326e" stroke-width="0.8"/>${callout}`;
-        })
-        .join('');
+            return `<rect x="${l.x}" y="${l.y}" width="5.5" height="5.5" fill="${fill}" stroke="#12306a" stroke-width="0.6"/>${callout}`;
+          })
+          .join('');
     } else if (mode === 'smoke' || mode === 'statusSmoke') {
       const pts = [
-        { x: 80, y: 38 }, { x: 92, y: 38 },
-        { x: 68, y: 112 }, { x: 104, y: 112 },
-        { x: 72, y: 232 }, { x: 100, y: 232 },
-        { x: 96, y: 288 }, { x: 106, y: 294 },
-        { x: 78, y: 318, aft: true }, { x: 94, y: 318, aft: true },
+        { x: 85, y: 40 }, { x: 94, y: 40 },
+        { x: 78, y: 146 }, { x: 100, y: 146 },
+        { x: 78, y: 266 }, { x: 100, y: 266 },
+        { x: 96, y: 344 }, { x: 103, y: 340 },
+        { x: 82, y: 382, aft: true }, { x: 96, y: 382, aft: true },
       ];
-      inner = pts
-        .map((p) => {
-          const isAlarm = state.faults.smoke && p.aft;
-          return `<rect x="${p.x}" y="${p.y}" width="8" height="8" fill="${isAlarm ? '#ff2a1f' : '#ffffff'}" stroke="#102552" stroke-width="0.8"/>`;
-        })
-        .join('');
+      inner =
+        subtleDoors +
+        pts
+          .map((p) => {
+            const isAlarm = state.faults.smoke && p.aft;
+            return `<rect x="${p.x}" y="${p.y}" width="6" height="6" fill="${isAlarm ? '#ff2a1f' : '#ffffff'}" stroke="#102552" stroke-width="0.6"/>`;
+          })
+          .join('');
     } else if (mode === 'galley') {
       const selName = state.galley.units[state.galley.selected]?.name;
-      inner = state.galley.units
-        .map((u) => {
-          const fill = u.on ? '#c7eb1f' : '#2d5ab0';
-          const isSel = u.name === selName;
-          const isWarn = state.faults.galley && u.name === 'G4AR-ACU';
-          return `
-            <rect x="${u.x - 5}" y="${u.y - 5}" width="10" height="10" fill="${isWarn ? '#f27405' : fill}" stroke="${isSel ? '#e6ff54' : '#0f285e'}" stroke-width="${isSel ? 2 : 0.9}"/>
-            ${isWarn ? `<rect x="122" y="${u.y - 7}" width="44" height="14" rx="2" fill="#f27405"/><text x="144" y="${u.y + 3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#140b00">G4AR</text>` : ''}
-          `;
-        })
-        .join('');
+      inner =
+        subtleDoors +
+        state.galley.units
+          .map((u) => {
+            const fill = u.on ? '#c7eb1f' : '#2d5ab0';
+            const isSel = u.name === selName;
+            const isWarn = state.faults.galley && u.name === 'G4AR-ACU';
+            return `
+              <rect x="${u.x - 3.5}" y="${u.y - 3.5}" width="7" height="7" fill="${isWarn ? '#f29307' : fill}" stroke="${isSel ? '#e6ff54' : '#0f285e'}" stroke-width="${isSel ? 1.8 : 0.7}"/>
+            `;
+          })
+          .join('');
     } else if (mode === 'ifeOverview' || mode === 'ifeForward' || mode === 'ifeMiddle' || mode === 'ifeAft') {
-      const drawGrid = (yStart, rows) => {
-        let g = '';
+      const drawZoneBlock = (yBox, rows, isOn) => {
+        const col = isOn ? '#c7eb1f' : '#4872b8';
+        const hBox = rows === 4 ? 72 : 54;
+        let g = `<rect x="74" y="${yBox}" width="36" height="${hBox}" fill="none" stroke="${col}" stroke-width="1.4"/>`;
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < 3; c++) {
-            g += `<rect x="${77 + c * 9}" y="${yStart + r * 12}" width="7" height="9" fill="#c7eb1f"/>`;
+            g += `<rect x="${78.2 + c * 10.6}" y="${yBox + 3 + r * 16.8}" width="6.4" height="14.5" fill="${col}"/>`;
           }
         }
         return g;
       };
+      inner = subtleDoors;
       if (mode === 'ifeOverview' || mode === 'ifeForward') {
-        inner += `<rect x="73" y="54" width="34" height="40" fill="none" stroke="#c7eb1f" stroke-width="1.5"/>` + drawGrid(57, 3);
+        inner += drawZoneBlock(73, 3, state.ife.zonePower.Forward);
       }
       if (mode === 'ifeOverview' || mode === 'ifeMiddle') {
-        inner += `<rect x="73" y="138" width="34" height="52" fill="none" stroke="#c7eb1f" stroke-width="1.5"/>` + drawGrid(141, 4);
+        inner += drawZoneBlock(168, 4, state.ife.zonePower.Middle);
       }
       if (mode === 'ifeOverview' || mode === 'ifeAft') {
-        inner += `<rect x="73" y="252" width="34" height="40" fill="none" stroke="#c7eb1f" stroke-width="1.5"/>` + drawGrid(255, 3);
+        inner += drawZoneBlock(301, 3, state.ife.zonePower.Aft);
       }
     } else if (mode === 'cabinProg') {
       const b = state.cabinProgBoundaries;
-      const lines = [
-        { y: 52, lbl: 'SR 1' },
-        { y: 68, lbl: `SR ${b[0].topSr}` },
-        { y: 88, lbl: `SR ${b[0].botSr}` },
-        { y: 120, lbl: `SR ${b[1].topSr}` },
-        { y: 145, lbl: `SR ${b[1].botSr}` },
-        { y: 175, lbl: `SR ${b[2].topSr}` },
-        { y: 205, lbl: `SR ${b[2].botSr}` },
-        { y: 300, lbl: 'SR 76' },
-      ];
-      inner = `<rect x="74" y="46" width="32" height="260" fill="#d9ecff" stroke="#1b438c" stroke-width="1"/>` +
-        lines.map((l) => `<line x1="74" y1="${l.y}" x2="106" y2="${l.y}" stroke="#1b438c" stroke-width="0.9"/><text x="90" y="${l.y + 9}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">${l.lbl}</text>`).join('');
+      const selY = [78, 134, 174][state.cabinProgSelected] || 78;
+      inner =
+        subtleDoors +
+        `
+        <rect x="81" y="60" width="22" height="314" fill="#d8ecff" stroke="#183f84" stroke-width="0.9"/>
+        <text x="92" y="71" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR 1</text>
+        <line x1="81" y1="77" x2="103" y2="77" stroke="#183f84" stroke-width="0.8"/>
+        <text x="92" y="92" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[0].topSr}</text>
+        <line x1="81" y1="97" x2="103" y2="97" stroke="#183f84" stroke-width="0.8"/>
+        <text x="92" y="106" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[0].botSr}</text>
+        <text x="92" y="149" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[1].topSr}</text>
+        <line x1="81" y1="154" x2="103" y2="154" stroke="#183f84" stroke-width="0.8"/>
+        <text x="92" y="164" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[1].botSr}</text>
+        <text x="92" y="182" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[2].topSr}</text>
+        <line x1="81" y1="187" x2="103" y2="187" stroke="#183f84" stroke-width="0.8"/>
+        <text x="92" y="197" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[2].botSr}</text>
+        <text x="92" y="368" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR 76</text>
+        <rect x="75" y="${selY}" width="34" height="38" fill="none" stroke="#e4fb72" stroke-width="1.3"/>
+      `;
     } else if (mode === 'videoCam') {
-      inner = `
-        <rect x="85" y="34" width="10" height="10" fill="#c7eb1f" stroke="#102552" stroke-width="1"/>
-        <text x="64" y="42" font-size="9" font-weight="700" fill="#e2eeff">Ckpt</text>
+      inner =
+        subtleDoors +
+        `
+        <rect x="88" y="38" width="8" height="9" fill="none" stroke="#c7eb1f" stroke-width="1.3"/>
+        <text x="52" y="47" font-size="9.5" font-weight="700" fill="#e8f2ff">Ckpt</text>
       `;
     }
 
+    const vb =
+      mode === 'doors' || mode === 'videoCam'
+        ? '0 0 184 440'
+        : mode === 'water' || mode === 'tempRooms' || mode === 'tempEntries'
+        ? '12 0 160 440'
+        : '32 0 120 440';
     return `
-      <svg viewBox="0 0 180 424" class="fuselage-svg" aria-hidden="true">
+      <svg viewBox="${vb}" class="fuselage-svg" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         <defs>
-          <linearGradient id="a350FuseGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1c4496" stop-opacity="0.72"/>
-            <stop offset="55%" stop-color="#2b61c2" stop-opacity="0.78"/>
-            <stop offset="100%" stop-color="#4884e6" stop-opacity="0.82"/>
+          <linearGradient id="${uid}_body" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#112b64" stop-opacity="0.72"/>
+            <stop offset="45%" stop-color="#1e499e" stop-opacity="0.76"/>
+            <stop offset="100%" stop-color="#356ecf" stop-opacity="0.84"/>
+          </linearGradient>
+          <linearGradient id="${uid}_wl" x1="1" y1="0" x2="0" y2="0">
+            <stop offset="0%" stop-color="#1d469a" stop-opacity="0.78"/>
+            <stop offset="72%" stop-color="#2a5ec0" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#356ecf" stop-opacity="0.02"/>
+          </linearGradient>
+          <linearGradient id="${uid}_wr" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1d469a" stop-opacity="0.78"/>
+            <stop offset="72%" stop-color="#2a5ec0" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#356ecf" stop-opacity="0.02"/>
           </linearGradient>
         </defs>
-        <path d="${bodyPath}" fill="url(#a350FuseGrad)" stroke="rgba(165, 208, 255, 0.45)" stroke-width="1.2"/>
+        <path d="${wingLeftPath}" fill="url(#${uid}_wl)"/>
+        <path d="${wingRightPath}" fill="url(#${uid}_wr)"/>
+        <path d="${fuselageBodyPath}" fill="url(#${uid}_body)" stroke="rgba(148, 195, 255, 0.25)" stroke-width="0.8"/>
         ${inner}
       </svg>
     `;
@@ -760,9 +933,14 @@
     `;
   }
 
+  function chevronSvg(dir) {
+    const pts1 = dir === 'up' ? '4,11 12,5 20,11 20,14.5 12,8.5 4,14.5' : '4,5.5 12,11.5 20,5.5 20,9 12,15 4,9';
+    const pts2 = dir === 'up' ? '4,17.5 12,11.5 20,17.5 20,21 12,15 4,21' : '4,12 12,18 20,12 20,15.5 12,21.5 4,15.5';
+    return `<svg viewBox="0 0 24 24" class="dock-chevron-svg" aria-hidden="true"><polygon points="${pts1}"/><polygon points="${pts2}"/></svg>`;
+  }
+
   function renderDock() {
     const items = getActiveDockItems();
-    const colsCls = items.length === 8 ? '' : items.length === 6 ? 'cols-6' : 'cols-4';
     const currentId = state.hardwareMode === 'menu' ? state.menuPage : state.page;
 
     const btns = items
@@ -790,17 +968,15 @@
           <div class="dock-drawer-row">
             <div class="dock-brand-label">CIDS</div>
             <div class="dock-drawer-grid">${renderRowBtns(DOCK_ROW1)}</div>
-            <div style="width:6.2cqw;"></div>
           </div>
           <div class="dock-drawer-row">
             <div class="dock-brand-label">CIDS</div>
             <div class="dock-drawer-grid">${renderRowBtns(DOCK_ROW2)}</div>
-            <div style="width:6.2cqw;"></div>
           </div>
           <div class="dock-drawer-row">
             <div class="dock-brand-label">CIDS Configuration</div>
             <div class="dock-drawer-grid">${renderRowBtns(cfgItems)}</div>
-            <button class="a350-btn dock-expand-btn" data-action="toggle-dock" type="button" aria-label="Collapse">⌄⌄</button>
+            <button class="a350-btn no-notch dock-expand-btn" data-action="toggle-dock" type="button" aria-label="Collapse">${chevronSvg('down')}</button>
           </div>
         </div>
       `;
@@ -814,7 +990,7 @@
       return `
         <div class="cids-dock-bar">
           <div class="dock-brand-label"></div>
-          <div class="dock-buttons-row cols-4">${menuBtns}</div>
+          <div class="dock-buttons-row">${menuBtns}</div>
         </div>
       `;
     }
@@ -822,63 +998,69 @@
     return `
       <div class="cids-dock-bar">
         <div class="dock-brand-label">${getDockBrandText()}</div>
-        <div class="dock-buttons-row ${colsCls}">${btns}</div>
-        <button class="a350-btn dock-expand-btn" data-action="toggle-dock" type="button" aria-label="Expand">⌃⌃</button>
+        <div class="dock-buttons-row">${btns}</div>
+        <button class="a350-btn no-notch dock-expand-btn" data-action="toggle-dock" type="button" aria-label="Expand">${chevronSvg('up')}</button>
         ${drawerHtml}
       </div>
     `;
   }
 
-  function wrapPage(title, tabsHtml, sidebarExtra, bodyHtml, hasActiveTab = true) {
+  function wrapPage(title, tabsHtml, sidebarExtra, bodyHtml, hasActiveTab = true, bodyCls = '', headerExtraHtml = '', shellOverlayHtml = '') {
     return `
       <div class="cids-shell">
         <div class="cids-main-row">
           ${renderSidebar(sidebarExtra)}
           <div class="cids-workspace">
             <div class="cids-header-row">
-              <div class="cids-page-title">${escapeHtml(title)}</div>
+              <div style="display:flex;flex-direction:column;min-width:0;">
+                <div class="cids-page-title">${escapeHtml(title)}</div>
+                ${headerExtraHtml}
+              </div>
               ${tabsHtml ? `<div class="cids-tabs">${tabsHtml}</div>` : ''}
             </div>
-            <div class="cids-tab-line ${hasActiveTab ? '' : 'subtle'}"></div>
-            <div class="cids-body">${bodyHtml}</div>
+            ${hasActiveTab ? '<div class="cids-tab-line"></div>' : ''}
+            <div class="cids-body ${bodyCls}">${bodyHtml}</div>
           </div>
         </div>
+        ${shellOverlayHtml}
         ${renderDock()}
       </div>
     `;
   }
 
-  // ==================== 各页面渲染 ====================
+  // ==================== 各页面渲染 (1:1 对齐实拍比例) ====================
   function renderStatusPage() {
     const sb = `
-      <div class="sb-section-title">Aircraft-wide Adjustment</div>
-      <div class="sb-sub-label">Cabin Ready</div>
-      <div style="display:flex;justify-content:flex-end;">
-        <button class="a350-btn a350-square-btn" disabled type="button">Cabin<br/>Ready</button>
+      <div class="sb-band-head">Aircraft-wide Adjustment</div>
+      <div class="sb-band">
+        <div class="sb-band-subhead">Cabin Ready</div>
+        <div class="sb-band-body" style="align-items:flex-end;">
+          <button class="a350-btn sq-btn" disabled type="button">Cabin<br/>Ready</button>
+        </div>
       </div>
     `;
     const cols = [
-      { title: 'Lights', mode: 'statusLights' },
-      { title: 'Temp', mode: 'statusTemp' },
-      { title: 'Doors/\nSlides', mode: 'statusDoors' },
-      { title: 'Water\nWaste', mode: 'statusWater' },
-      { title: 'Smoke\nDetect', mode: 'statusSmoke' },
+      { title: 'Lights', mode: 'statusLights', page: 'lights' },
+      { title: 'Temp', mode: 'statusTemp', page: 'temp' },
+      { title: 'Doors/\nSlides', mode: 'statusDoors', page: 'doors' },
+      { title: 'Water\nWaste', mode: 'statusWater', page: 'water' },
+      { title: 'Smoke\nDetect', mode: 'statusSmoke', page: 'smoke' },
     ];
     const body = `
       <div class="status-five-cols">
         ${cols
           .map(
             (c) => `
-          <div class="status-col">
+          <button class="status-col status-col-btn" data-nav="${c.page}" type="button" aria-label="${escapeHtml(c.title.replace('\n', ' '))}">
             <div class="status-col-title">${escapeHtml(c.title).replace('\n', '<br/>')}</div>
             <div class="status-col-svg-wrap">${buildFuselageSvg(c.mode)}</div>
-          </div>
+          </button>
         `
           )
           .join('')}
       </div>
     `;
-    return wrapPage('Cabin Status', '', sb, body, false);
+    return wrapPage('Cabin Status', '', sb, body, false, 'status-body');
   }
 
   function renderLightsPage() {
@@ -888,18 +1070,26 @@
       .join('');
 
     const sb = `
-      <div class="sb-section-title">Aircraft-wide Adjustment</div>
-      <div class="sb-sub-label">General Lights</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55cqw;">
-        <button class="a350-btn ${L.nightMode ? 'active' : ''}" style="height:6.5cqh;" data-lights-general="night" type="button">Night<br/>Mode</button>
-        <button class="a350-btn ${L.mainOn ? 'active' : ''}" style="height:6.5cqh;" data-lights-general="main" type="button">Main<br/>On</button>
-        <button class="a350-btn ${!L.rlOn ? '' : ''}" style="height:6.5cqh;" data-lights-general="rloff" type="button">R/L<br/>OFF</button>
-        <button class="a350-btn ${L.rlOn ? 'active' : ''}" style="height:6.5cqh;" data-lights-general="rlon" type="button">R/L<br/>ON</button>
+      <div class="sb-band-head">Aircraft-wide Adjustment</div>
+      <div class="sb-band">
+        <div class="sb-band-subhead">General Lights</div>
+        <div class="sb-band-body" style="padding:0.85cqh 0.6cqw 1.1cqh;">
+          <div style="display:grid;grid-template-columns:repeat(3, 5.25cqw);justify-content:space-between;gap:0.75cqh 0.45cqw;">
+            <div></div>
+            <button class="a350-btn sq-btn-sm ${L.nightMode ? 'active' : ''}" style="width:5.25cqw;height:6.9cqh;" data-lights-general="night" type="button">Night<br/>Mode</button>
+            <button class="a350-btn sq-btn-sm ${L.mainOn ? 'active' : ''}" style="width:5.25cqw;height:6.9cqh;" data-lights-general="main" type="button">Main<br/>On</button>
+            <button class="a350-btn sq-btn-sm" style="width:5.25cqw;height:6.9cqh;" data-lights-general="rloff" type="button">R/L<br/>OFF</button>
+            <button class="a350-btn sq-btn-sm ${L.rlOn ? 'active' : ''}" style="width:5.25cqw;height:6.9cqh;" data-lights-general="rlon" type="button">R/L<br/>ON</button>
+            <div></div>
+          </div>
+        </div>
       </div>
-      <div class="sb-sub-label" style="margin-top:0.8cqh;">Entire Scenario</div>
-      <div style="display:flex;align-items:center;gap:0.5cqw;">
-        <div style="flex:1;background:#d8e6f8;color:#0f172a;padding:0.5cqh 0.6cqw;font-size:1.18cqw;font-weight:700;border-radius:0.25cqw;">${escapeHtml(L.entireScenario)}</div>
-        <button class="a350-btn" style="height:5.2cqh;" data-action="open-entire-scenario" type="button">Select</button>
+      <div class="sb-band" style="margin-top:0.9cqh;">
+        <div class="sb-band-subhead">Entire Scenario</div>
+        <div class="sb-band-body" style="flex-direction:row;align-items:flex-end;gap:0.55cqw;">
+          <div style="flex:1;height:3.6cqh;background:#d6e6f8;color:#0f172a;padding:0 0.55cqw;font-size:1.05cqw;font-weight:700;display:flex;align-items:center;">${escapeHtml(L.entireScenario)}</div>
+          <button class="a350-btn sq-btn-sm no-notch" style="width:5.25cqw;height:6.9cqh;" data-action="open-entire-scenario" type="button">Select</button>
+        </div>
       </div>
     `;
 
@@ -908,37 +1098,45 @@
 
     if (L.tab === 'Entries') {
       middleList = `
-        <div class="a350-panel" style="flex:1;">
+        <div class="a350-panel" style="width:39.5%;height:73.5cqh;align-self:flex-start;">
           <div class="a350-panel-head">Entries</div>
           <div class="a350-panel-body">
-            ${['Entry 1', 'Entry 4']
-              .map((name) => {
-                const d = L.entries[name];
-                const act = L.selectedEntry === name ? 'active' : '';
-                return `<button class="a350-btn list-item-btn ${act}" data-select-entry="${name}" type="button">
-                  <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${d.mode}</span></div>
-                  <span>${d.pct}%</span>
-                </button>`;
-              })
-              .join('')}
+            <div class="scroll-list-wrap">
+              <div class="scroll-list-items">
+                ${['Entry 1', 'Entry 4']
+                  .map((name) => {
+                    const d = L.entries[name];
+                    const act = L.selectedEntry === name ? 'active' : '';
+                    return `<button class="a350-btn list-item-btn ${act}" data-select-entry="${name}" type="button">
+                      <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${d.mode}</span></div>
+                      <div class="list-item-right"><span>${d.pct}%</span><span class="light-swatch" style="background:${d.pct >= 90 ? '#ffef35' : d.pct >= 50 ? '#ece892' : '#d6d4aa'};"></span></div>
+                    </button>`;
+                  })
+                  .join('')}
+              </div>
+              ${renderScrollRail()}
+            </div>
           </div>
         </div>
       `;
       const cur = L.entries[L.selectedEntry];
       rightPanel = `
-        <div class="a350-panel" style="flex:1.15;">
+        <div class="a350-panel" style="width:36%;align-self:flex-start;">
           <div class="a350-panel-head">Local Adjustment</div>
-          <div class="a350-panel-body" style="justify-content:center;">
-            <div style="display:flex;align-items:center;justify-content:space-around;">
-              <div style="display:flex;flex-direction:column;gap:0.9cqh;">
-                ${['Bright', 'Medium Dim', 'Low Dim']
-                  .map((m) => `<button class="a350-btn ${cur.mode === m ? 'active' : ''}" style="width:10.5cqw;height:6.5cqh;" data-entry-mode="${m}" type="button">${m}</button>`)
+          <div class="a350-panel-body" style="padding:1.4cqh 1.4cqw 2.0cqh;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;padding-right:2.6cqw;">
+              <div style="display:flex;flex-direction:column;gap:1.2cqh;">
+                ${['Bright', 'Medium\nDim', 'Low\nDim']
+                  .map((m) => {
+                    const key = m.replace('\n', ' ');
+                    return `<button class="a350-btn sq-btn ${cur.mode === key ? 'active' : ''}" data-entry-mode="${key}" type="button">${m.replace('\n', '<br/>')}</button>`;
+                  })
                   .join('')}
               </div>
-              <div class="v-gauge-group">
-                <div class="v-gauge-track">
-                  <div class="v-gauge-fill yellow" style="height:${cur.pct}%;"></div>
-                  <div class="v-gauge-val">${cur.pct} %</div>
+              <div class="entry-vbar-wrap">
+                <div style="font-size:1.08cqw;font-weight:700;color:#e8f2ff;">${cur.pct} %</div>
+                <div class="entry-vbar-track">
+                  <div class="entry-vbar-fill" style="height:${cur.pct}%;"></div>
                 </div>
               </div>
             </div>
@@ -947,104 +1145,112 @@
       `;
     } else if (L.tab === 'Zones') {
       middleList = `
-        <div class="a350-panel" style="flex:1;">
+        <div class="a350-panel" style="width:39.5%;height:73.5cqh;align-self:flex-start;">
           <div class="a350-panel-head">Zones</div>
           <div class="a350-panel-body">
-            ${Object.keys(L.zones)
-              .map((name) => {
-                const z = L.zones[name];
-                const act = L.selectedZone === name ? 'active' : '';
-                return `<button class="a350-btn list-item-btn ${act}" data-select-zone="${name}" type="button">
-                  <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${z.scenario}</span></div>
-                  <span>End</span>
-                </button>`;
-              })
-              .join('')}
+            <div class="scroll-list-wrap">
+              <div class="scroll-list-items">
+                ${Object.keys(L.zones)
+                  .map((name) => {
+                    const z = L.zones[name];
+                    const act = L.selectedZone === name ? 'active' : '';
+                    return `<button class="a350-btn list-item-btn ${act}" data-select-zone="${name}" type="button">
+                      <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${z.scenario}</span></div>
+                      <div class="list-item-right top-align"><span>End</span></div>
+                    </button>`;
+                  })
+                  .join('')}
+              </div>
+              ${renderScrollRail()}
+            </div>
           </div>
         </div>
       `;
       const cur = L.zones[L.selectedZone];
       rightPanel = `
-        <div class="a350-panel" style="flex:1.15;">
+        <div class="a350-panel" style="width:36%;align-self:flex-start;">
           <div class="a350-panel-head">Local Adjustment</div>
-          <div class="a350-panel-body">
-            <div style="display:flex;align-items:center;gap:0.6cqw;">
-              <div style="flex:1;background:#d8e6f8;color:#0f172a;padding:0.45cqh 0.6cqw;font-size:1.18cqw;font-weight:700;border-radius:0.25cqw;">None</div>
-              <button class="a350-btn" style="height:5cqh;" data-action="open-local-scenario" type="button">Select</button>
+          <div class="a350-panel-body" style="gap:0.95cqh;padding:1.0cqh 1.0cqw 1.4cqh;">
+            <div style="display:flex;align-items:flex-end;gap:0.8cqw;">
+              <div style="flex:1;height:3.5cqh;background:#d6e6f8;color:#0f172a;padding:0 0.55cqw;font-size:1.05cqw;font-weight:700;display:flex;align-items:center;">None</div>
+              <button class="a350-btn sq-btn no-notch" data-action="open-local-scenario" type="button">Select</button>
+              <div style="width:4.2cqw;"></div>
             </div>
-            <div style="font-size:1.15cqw;font-weight:600;color:#e2eeff;">Entire Scenario: ${escapeHtml(L.entireScenario)}</div>
-            <div style="height:1.1cqh;background:#fff;border-radius:0.2cqw;"></div>
-            <div style="display:flex;justify-content:space-between;font-size:1.05cqw;color:#dbeafe;"><span>00:10</span><span>00:10</span></div>
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.45cqw;">
-              <button class="a350-btn" disabled type="button">Hold</button>
-              <button class="a350-btn" disabled type="button">Recov</button>
-              <button class="a350-btn" disabled type="button">Skip<br/>to End</button>
-              <button class="a350-btn" disabled type="button">Repeat</button>
+            <div>
+              <div style="font-size:1.05cqw;font-weight:600;color:#e6f0ff;margin-bottom:0.45cqh;">Entire Scenario: ${escapeHtml(L.entireScenario)}</div>
+              <div style="height:0.9cqh;background:#e6f0ff;border-radius:0.1cqw;"></div>
+              <div style="display:flex;justify-content:space-between;font-size:0.95cqw;color:#dbeafe;margin-top:0.35cqh;"><span>00:10</span><span>00:10</span></div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-around;margin-top:auto;">
-              <div style="display:flex;flex-direction:column;gap:0.9cqh;">
-                <button class="a350-btn" style="width:7.2cqw;height:6cqh;" data-zone-bright="100" type="button">Bright</button>
-                <button class="a350-btn" style="width:7.2cqw;height:6cqh;" data-zone-bright="0" type="button">Off</button>
+            <div style="display:grid;grid-template-columns:repeat(4, 5.35cqw);justify-content:space-between;gap:0.5cqw;">
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Hold</button>
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Recov</button>
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Skip<br/>to End</button>
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Repeat</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.6cqh;">
+              <div style="display:flex;flex-direction:column;gap:0.85cqh;">
+                <button class="a350-btn sq-btn" data-zone-bright="100" type="button">Bright</button>
+                <button class="a350-btn sq-btn" data-zone-bright="0" type="button">Off</button>
               </div>
-              <div class="v-gauge-group">
-                <div class="v-gauge-track">
-                  <div class="v-gauge-fill" style="height:${cur.pct}%;"></div>
-                  <div class="v-gauge-val">${cur.pct} %</div>
-                </div>
-                <div class="v-gauge-btns">
-                  <button class="a350-btn a350-arrow-btn" data-zone-step="5" type="button">+</button>
-                  <button class="a350-btn a350-arrow-btn" data-zone-step="-5" type="button">-</button>
-                </div>
-              </div>
+              ${renderGaugeBox(`${cur.pct} %`, cur.pct, '', 'data-zone-step="5"', 'data-zone-step="-5"')}
             </div>
           </div>
         </div>
       `;
     } else {
       middleList = `
-        <div class="a350-panel" style="flex:1;">
+        <div class="a350-panel" style="width:39.5%;height:73.5cqh;align-self:flex-start;">
           <div class="a350-panel-head">Rooms</div>
           <div class="a350-panel-body">
-            ${Object.keys(L.rooms)
-              .map((name) => {
-                const r = L.rooms[name];
-                const act = L.selectedRoom === name ? 'active' : '';
-                return `<button class="a350-btn list-item-btn ${act}" data-select-room="${name}" type="button">
-                  <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${r.scenario}</span></div>
-                  <span>${name === 'Door 2 Bar Area' ? 'End' : r.pct + '%'}</span>
-                </button>`;
-              })
-              .join('')}
+            <div class="scroll-list-wrap">
+              <div class="scroll-list-items">
+                ${Object.keys(L.rooms)
+                  .map((name) => {
+                    const r = L.rooms[name];
+                    const act = L.selectedRoom === name ? 'active' : '';
+                    const rightContent =
+                      name === 'Door 2 Bar Area'
+                        ? '<div class="list-item-right top-align"><span>End</span></div>'
+                        : `<div class="list-item-right"><span>${r.pct}%</span><span class="light-swatch" style="background:#f5f2d0;"></span></div>`;
+                    return `<button class="a350-btn list-item-btn ${act}" data-select-room="${name}" type="button">
+                      <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${r.scenario}</span></div>
+                      ${rightContent}
+                    </button>`;
+                  })
+                  .join('')}
+              </div>
+              ${renderScrollRail()}
+            </div>
           </div>
         </div>
       `;
       const cur = L.rooms[L.selectedRoom];
       rightPanel = `
-        <div class="a350-panel" style="flex:1.15;">
+        <div class="a350-panel" style="width:36%;align-self:flex-start;">
           <div class="a350-panel-head">Local Adjustment</div>
-          <div class="a350-panel-body">
-            <div style="display:flex;align-items:center;gap:0.6cqw;">
-              <div style="flex:1;background:#d8e6f8;color:#0f172a;padding:0.45cqh 0.6cqw;font-size:1.18cqw;font-weight:700;border-radius:0.25cqw;">None</div>
-              <button class="a350-btn" style="height:5cqh;" data-action="open-local-scenario" type="button">Select</button>
+          <div class="a350-panel-body" style="gap:0.95cqh;padding:1.0cqh 1.0cqw 1.4cqh;">
+            <div style="display:flex;align-items:flex-end;gap:0.8cqw;">
+              <div style="flex:1;height:3.5cqh;background:#d6e6f8;color:#0f172a;padding:0 0.55cqw;font-size:1.05cqw;font-weight:700;display:flex;align-items:center;">None</div>
+              <button class="a350-btn sq-btn no-notch" data-action="open-local-scenario" type="button">Select</button>
+              <div style="width:4.2cqw;"></div>
             </div>
-            <div style="font-size:1.15cqw;font-weight:600;color:#e2eeff;">Entire Scenario: ${escapeHtml(L.entireScenario)}</div>
-            <div style="height:1.1cqh;background:#fff;border-radius:0.2cqw;"></div>
-            <div style="display:flex;justify-content:space-between;font-size:1.05cqw;color:#dbeafe;"><span>00:10</span><span>00:10</span></div>
-            <div style="display:flex;align-items:center;justify-content:space-around;margin-top:auto;">
-              <div style="display:flex;flex-direction:column;gap:0.9cqh;">
-                <button class="a350-btn" style="width:7.2cqw;height:6cqh;" data-room-bright="100" type="button">Bright</button>
-                <button class="a350-btn" style="width:7.2cqw;height:6cqh;" data-room-bright="0" type="button">Off</button>
+            <div>
+              <div style="font-size:1.05cqw;font-weight:600;color:#e6f0ff;margin-bottom:0.45cqh;">Entire Scenario: ${escapeHtml(L.entireScenario)}</div>
+              <div style="height:0.9cqh;background:#e6f0ff;border-radius:0.1cqw;"></div>
+              <div style="display:flex;justify-content:space-between;font-size:0.95cqw;color:#dbeafe;margin-top:0.35cqh;"><span>00:10</span><span>00:10</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4, 5.35cqw);justify-content:space-between;gap:0.5cqw;">
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Hold</button>
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Recov</button>
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Skip<br/>to End</button>
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Repeat</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.6cqh;">
+              <div style="display:flex;flex-direction:column;gap:0.85cqh;">
+                <button class="a350-btn sq-btn" data-room-bright="100" type="button">Bright</button>
+                <button class="a350-btn sq-btn" data-room-bright="0" type="button">Off</button>
               </div>
-              <div class="v-gauge-group">
-                <div class="v-gauge-track">
-                  <div class="v-gauge-fill" style="height:${cur.pct}%;"></div>
-                  <div class="v-gauge-val">${cur.pct} %</div>
-                </div>
-                <div class="v-gauge-btns">
-                  <button class="a350-btn a350-arrow-btn" data-room-step="5" type="button">+</button>
-                  <button class="a350-btn a350-arrow-btn" data-room-step="-5" type="button">-</button>
-                </div>
-              </div>
+              ${renderGaugeBox(`${cur.pct} %`, cur.pct, '', 'data-room-step="5"', 'data-room-step="-5"')}
             </div>
           </div>
         </div>
@@ -1052,11 +1258,11 @@
     }
 
     const body = `
-      <div style="width:20%;display:flex;justify-content:center;min-height:0;">${buildFuselageSvg('lights')}</div>
+      <div class="fuselage-col" style="width:19.5%;">${buildFuselageSvg('lights')}</div>
       ${middleList}
       ${rightPanel}
     `;
-    return wrapPage('Lighting', tabs, sb, body);
+    return wrapPage('Lighting', tabs, sb, body, true, 'full-bleed-bottom');
   }
 
   function renderTempPage() {
@@ -1073,12 +1279,16 @@
       <div class="sb-dropdown-wrap">
         <div class="sb-dropdown-btn">
           <div class="sb-dropdown-label">${escapeHtml(T.subpage).replace(' ', '<br/>')}</div>
-          <button class="a350-btn a350-arrow-btn" data-action="toggle-temp-dd" type="button">${T.dropdownOpen ? '⌃⌃' : '⌄⌄'}</button>
+          <button class="a350-btn sq-btn-sm no-notch" style="width:5.2cqw;height:6.6cqh;" data-action="toggle-temp-dd" type="button">${chevronSvg(T.dropdownOpen ? 'up' : 'down')}</button>
         </div>
         ${T.dropdownOpen ? `
           <div class="sb-dropdown-menu">
-            <button class="a350-btn ${isSel ? 'active' : ''}" data-temp-subpage="Temperature Selection" type="button">Temperature Selection</button>
-            <button class="a350-btn ${!isSel ? 'active' : ''}" data-temp-subpage="Heater Control" type="button">Heater Control</button>
+            <div class="sb-dropdown-btn">
+              <div class="sb-dropdown-label">${escapeHtml(T.subpage).replace(' ', '<br/>')}</div>
+              <button class="a350-btn sq-btn-sm no-notch" style="width:5.0cqw;height:6.4cqh;" data-action="toggle-temp-dd" type="button">${chevronSvg('up')}</button>
+            </div>
+            <button class="a350-btn ${isSel ? 'active' : ''}" style="height:7.0cqh;align-items:flex-start;padding-left:0.7cqw;" data-temp-subpage="Temperature Selection" type="button">Temperature<br/>Selection</button>
+            <button class="a350-btn ${!isSel ? 'active' : ''}" style="height:7.0cqh;align-items:flex-start;padding-left:0.7cqw;" data-temp-subpage="Heater Control" type="button">Heater<br/>Control</button>
           </div>
         ` : ''}
       </div>
@@ -1086,93 +1296,102 @@
 
     const sbExtra = isSel
       ? `${sbDropdown}
-         <div class="sb-section-title">Aircraft-wide Adjustment</div>
-         <div class="sb-sub-label">All Zones</div>
-         <div style="font-size:1.12cqw;color:#fff;font-weight:600;">Reset value: 22.0 °C</div>
-         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.7cqh;">
-           <button class="a350-btn a350-square-btn" data-action="temp-reset-all" type="button">Reset</button>
-           <button class="a350-btn a350-square-btn" disabled type="button">Adjust</button>
+         <div class="sb-band-head">Aircraft-wide Adjustment</div>
+         <div class="sb-band">
+           <div class="sb-band-subhead">All Zones</div>
+           <div class="sb-band-body" style="flex-direction:row;align-items:flex-start;justify-content:space-between;gap:0.4cqw;">
+             <div style="font-size:1.02cqw;color:#fff;font-weight:700;padding-top:2.2cqh;">Reset value: 22.0 °C</div>
+             <div style="display:flex;flex-direction:column;gap:0.85cqh;">
+               <button class="a350-btn sq-btn-sm no-notch" style="width:5.25cqw;height:6.9cqh;" data-action="temp-reset-all" type="button">Reset</button>
+               <button class="a350-btn sq-btn-sm no-notch" style="width:5.25cqw;height:6.9cqh;" disabled type="button">Adjust</button>
+             </div>
+           </div>
          </div>`
       : `${sbDropdown}
-         <div class="sb-section-title">Aircraft-wide Adjustment</div>
-         <div class="sb-sub-label">Heated Air Outlets</div>
-         <div style="display:flex;justify-content:flex-end;">
-           <button class="a350-btn a350-square-btn" data-action="heater-reset-sys" type="button">Reset<br/>System</button>
+         <div class="sb-band-head">Aircraft-wide Adjustment</div>
+         <div class="sb-band">
+           <div class="sb-band-subhead">Heated Air Outlets</div>
+           <div class="sb-band-body" style="align-items:flex-end;">
+             <button class="a350-btn sq-btn-sm no-notch" style="width:5.25cqw;height:6.9cqh;" data-action="heater-reset-sys" type="button">Reset<br/>System</button>
+           </div>
          </div>`;
+
+    const renderTempScale = (val, minT, maxT, stepAttr) => {
+      const pct = Math.max(0, Math.min(100, ((val - minT) / (maxT - minT)) * 100));
+      return `
+        <div class="temp-scale-wrap">
+          <div class="temp-scale-bar">
+            <span class="temp-scale-top-lbl">${maxT.toFixed(1)} °C</span>
+            <div class="temp-tick-line major"></div>
+            <div class="temp-tick-line"></div>
+            <div class="temp-tick-line major"></div>
+            <div class="temp-tick-line"></div>
+            <div class="temp-tick-line major"></div>
+            <div class="temp-current-box" style="bottom:${pct}%;">${val.toFixed(1)} °C</div>
+            <span class="temp-scale-bot-lbl">${minT.toFixed(1)} °C</span>
+          </div>
+          <div class="v-gauge-btns">
+            <button class="a350-btn a350-arrow-btn no-notch" ${stepAttr}="0.5" type="button">+</button>
+            <button class="a350-btn a350-arrow-btn no-notch" ${stepAttr}="-0.5" type="button">−</button>
+          </div>
+        </div>
+      `;
+    };
 
     let body = '';
     if (isSel) {
       if (T.tab === 'Zones') {
         const cur = T.zones[T.selectedZone];
-        const pct = ((cur.temp - 18) / (30 - 18)) * 100;
         body = `
-          <div style="width:20%;display:flex;justify-content:center;min-height:0;">${buildFuselageSvg('tempZones')}</div>
-          <div class="a350-panel" style="flex:1.1;">
+          <div class="fuselage-col" style="width:19.5%;">${buildFuselageSvg('tempZones')}</div>
+          <div class="a350-panel" style="width:24.5%;align-self:flex-start;">
             <div class="a350-panel-head">Zones</div>
-            <div class="a350-panel-body" style="gap:0.45cqh;">
+            <div class="a350-panel-body" style="gap:0.6cqh;padding:0.7cqh 0.65cqw;">
               ${T.zones
-                .map((z, idx) => `<button class="a350-btn list-item-btn ${T.selectedZone === idx ? 'active' : ''}" style="min-height:5.3cqh;" data-temp-zone="${idx}" type="button">
-                  <span>${z.name}</span><span>${z.temp.toFixed(1)} °C</span>
+                .map((z, idx) => `<button class="a350-btn list-item-btn ${T.selectedZone === idx ? 'active' : ''}" style="height:6.9cqh;" data-temp-zone="${idx}" type="button">
+                  <div class="list-item-col" style="justify-content:flex-start;padding-top:0.2cqh;"><span>${z.name}</span></div>
+                  <div class="list-item-right bot-align"><span>${z.temp.toFixed(1)} °C</span></div>
                 </button>`)
                 .join('')}
             </div>
           </div>
-          <div class="a350-panel" style="flex:1;">
+          <div class="a350-panel" style="width:25.5%;align-self:flex-start;">
             <div class="a350-panel-head">Temperature Adjustment</div>
-            <div class="a350-panel-body" style="justify-content:center;align-items:center;">
-              <div class="temp-scale-wrap">
-                <div class="temp-scale-bar">
-                  <div class="temp-scale-tick">30.0 °C</div>
-                  <div class="temp-current-box" style="bottom:${pct}%;">${cur.temp.toFixed(1)} °C</div>
-                  <div class="temp-scale-tick">18.0 °C</div>
-                </div>
-                <div class="v-gauge-btns">
-                  <button class="a350-btn a350-arrow-btn" data-temp-step="0.5" type="button">+</button>
-                  <button class="a350-btn a350-arrow-btn" data-temp-step="-0.5" type="button">-</button>
-                </div>
-              </div>
+            <div class="a350-panel-body" style="padding:1.4cqh 1.0cqw;">
+              ${renderTempScale(cur.temp, 18, 30, 'data-temp-step')}
             </div>
           </div>
         `;
       } else if (T.tab === 'Rooms') {
         const cur = T.rooms.find((r) => r.name === T.selectedRoom) || T.rooms[1];
-        const minT = 15;
-        const pct = Math.max(0, Math.min(100, ((cur.temp - minT) / (30 - minT)) * 100));
         body = `
-          <div style="width:22%;display:flex;justify-content:center;min-height:0;">${buildFuselageSvg('tempRooms')}</div>
-          <div class="a350-panel" style="flex:1;">
-            <div class="a350-panel-head">Rooms</div>
-            <div class="a350-panel-body">
-              ${T.rooms
-                .map((r) => `<button class="a350-btn list-item-btn ${T.selectedRoom === r.name ? 'active' : ''}" data-temp-room="${r.name}" type="button">
-                  <span>${r.name}</span><span>${r.name === 'Aft Galley' ? r.temp : r.temp.toFixed(1) + ' °C'}</span>
-                </button>`)
-                .join('')}
-            </div>
-          </div>
-          <div style="flex:1.1;display:flex;flex-direction:column;gap:0.9cqh;min-height:0;">
-            <div class="a350-panel" style="flex:1.2;">
-              <div class="a350-panel-head">Temperature Adjustment</div>
-              <div class="a350-panel-body" style="justify-content:center;align-items:center;">
-                <div class="temp-scale-wrap">
-                  <div class="temp-scale-bar">
-                    <div class="temp-scale-tick">30.0 °C</div>
-                    <div class="temp-current-box" style="bottom:${pct}%;">${cur.temp.toFixed(1)} °C</div>
-                    <div class="temp-scale-tick">15.0 °C</div>
-                  </div>
-                  <div class="v-gauge-btns">
-                    <button class="a350-btn a350-arrow-btn" data-temp-room-step="0.5" type="button">+</button>
-                    <button class="a350-btn a350-arrow-btn" data-temp-room-step="-0.5" type="button">-</button>
+          <div class="fuselage-col" style="width:25%;">${buildFuselageSvg('tempRooms')}</div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:2.0cqh;min-height:0;padding-bottom:1.5cqh;">
+            <div style="display:flex;gap:2.2cqw;align-items:flex-start;">
+              <div class="a350-panel" style="width:45%;height:48cqh;">
+                <div class="a350-panel-head">Rooms</div>
+                <div class="a350-panel-body">
+                  <div class="scroll-list-wrap">
+                    <div class="scroll-list-items">
+                      ${T.rooms
+                        .map((r) => `<button class="a350-btn list-item-btn ${T.selectedRoom === r.name ? 'active' : ''}" data-temp-room="${r.name}" type="button">
+                          <div class="list-item-col" style="justify-content:flex-start;padding-top:0.25cqh;"><span>${r.name}</span></div>
+                          <div class="list-item-right bot-align"><span>${r.name === 'Aft Galley' ? r.temp : r.temp.toFixed(1) + ' °C'}</span></div>
+                        </button>`)
+                        .join('')}
+                    </div>
+                    ${renderScrollRail()}
                   </div>
                 </div>
               </div>
-            </div>
-            ${state.faults.heater ? `
-              <div class="summary-box" style="flex:0.8;">
-                <div class="summary-box-head">Caution Summary</div>
-                <div class="summary-box-body">HEATER FAULT IN:<br/>&nbsp;&nbsp;AIROUTLET HEATER 3</div>
+              <div class="a350-panel" style="width:34%;align-self:flex-start;">
+                <div class="a350-panel-head">Temperature Adjustment</div>
+                <div class="a350-panel-body" style="padding:1.4cqh 1.0cqw;">
+                  ${renderTempScale(cur.temp, 15, 30, 'data-temp-room-step')}
+                </div>
               </div>
-            ` : ''}
+            </div>
+            ${state.faults.heater ? renderSummaryBox('Caution Summary', 'HEATER FAULT IN:<br/>&nbsp;&nbsp;AIROUTLET HEATER 3', { style: 'width:83%;height:21.5cqh;', horizontalRail: true }) : ''}
           </div>
         `;
       } else {
@@ -1180,81 +1399,93 @@
         const start = T.entryPage * pageSize;
         const slice = T.entries.slice(start, start + pageSize);
         const maxPage = Math.ceil(T.entries.length / pageSize) - 1;
+        const cur = T.entries[T.selectedEntry] || T.entries[0];
+        const isHigh = cur.val === 'High';
         body = `
-          <div style="width:22%;display:flex;justify-content:center;min-height:0;">${buildFuselageSvg('tempEntries')}</div>
-          <div class="a350-panel" style="flex:1.15;">
-            <div class="a350-panel-head">Entries</div>
-            <div class="a350-panel-body">
-              <div class="scroll-list-wrap">
-                <div class="scroll-list-items">
-                  ${slice
-                    .map((e, i) => {
-                      const idx = start + i;
-                      return `<button class="a350-btn list-item-btn ${T.selectedEntry === idx ? 'active' : ''}" data-temp-entry="${idx}" type="button">
-                        <div class="list-item-col"><span>${e.name}</span><span class="list-item-sub">${e.status}</span></div>
-                        <span>${e.val}</span>
-                      </button>`;
-                    })
-                    .join('')}
-                </div>
-                <div class="scroll-rail">
-                  <div class="scroll-track"><div class="scroll-thumb" style="top:${(T.entryPage / Math.max(1, maxPage)) * 65}%;height:35%;"></div></div>
-                  <button class="a350-btn a350-arrow-btn" ${T.entryPage === 0 ? 'disabled' : ''} data-temp-entry-page="-1" type="button">⌃⌃</button>
-                  <button class="a350-btn a350-arrow-btn" ${T.entryPage >= maxPage ? 'disabled' : ''} data-temp-entry-page="1" type="button">⌄⌄</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div style="flex:1;display:flex;flex-direction:column;gap:0.9cqh;min-height:0;">
-            <div class="a350-panel" style="flex:1.2;">
-              <div class="a350-panel-head">Heating Level</div>
-              <div class="a350-panel-body" style="justify-content:center;align-items:center;">
-                <div style="display:flex;gap:1cqw;align-items:center;">
-                  <div style="display:flex;flex-direction:column;justify-content:space-between;height:14cqh;font-size:1.2cqw;font-weight:700;">
-                    <span>High</span><span>Low</span>
-                  </div>
-                  <div style="display:flex;flex-direction:column;gap:1cqh;">
-                    <button class="a350-btn" style="width:7cqw;height:5.8cqh;" data-action="temp-level-high" type="button">High</button>
-                    <button class="a350-btn active" style="width:7cqw;height:5.8cqh;" data-action="temp-level-low" type="button">Low</button>
+          <div class="fuselage-col" style="width:25%;">${buildFuselageSvg('tempEntries')}</div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:2.0cqh;min-height:0;padding-bottom:1.5cqh;">
+            <div style="display:flex;gap:2.2cqw;align-items:flex-start;">
+              <div class="a350-panel" style="width:45%;height:48cqh;">
+                <div class="a350-panel-head">Entries</div>
+                <div class="a350-panel-body">
+                  <div class="scroll-list-wrap">
+                    <div class="scroll-list-items">
+                      ${slice
+                        .map((e, i) => {
+                          const idx = start + i;
+                          return `<button class="a350-btn list-item-btn compact-row ${T.selectedEntry === idx ? 'active' : ''}" data-temp-entry="${idx}" type="button">
+                            <div class="list-item-col"><span>${e.name}</span><span class="list-item-sub">${e.status}</span></div>
+                            <div class="list-item-right bot-align"><span>${e.val}</span></div>
+                          </button>`;
+                        })
+                        .join('')}
+                    </div>
+                    ${renderScrollRail({
+                      upAttr: 'data-temp-entry-page="-1"',
+                      downAttr: 'data-temp-entry-page="1"',
+                      upDisabled: T.entryPage === 0,
+                      downDisabled: T.entryPage >= maxPage,
+                      showThumb: true,
+                      thumbTop: (T.entryPage / Math.max(1, maxPage)) * 62,
+                      thumbHeight: 38,
+                    })}
                   </div>
                 </div>
               </div>
-            </div>
-            ${state.faults.heater ? `
-              <div class="summary-box" style="flex:0.8;">
-                <div class="summary-box-head">Caution Summary</div>
-                <div class="summary-box-body">HEATER FAULT IN:<br/>&nbsp;&nbsp;AIROUTLET HEATER 3</div>
+              <div class="a350-panel" style="width:34%;align-self:flex-start;">
+                <div class="a350-panel-head">Heating Level</div>
+                <div class="a350-panel-body" style="padding:1.4cqh 1.0cqw;">
+                  <div class="temp-scale-wrap">
+                    <div class="temp-scale-bar">
+                      <span class="temp-scale-top-lbl">High</span>
+                      <div class="temp-tick-line major"></div>
+                      <div class="temp-tick-line"></div>
+                      <div class="temp-tick-line"></div>
+                      <div class="temp-tick-line"></div>
+                      <div class="temp-tick-line major"></div>
+                      <div class="temp-current-box" style="bottom:${isHigh ? 92 : 6}%;">${isHigh ? 'High' : 'Low'}</div>
+                    </div>
+                    <div class="v-gauge-btns">
+                      <button class="a350-btn sq-btn no-notch ${isHigh ? 'active' : ''}" data-action="temp-level-high" type="button">High</button>
+                      <button class="a350-btn sq-btn no-notch ${!isHigh ? 'active' : ''}" data-action="temp-level-low" type="button">Low</button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            ` : ''}
+            </div>
+            ${state.faults.heater ? renderSummaryBox('Caution Summary', 'HEATER FAULT IN:<br/>&nbsp;&nbsp;AIROUTLET HEATER 3', { style: 'width:83%;height:21.5cqh;', horizontalRail: true }) : ''}
           </div>
         `;
       }
     } else {
       if (T.tab === 'Rooms') {
         body = `
-          <div class="a350-panel" style="flex:1;">
+          <div class="a350-panel" style="width:34.5%;height:49cqh;align-self:flex-start;">
             <div class="a350-panel-head">Rooms</div>
             <div class="a350-panel-body">
-              <button class="a350-btn list-item-btn active" type="button">
-                <div class="list-item-col"><span>Aft Galley</span><span class="list-item-sub">${T.heaterRoomOn ? 'On' : 'Off'}</span></div>
-              </button>
-            </div>
-          </div>
-          <div style="flex:1.3;display:flex;flex-direction:column;gap:1cqh;">
-            <div class="a350-panel">
-              <div class="a350-panel-head">Heater Control</div>
-              <div class="a350-panel-body" style="flex-direction:row;gap:1cqw;">
-                <button class="a350-btn a350-square-btn ${T.heaterRoomOn ? 'active' : ''}" data-action="toggle-heater-room" type="button">Heater<br/>${T.heaterRoomOn ? 'On' : 'Off'}</button>
-                <button class="a350-btn a350-square-btn" data-action="heater-reset-galley" type="button">Reset</button>
+              <div class="scroll-list-wrap">
+                <div class="scroll-list-items">
+                  <button class="a350-btn list-item-btn active" type="button">
+                    <div class="list-item-col"><span>Aft Galley</span><span class="list-item-sub">${T.heaterRoomOn ? 'On' : 'Off'}</span></div>
+                  </button>
+                </div>
+                ${renderScrollRail()}
               </div>
             </div>
-            <div class="a350-panel" style="flex:1;">
+          </div>
+          <div style="width:25.5%;display:flex;flex-direction:column;gap:2.6cqh;align-self:flex-start;">
+            <div class="a350-panel">
+              <div class="a350-panel-head">Heater Control</div>
+              <div class="a350-panel-body" style="flex-direction:row;gap:0.9cqw;padding:1.1cqh 0.9cqw;">
+                <button class="a350-btn sq-btn ${T.heaterRoomOn ? 'active' : ''}" data-action="toggle-heater-room" type="button">Heater<br/>${T.heaterRoomOn ? 'On' : 'Off'}</button>
+                <button class="a350-btn sq-btn no-notch" data-action="heater-reset-galley" type="button">Reset</button>
+              </div>
+            </div>
+            <div class="a350-panel" style="min-height:17cqh;">
               <div class="a350-panel-head">Heater Status</div>
-              <div class="a350-panel-body">
-                <table class="a350-table">
-                  <thead><tr><th>Heater</th><th>Status</th></tr></thead>
-                  <tbody><tr><td>Aft Galley</td><td>${T.heaterRoomOn ? 'ON' : 'OFF'}</td></tr></tbody>
-                </table>
+              <div class="a350-panel-body" style="padding:1.0cqh 0.9cqw;gap:0.45cqh;font-size:1.08cqw;">
+                <div style="display:flex;justify-content:space-between;font-weight:700;padding-right:2.5cqw;"><span>Heater</span><span>Status</span></div>
+                <div style="display:flex;justify-content:space-between;padding-right:2.5cqw;"><span>Aft Galley</span><span>${T.heaterRoomOn ? 'ON' : 'OFF'}</span></div>
               </div>
             </div>
           </div>
@@ -1266,7 +1497,7 @@
         const maxPage = Math.ceil(T.entries.length / pageSize) - 1;
         const cur = T.entries[T.selectedEntry];
         body = `
-          <div class="a350-panel" style="flex:1;">
+          <div class="a350-panel" style="width:34.5%;height:49cqh;align-self:flex-start;">
             <div class="a350-panel-head">Entries</div>
             <div class="a350-panel-body">
               <div class="scroll-list-wrap">
@@ -1274,171 +1505,181 @@
                   ${slice
                     .map((e, i) => {
                       const idx = start + i;
-                      return `<button class="a350-btn list-item-btn ${T.selectedEntry === idx ? 'active' : ''}" data-temp-entry="${idx}" type="button">
+                      return `<button class="a350-btn list-item-btn compact-row ${T.selectedEntry === idx ? 'active' : ''}" data-temp-entry="${idx}" type="button">
                         <div class="list-item-col"><span>${e.name}</span><span class="list-item-sub">${e.status}</span></div>
                       </button>`;
                     })
                     .join('')}
                 </div>
-                <div class="scroll-rail">
-                  <div class="scroll-track"><div class="scroll-thumb" style="top:${(T.entryPage / Math.max(1, maxPage)) * 65}%;height:35%;"></div></div>
-                  <button class="a350-btn a350-arrow-btn" ${T.entryPage === 0 ? 'disabled' : ''} data-temp-entry-page="-1" type="button">⌃⌃</button>
-                  <button class="a350-btn a350-arrow-btn" ${T.entryPage >= maxPage ? 'disabled' : ''} data-temp-entry-page="1" type="button">⌄⌄</button>
-                </div>
+                ${renderScrollRail({
+                  upAttr: 'data-temp-entry-page="-1"',
+                  downAttr: 'data-temp-entry-page="1"',
+                  upDisabled: T.entryPage === 0,
+                  downDisabled: T.entryPage >= maxPage,
+                  showThumb: true,
+                  thumbTop: (T.entryPage / Math.max(1, maxPage)) * 62,
+                  thumbHeight: 38,
+                })}
               </div>
             </div>
           </div>
-          <div class="a350-panel" style="flex:1.15;">
+          <div class="a350-panel" style="width:25.5%;align-self:flex-start;">
             <div class="a350-panel-head">Heater Control</div>
-            <div class="a350-panel-body">
-              <button class="a350-btn a350-square-btn ${cur.status === 'On' ? 'active' : ''}" data-action="toggle-heater-entry" type="button">Heater<br/>${cur.status}</button>
+            <div class="a350-panel-body" style="padding:1.1cqh 0.9cqw;">
+              <button class="a350-btn sq-btn ${cur.status === 'On' ? 'active' : ''}" data-action="toggle-heater-entry" type="button">Heater<br/>${cur.status}</button>
             </div>
           </div>
         `;
       }
     }
 
-    return wrapPage(`Temperature >> ${T.subpage}`, tabs, sbExtra, body);
+    return wrapPage(`Temperature >> ${T.subpage}`, tabs, sbExtra, body, true, isSel ? 'full-bleed-bottom' : '');
   }
 
   function renderDoorsPage() {
     const sb = `
-      <div class="sb-section-title">Legend</div>
-      <div style="display:flex;flex-direction:column;gap:1.5cqh;margin-top:0.5cqh;font-size:1.18cqw;font-weight:700;">
-        <div style="display:flex;align-items:center;gap:0.8cqw;">
-          <span style="width:0.75cqw;height:3.8cqh;background:#c7eb1f;display:inline-block;"></span>
-          <span>Door: Locked<br/>Slide: Armed</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:0.8cqw;">
-          <span style="width:0.75cqw;height:3.8cqh;background:#f27405;display:inline-block;"></span>
-          <span>Attention</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:0.8cqw;">
-          <span style="width:0.75cqw;height:3.8cqh;background:#ff2d20;border:1px solid #ff7a70;display:inline-block;"></span>
-          <span>Door Unlocked</span>
+      <div class="sb-band" style="margin-top:4.5cqh;">
+        <div class="sb-band-subhead">Legend</div>
+        <div class="sb-band-body" style="gap:3.2cqh;padding:2.0cqh 1.0cqw 2.4cqh;font-size:1.08cqw;font-weight:700;">
+          <div style="display:flex;align-items:center;gap:1.2cqw;">
+            <span style="width:0.95cqw;height:3.6cqh;background:#c7eb1f;display:inline-block;flex-shrink:0;"></span>
+            <span>Door: Locked<br/>Slide: Armed</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:1.2cqw;">
+            <span style="width:0.95cqw;height:3.6cqh;background:#f29307;display:inline-block;flex-shrink:0;"></span>
+            <span>Attention</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:1.0cqw;">
+            <span style="position:relative;width:1.4cqw;height:4.4cqh;display:inline-block;flex-shrink:0;">
+              <span style="position:absolute;right:0;top:0;width:0.85cqw;height:3.2cqh;background:#ff2d20;"></span>
+              <span style="position:absolute;left:0;bottom:0;width:0.85cqw;height:3.2cqh;border:1.3px solid #ff4e45;"></span>
+            </span>
+            <span>Door Unlocked</span>
+          </div>
         </div>
       </div>
     `;
-    const body = `<div style="width:100%;height:100%;display:flex;justify-content:center;align-items:center;">${buildFuselageSvg('doors')}</div>`;
-    return wrapPage('Doors/Slides', '', sb, body, false);
+    const body = `<div style="width:100%;height:100%;display:flex;justify-content:center;align-items:flex-end;">${buildFuselageSvg('doors')}</div>`;
+    return wrapPage('Doors/Slides', '', sb, body, false, 'full-bleed-bottom');
   }
 
   function renderWaterPage() {
     const W = state.water;
     const sb = `
-      <div class="sb-section-title">Aircraft-wide Adjustment</div>
-      <div class="sb-sub-label">General Settings</div>
-      <div style="display:flex;justify-content:flex-end;">
-        <button class="a350-btn a350-square-btn ${W.autoFlush ? 'active' : ''}" data-action="toggle-auto-flush" type="button">Auto<br/>Flush</button>
+      <div class="sb-band-head">Aircraft-wide Adjustment</div>
+      <div class="sb-band">
+        <div class="sb-band-subhead">General Settings</div>
+        <div class="sb-band-body" style="align-items:center;padding:1.4cqh 0.8cqw 1.6cqh;">
+          <button class="a350-btn sq-btn ${W.autoFlush ? 'active' : ''}" data-action="toggle-auto-flush" type="button">Auto<br/>Flush</button>
+        </div>
       </div>
     `;
     const body = `
       <div class="water-layout">
-        <div style="display:flex;flex-direction:column;align-items:center;min-height:0;">
-          ${state.faults.water ? '<div style="border:1px solid #fff;padding:0.25cqh 0.7cqw;font-size:1.15cqw;font-weight:700;margin-bottom:0.4cqh;">No Water Pressure</div>' : ''}
-          <div style="flex:1;min-height:0;display:flex;justify-content:center;">${buildFuselageSvg('water')}</div>
+        <div style="display:flex;flex-direction:column;align-items:center;min-height:0;height:100%;">
+          <div style="flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-end;">${buildFuselageSvg('water')}</div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:0.8cqh;min-height:0;">
+        <div style="display:flex;flex-direction:column;gap:2.2cqh;min-height:0;padding-top:1.0cqh;padding-bottom:2.0cqh;">
           <div class="tank-card" style="flex:1;">
-            <div style="font-size:1.22cqw;font-weight:700;">Waste Quantity</div>
-            <div class="tank-row">
-              <div style="text-align:center;">
-                <div class="tank-bar-outer"><div class="tank-bar-fill" style="height:${W.wasteLeft}%;"></div></div>
-                <div class="tank-pct-box">${W.wasteLeft}%</div>
-                <div style="font-size:0.95cqw;margin-top:0.2cqh;">Left<br/>Max Volume<br/>620 l/163 US Gal</div>
+            <div class="tank-card-head">Waste Quantity</div>
+            <div class="tank-card-body">
+              <div class="tank-row">
+                <div>
+                  <div class="tank-bar-outer"><div class="tank-bar-fill" style="height:${W.wasteLeft}%;"></div></div>
+                  <div class="tank-pct-box">${W.wasteLeft}%</div>
+                </div>
+                <div class="tank-scale-col dual">
+                  <span>100%</span><span>50%</span><span>0%</span>
+                </div>
+                <div>
+                  <div class="tank-bar-outer"><div class="tank-bar-fill" style="height:${W.wasteRight}%;"></div></div>
+                  <div class="tank-pct-box">${W.wasteRight}%</div>
+                </div>
               </div>
-              <div style="display:flex;flex-direction:column;justify-content:space-between;height:18cqh;font-size:0.95cqw;">
-                <span>100%</span><span>50%</span><span>0%</span>
-              </div>
-              <div style="text-align:center;">
-                <div class="tank-bar-outer"><div class="tank-bar-fill" style="height:${W.wasteRight}%;"></div></div>
-                <div class="tank-pct-box">${W.wasteRight}%</div>
-                <div style="font-size:0.95cqw;margin-top:0.2cqh;">Right<br/>Max Volume<br/>620 l/163 US Gal</div>
+              <div style="display:flex;justify-content:space-between;margin-top:0.4cqh;">
+                <div class="tank-vol-meta"><strong>Left</strong><br/>Max Volume<br/>620 l/163 US Gal</div>
+                <div class="tank-vol-meta" style="text-align:right;"><strong>Right</strong><br/>Max Volume<br/>620 l/163 US Gal</div>
               </div>
             </div>
           </div>
           <div class="tank-card" style="flex:1;">
-            <div style="font-size:1.22cqw;font-weight:700;">Water Quantity</div>
-            <div class="tank-row">
-              <div style="text-align:center;">
-                <div class="tank-bar-outer"><div class="tank-bar-fill" style="height:${W.potablePct}%;"></div></div>
-                <div class="tank-pct-box">${W.potablePct}%</div>
-                <div style="font-size:0.95cqw;margin-top:0.2cqh;">Max Volume<br/>1060 l/280 US Gal</div>
+            <div class="tank-card-head">Water Quantity</div>
+            <div class="tank-card-body">
+              <div class="tank-row" style="justify-content:flex-start;gap:0.75cqw;">
+                <div>
+                  <div class="tank-bar-outer">
+                    <div class="tank-bar-fill" style="height:${W.potablePct}%;"><div class="tank-bar-segments"></div></div>
+                  </div>
+                  <div class="tank-pct-box">${W.potablePct}%</div>
+                </div>
+                <div class="tank-scale-col single">
+                  <span>100%</span><span>50%</span><span>0%</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;height:21cqh;margin-left:auto;gap:0.8cqh;padding-right:0.3cqw;">
+                  <div style="font-size:1.02cqw;line-height:1.3;"><strong>Pre-select</strong><br/><strong>${W.preSelectPct}%</strong></div>
+                  <button class="a350-btn sq-btn no-notch" data-action="open-water-preselect" type="button">Adjust</button>
+                </div>
               </div>
-              <div style="display:flex;flex-direction:column;justify-content:space-between;height:18cqh;font-size:0.95cqw;">
-                <span>100%</span><span>50%</span><span>0%</span>
-              </div>
-              <div style="display:flex;flex-direction:column;align-items:center;gap:0.6cqh;">
-                <div style="font-size:1.1cqw;">Pre-select<br/><strong>${W.preSelectPct}%</strong></div>
-                <button class="a350-btn a350-square-btn" data-action="open-water-preselect" type="button">Adjust</button>
-              </div>
+              <div class="tank-vol-meta" style="margin-top:0.4cqh;">Max Volume<br/>1060 l/280 US Gal</div>
             </div>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:0.8cqh;min-height:0;">
+        <div style="display:flex;flex-direction:column;gap:2.2cqh;min-height:0;padding-top:1.0cqh;padding-bottom:2.0cqh;">
           ${state.faults.water ? `
-            <div class="summary-box" style="flex:1.1;">
-              <div class="summary-box-head">Caution Summary</div>
-              <div class="summary-box-body">
-                Check lavatory - perform toilet flush cycle in Lav 53, Lav 54
-                <div class="summary-divider"></div>
-                Potable water ice protection inop<br/>&nbsp;&nbsp;SVCE PANEL
-              </div>
-            </div>
-            <div class="summary-box info" style="flex:0.85;">
-              <div class="summary-box-head">Information Summary</div>
-              <div class="summary-box-body">Potable water system reduced performance - low water pressure on ground</div>
-            </div>
+            ${renderSummaryBox(
+              'Caution Summary',
+              'Check lavatory - perform toilet flush cycle in Lav 53, Lav 54<div class="summary-divider"></div>Potable water ice protection inop<br/>&nbsp;&nbsp;SVCE PANEL',
+              { style: 'flex:1;' }
+            )}
+            ${renderSummaryBox(
+              'Information Summary',
+              'Potable water system reduced performance - low water pressure on ground',
+              { isInfo: true, style: 'flex:1;' }
+            )}
           ` : `
-            <div class="summary-box info" style="flex:1;">
-              <div class="summary-box-head">Information Summary</div>
-              <div class="summary-box-body">Water / Waste System Normal</div>
-            </div>
+            ${renderSummaryBox('Information Summary', 'Water / Waste System Normal', { isInfo: true, style: 'flex:1;' })}
           `}
         </div>
       </div>
     `;
-    return wrapPage('Water/Waste', '', sb, body, false);
+    return wrapPage('Water/Waste', '', sb, body, false, 'full-bleed-bottom');
   }
 
   function renderSmokePage() {
     const body = `
-      <div style="width:45%;height:100%;display:flex;justify-content:center;align-items:center;">
+      <div class="fuselage-col" style="width:20%;margin-left:1.5cqw;">
         ${buildFuselageSvg('smoke')}
       </div>
-      ${state.faults.smoke ? `
-        <div class="summary-box" style="width:42%;align-self:flex-start;margin-top:2cqh;">
-          <div class="summary-box-head">Caution Summary</div>
-          <div class="summary-box-body">AFT LAVATORY SMOKE DETECTED<br/>Lav 83 / Lav 84</div>
-        </div>
-      ` : ''}
+      ${state.faults.smoke ? renderSummaryBox('Caution Summary', 'AFT LAVATORY SMOKE DETECTED<br/>Lav 83 / Lav 84', { style: 'width:46%;height:26cqh;align-self:flex-start;margin-top:3cqh;margin-left:3cqw;' }) : ''}
     `;
-    return wrapPage('Smoke Detection', '', '', body, false);
+    return wrapPage('Smoke Detection', '', '', body, false, 'full-bleed-bottom');
   }
 
   function renderWindowDimPage() {
     const W = state.windowDim;
     const body = `
-      <div class="a350-panel" style="flex:0.95;">
+      <div class="a350-panel" style="width:33.5%;height:54cqh;align-self:flex-start;margin-top:1.5cqh;">
         <div class="a350-panel-head">Control Zones</div>
         <div class="a350-panel-body">
-          <button class="a350-btn list-item-btn active" type="button">Business Class</button>
+          <div class="scroll-list-wrap">
+            <div class="scroll-list-items">
+              <button class="a350-btn list-item-btn active" style="align-items:flex-start;padding-top:1.1cqh;" type="button">Business Class</button>
+            </div>
+            ${renderScrollRail()}
+          </div>
         </div>
       </div>
-      <div style="flex:1.25;display:flex;flex-direction:column;gap:1cqh;">
-        <div class="a350-panel" style="flex:1.4;">
+      <div style="width:32%;display:flex;flex-direction:column;gap:2.6cqh;align-self:flex-start;margin-top:1.5cqh;">
+        <div class="a350-panel">
           <div class="a350-panel-head">Adjustment</div>
-          <div class="a350-panel-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8cqw;text-align:center;">
+          <div class="a350-panel-body" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:1.2cqw;padding:1.2cqh 1.1cqw 1.4cqh;">
             ${['Left', 'Left & Right', 'Right']
               .map(
                 (side) => `
-              <div style="display:flex;flex-direction:column;gap:0.7cqh;">
-                <div style="font-size:1.15cqw;font-weight:700;">${side}</div>
+              <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0.95cqh;">
+                <div style="font-size:1.05cqw;font-weight:600;white-space:nowrap;">${side}</div>
                 ${['Clear', 'Medium', 'Dark']
-                  .map((lvl) => {
-                    const act = W.side === side && W.level === lvl ? 'active' : '';
-                    return `<button class="a350-btn ${act}" style="height:6.5cqh;" data-wdim="${side}|${lvl}" type="button">${lvl}</button>`;
-                  })
+                  .map((lvl) => `<button class="a350-btn sq-btn no-notch wdim-btn" data-wdim="${side}|${lvl}" type="button">${lvl}</button>`)
                   .join('')}
               </div>
             `
@@ -1446,10 +1687,10 @@
               .join('')}
           </div>
         </div>
-        <div class="a350-panel" style="flex:0.75;">
+        <div class="a350-panel">
           <div class="a350-panel-head">Local Control</div>
-          <div class="a350-panel-body">
-            <button class="a350-btn a350-square-btn ${W.localControl ? 'active' : ''}" data-action="toggle-wdim-local" type="button">${W.localControl ? 'On' : 'Off'}</button>
+          <div class="a350-panel-body" style="padding:1.1cqh 1.1cqw;">
+            <button class="a350-btn sq-btn ${W.localControl ? 'active' : ''}" data-action="toggle-wdim-local" type="button">${W.localControl ? 'On' : 'Off'}</button>
           </div>
         </div>
       </div>
@@ -1462,33 +1703,36 @@
     const tabs = `<button class="cids-tab active" type="button">Humidification</button>`;
     const curOn = H.groups[H.selected];
     const body = `
-      <div class="a350-panel" style="flex:0.95;">
+      <div class="a350-panel" style="width:34%;height:50cqh;align-self:flex-start;margin-top:1.2cqh;">
         <div class="a350-panel-head">Humidification Groups</div>
         <div class="a350-panel-body">
-          ${['FCRC', 'CCRC']
-            .map(
-              (g) => `<button class="a350-btn list-item-btn ${H.selected === g ? 'active' : ''}" data-humi-sel="${g}" type="button">
-              <div class="list-item-col"><span>${g}</span><span class="list-item-sub">${H.groups[g] ? 'ON' : 'OFF'}</span></div>
-            </button>`
-            )
-            .join('')}
-        </div>
-      </div>
-      <div style="flex:1.25;display:flex;flex-direction:column;gap:1cqh;">
-        <div class="a350-panel">
-          <div class="a350-panel-head">Adjustment</div>
-          <div class="a350-panel-body" style="flex-direction:row;gap:1cqw;">
-            <button class="a350-btn a350-square-btn ${curOn ? 'active' : ''}" data-action="toggle-humi" type="button">${curOn ? 'On' : 'Off'}</button>
-            <button class="a350-btn a350-square-btn" data-action="reset-humi" type="button">Reset</button>
+          <div class="scroll-list-wrap">
+            <div class="scroll-list-items">
+              ${['FCRC', 'CCRC']
+                .map(
+                  (g) => `<button class="a350-btn list-item-btn ${H.selected === g ? 'active' : ''}" data-humi-sel="${g}" type="button">
+                  <div class="list-item-col"><span>${g}</span><span class="list-item-sub">${H.groups[g] ? 'ON' : 'OFF'}</span></div>
+                </button>`
+                )
+                .join('')}
+            </div>
+            ${renderScrollRail()}
           </div>
         </div>
-        <div class="a350-panel" style="flex:1;">
+      </div>
+      <div style="width:26%;display:flex;flex-direction:column;gap:2.6cqh;align-self:flex-start;margin-top:1.2cqh;">
+        <div class="a350-panel">
+          <div class="a350-panel-head">Adjustment</div>
+          <div class="a350-panel-body" style="flex-direction:row;gap:0.9cqw;padding:1.1cqh 0.9cqw;">
+            <button class="a350-btn sq-btn ${curOn ? 'active' : ''}" data-action="toggle-humi" type="button">${curOn ? 'On' : 'Off'}</button>
+            <button class="a350-btn sq-btn no-notch" data-action="reset-humi" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="a350-panel" style="min-height:17cqh;">
           <div class="a350-panel-head">Status</div>
-          <div class="a350-panel-body">
-            <table class="a350-table">
-              <thead><tr><th>Humidifier</th><th>Status</th></tr></thead>
-              <tbody><tr><td>${H.selected}</td><td>${curOn ? 'ON' : 'OFF'}</td></tr></tbody>
-            </table>
+          <div class="a350-panel-body" style="padding:1.0cqh 0.9cqw;gap:0.45cqh;font-size:1.08cqw;">
+            <div style="display:flex;justify-content:space-between;font-weight:700;padding-right:2.5cqw;"><span>Humidifier</span><span>Status</span></div>
+            <div style="display:flex;justify-content:space-between;padding-right:2.5cqw;"><span>${H.selected}</span><span>${curOn ? 'ON' : 'OFF'}</span></div>
           </div>
         </div>
       </div>
@@ -1503,22 +1747,30 @@
       .join('');
 
     const sb = `
-      <div class="sb-section-title">Aircraft-wide Adjustment</div>
-      <div class="sb-sub-label">PAX Call Reset</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.45cqw;">
-        <button class="a350-btn" style="height:5.2cqh;" data-pax-reset="FC" type="button">FC</button>
-        <button class="a350-btn" style="height:5.2cqh;" data-pax-reset="BC" type="button">BC</button>
-        <button class="a350-btn" style="height:5.2cqh;" data-pax-reset="PC" type="button">PC</button>
-        <div></div><div></div>
-        <button class="a350-btn" style="height:5.2cqh;" data-pax-reset="YC" type="button">YC</button>
+      <div class="sb-band-head">Aircraft-wide Adjustment</div>
+      <div class="sb-band">
+        <div class="sb-band-subhead">PAX Call Reset</div>
+        <div class="sb-band-body" style="padding:0.8cqh 0.55cqw 1.0cqh;">
+          <div style="display:grid;grid-template-columns:repeat(3, 5.1cqw);justify-content:space-between;gap:0.75cqh 0.45cqw;">
+            <button class="a350-btn sq-btn-sm" style="width:5.1cqw;height:6.8cqh;" data-pax-reset="FC" type="button">FC</button>
+            <button class="a350-btn sq-btn-sm" style="width:5.1cqw;height:6.8cqh;" data-pax-reset="BC" type="button">BC</button>
+            <button class="a350-btn sq-btn-sm" style="width:5.1cqw;height:6.8cqh;" data-pax-reset="PC" type="button">PC</button>
+            <div></div><div></div>
+            <button class="a350-btn sq-btn-sm" style="width:5.1cqw;height:6.8cqh;" data-pax-reset="YC" type="button">YC</button>
+          </div>
+        </div>
       </div>
-      <div class="sb-sub-label" style="margin-top:0.7cqh;">PAX Call Chime Inhibit</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.45cqw;">
-        ${['FC', 'BC', 'PC']
-          .map((c) => `<button class="a350-btn ${S.chimeInhibit[c] ? 'active' : ''}" style="height:5.2cqh;" data-chime-inhibit="${c}" type="button">${c}</button>`)
-          .join('')}
-        <div></div><div></div>
-        <button class="a350-btn ${S.chimeInhibit.YC ? 'active' : ''}" style="height:5.2cqh;" data-chime-inhibit="YC" type="button">YC</button>
+      <div class="sb-band" style="margin-top:0.8cqh;">
+        <div class="sb-band-subhead">PAX Call Chime Inhibit</div>
+        <div class="sb-band-body" style="padding:0.8cqh 0.55cqw 1.0cqh;">
+          <div style="display:grid;grid-template-columns:repeat(3, 5.1cqw);justify-content:space-between;gap:0.75cqh 0.45cqw;">
+            ${['FC', 'BC', 'PC']
+              .map((c) => `<button class="a350-btn sq-btn-sm ${S.chimeInhibit[c] ? 'active' : ''}" style="width:5.1cqw;height:6.8cqh;" data-chime-inhibit="${c}" type="button">${c}</button>`)
+              .join('')}
+            <div></div><div></div>
+            <button class="a350-btn sq-btn-sm ${S.chimeInhibit.YC ? 'active' : ''}" style="width:5.1cqw;height:6.8cqh;" data-chime-inhibit="YC" type="button">YC</button>
+          </div>
+        </div>
       </div>
     `;
 
@@ -1531,61 +1783,80 @@
 
       const rowsHtml = visibleRows
         .map((r) => {
-          const left = ['A', 'B', 'C']
-            .map((c) => (r.cols.includes(c) ? `<button class="seat-cell ${S.inhibited.has(r.row + c) ? 'inhibited' : ''}" data-seat="${r.row}${c}" type="button"></button>` : '<div></div>'))
-            .join('');
-          const mid = ['D', 'F', 'G', 'H']
-            .map((c) => (r.cols.includes(c) ? `<button class="seat-cell ${S.inhibited.has(r.row + c) ? 'inhibited' : ''}" data-seat="${r.row}${c}" type="button"></button>` : '<div></div>'))
-            .join('');
-          const right = ['J', 'K', 'L']
-            .map((c) => (r.cols.includes(c) ? `<button class="seat-cell ${S.inhibited.has(r.row + c) ? 'inhibited' : ''}" data-seat="${r.row}${c}" type="button"></button>` : '<div></div>'))
-            .join('');
+          const seatCell = (c) => {
+            if (!r.cols.includes(c)) return '<div></div>';
+            const id = r.row + c;
+            const cls = [
+              'seat-cell',
+              S.inhibited.has(id) ? 'inhibited' : '',
+              S.multiSelect && S.multiAnchor === id ? 'anchor-sel' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            return `<button class="${cls}" data-seat="${id}" type="button"></button>`;
+          };
+          const left = ['A', 'B', 'C'].map(seatCell).join('');
+          const mid = ['D', 'F', 'G', 'H'].map(seatCell).join('');
+          const right = ['J', 'K', 'L'].map(seatCell).join('');
           return `<div class="seat-row">${left}<div class="seat-aisle-num">${r.row}</div>${mid}<div class="seat-aisle-num">${r.row}</div>${right}</div>`;
         })
         .join('');
 
       body = `
         <div class="seat-grid-card">
-          <div style="font-size:1.15cqw;color:#e2eeff;margin-bottom:0.3cqh;">Pax Call per seat inhibited</div>
-          <div style="flex:1;display:flex;gap:0.7cqw;min-height:0;">
-            <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
-              <div class="seat-col-headers">
-                <span>A</span><span>B</span><span>C</span><span></span>
-                <span>D</span><span>F</span><span>G</span><span>H</span><span></span>
-                <span>J</span><span>K</span><span>L</span>
+          <div style="font-size:1.08cqw;color:#e6f0ff;margin-bottom:0.6cqh;">Pax Call per seat inhibited</div>
+          <div class="seat-grid-frame">
+            <div style="flex:1;display:flex;gap:0.7cqw;min-height:0;">
+              <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
+                <div class="seat-col-headers">
+                  <span>A</span><span>B</span><span>C</span><span></span>
+                  <span>D</span><span>F</span><span>G</span><span>H</span><span></span>
+                  <span>J</span><span>K</span><span>L</span>
+                </div>
+                <div id="seat-rows-area" class="seat-rows-area">${rowsHtml}</div>
               </div>
-              <div id="seat-rows-area" class="seat-rows-area">${rowsHtml}</div>
+              ${renderScrollRail({
+                upAttr: 'data-seat-page="-1"',
+                downAttr: 'data-seat-page="1"',
+                upDisabled: S.page === 0,
+                downDisabled: S.page >= maxPage,
+                showThumb: true,
+                thumbTop: (S.page / Math.max(1, maxPage)) * 74,
+                thumbHeight: 26,
+              })}
             </div>
-            <div class="scroll-rail">
-              <div class="scroll-track"><div class="scroll-thumb" style="top:${(S.page / Math.max(1, maxPage)) * 75}%;height:25%;"></div></div>
-              <button class="a350-btn a350-arrow-btn" ${S.page === 0 ? 'disabled' : ''} data-seat-page="-1" type="button">▲</button>
-              <button class="a350-btn a350-arrow-btn" ${S.page >= maxPage ? 'disabled' : ''} data-seat-page="1" type="button">▼</button>
+            <div class="seat-bottom-bar">
+              <button class="a350-btn sq-btn no-notch" data-action="seat-enable-all" type="button">Enable<br/>All</button>
+              <button class="a350-btn sq-btn no-notch" data-action="seat-inhibit-all" type="button">Inhibit<br/>All</button>
+              <div style="font-size:1.0cqw;white-space:nowrap;line-height:1.35;margin:0 0.4cqw;">&nbsp;&nbsp;${S.inhibited.size} Inhibited<br/>${TOTAL_SEATS} Total</div>
+              <button class="a350-btn sq-btn no-notch ${S.multiSelect ? 'active' : ''}" data-action="seat-multi-select" type="button">Multi<br/>Select</button>
+              <div style="font-size:1.02cqw;margin-left:auto;align-self:flex-start;padding-top:0.4cqh;">Inhibited Seats:</div>
+              <div class="seat-input-box" style="flex:0 0 21cqw;">${escapeHtml(formatInhibitedSeats())}</div>
+              <button class="a350-btn sq-btn no-notch" data-action="open-qwerty" type="button" aria-label="On-Screen Keyboard">${svgKeyboardIcon()}</button>
             </div>
-          </div>
-          <div class="seat-bottom-bar">
-            <button class="a350-btn" style="height:5.4cqh;" data-action="seat-enable-all" type="button">Enable<br/>All</button>
-            <button class="a350-btn" style="height:5.4cqh;" data-action="seat-inhibit-all" type="button">Inhibit<br/>All</button>
-            <div style="font-size:1.05cqw;white-space:nowrap;">${S.inhibited.size} Inhibited<br/>${TOTAL_SEATS} Total</div>
-            <button class="a350-btn ${S.multiSelect ? 'active' : ''}" style="height:5.4cqh;" data-action="seat-multi-select" type="button">Multi<br/>Select</button>
-            <div style="font-size:1.05cqw;">Inhibited Seats:</div>
-            <div class="seat-input-box">${escapeHtml(formatInhibitedSeats())}</div>
-            <button class="a350-btn" style="height:5.4cqh;width:5cqw;" data-action="open-qwerty" type="button">⌨</button>
           </div>
         </div>
       `;
     } else {
       body = `
-        <div class="a350-panel" style="flex:1;">
+        <div class="a350-panel" style="width:57.5%;height:46cqh;align-self:flex-start;margin-top:1.2cqh;">
           <div class="a350-panel-head">Reading Lights, Seats to Switch On/Off</div>
-          <div class="a350-panel-body">
-            <div style="flex:1;background:#ffffff;color:#0f172a;border-radius:0.3cqw;padding:1cqw;font-size:1.3cqw;font-weight:600;">
-              ${escapeHtml(S.readingText)}
+          <div class="a350-panel-body" style="gap:0.9cqh;">
+            <div style="flex:1;display:flex;gap:0.75cqw;min-height:0;">
+              <div style="flex:1;background:#d8e6f5;color:#0f172a;border:1px solid #8eb5e8;padding:0.8cqw;font-size:1.2cqw;font-weight:600;">
+                ${escapeHtml(S.readingText)}
+              </div>
+              <div style="width:1.8cqw;background:rgba(130, 182, 250, 0.28);border:1px solid rgba(155, 198, 252, 0.25);"></div>
+              <div style="display:flex;flex-direction:column;justify-content:flex-end;gap:0.6cqh;">
+                <button class="a350-btn sq-btn no-notch" disabled type="button">${svgDoubleTri('up')}</button>
+                <button class="a350-btn sq-btn no-notch" disabled type="button">${svgDoubleTri('down')}</button>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;gap:0.8cqw;">
-              <button class="a350-btn" ${S.readingText ? '' : 'disabled'} data-action="rl-on" type="button">R/L ON</button>
-              <button class="a350-btn" ${S.readingText ? '' : 'disabled'} data-action="rl-off" type="button">R/L OFF</button>
-              <button class="a350-btn" data-action="seat-select-tab" type="button">Seat Select</button>
-              <button class="a350-btn" style="margin-left:auto;width:6cqw;" data-action="open-qwerty" type="button">⌨</button>
+            <div style="display:flex;align-items:center;gap:0.7cqw;">
+              <button class="a350-btn sq-btn no-notch" ${S.readingText ? '' : 'disabled'} data-action="rl-on" type="button">R/L<br/>ON</button>
+              <button class="a350-btn sq-btn no-notch" ${S.readingText ? '' : 'disabled'} data-action="rl-off" type="button">R/L<br/>OFF</button>
+              <button class="a350-btn sq-btn no-notch" style="margin-left:auto;" data-action="seat-select-tab" type="button">Seat<br/>Select</button>
+              <button class="a350-btn sq-btn no-notch" data-action="open-qwerty" type="button" aria-label="On-Screen Keyboard">${svgKeyboardIcon()}</button>
             </div>
           </div>
         </div>
@@ -1594,24 +1865,24 @@
     return wrapPage('Seat Settings', tabs, sb, body);
   }
 
-  function renderAuthBox(target, title = 'Authentication') {
+  function renderAuthBox(target, title = 'Authentication', extraStyle = '', extraCls = '') {
     const stars = '*'.repeat(state.authBuffer.length);
     return `
-      <div class="auth-box">
+      <div class="auth-box ${extraCls}" style="${extraStyle}">
         <div class="auth-head"><span>${escapeHtml(title)}</span></div>
         <div class="auth-body">
-          <div style="font-size:1.2cqw;font-weight:600;">Enter access code.</div>
+          <div style="font-size:1.05cqw;font-weight:600;color:#e8f2ff;">Enter access code.</div>
           <div class="auth-input">${stars}</div>
           <div class="auth-keypad">
             ${['7', '8', '9', '4', '5', '6', '1', '2', '3', '0']
-              .map((d) => `<button class="a350-btn auth-key" data-auth-digit="${d}" type="button">${d}</button>`)
+              .map((d) => `<button class="a350-btn auth-key no-notch" data-auth-digit="${d}" type="button">${d}</button>`)
               .join('')}
-            <button class="a350-btn auth-key" disabled type="button"></button>
-            <button class="a350-btn auth-key" data-auth-clear="1" type="button">Clear</button>
+            <button class="a350-btn auth-key no-notch" disabled type="button">.</button>
+            <button class="a350-btn auth-key clear-key no-notch" data-auth-clear="1" type="button">Clear</button>
           </div>
-          <div style="display:flex;justify-content:flex-end;margin-top:0.5cqh;">
-            <button class="a350-btn" style="width:8.5cqw;height:5.4cqh;" ${state.authBuffer.length >= 3 ? '' : 'disabled'} data-auth-ok="${target}" type="button">OK</button>
-          </div>
+        </div>
+        <div class="auth-foot">
+          <button class="a350-btn sq-btn no-notch" ${state.authBuffer.length >= 3 ? '' : 'disabled'} data-auth-ok="${target}" type="button">OK</button>
         </div>
       </div>
     `;
@@ -1622,75 +1893,92 @@
     const isSeat = I.subpage === 'Seat Power';
     const tabs = isSeat
       ? ['Overview', 'Forward', 'Middle', 'Aft']
-          .map((t) => `<button class="cids-tab ${I.tab === t ? 'active' : ''}" data-ife-tab="${t}" type="button">${t}</button>`)
+          .map((t) => `<button class="cids-tab compact-tab ${I.tab === t ? 'active' : ''}" data-ife-tab="${t}" type="button">${t}</button>`)
           .join('')
       : '';
+
+    const legendHtml =
+      isSeat && I.tab === 'Overview'
+        ? `<div class="sb-band" style="margin-top:2.2cqh;">
+             <div class="sb-band-subhead">Legend</div>
+             <div class="sb-band-body" style="gap:1.6cqh;padding:1.2cqh 0.85cqw 1.6cqh;font-size:1.05cqw;font-weight:600;">
+               <div style="display:flex;align-items:center;gap:0.85cqw;"><span style="width:1.45cqw;height:2.0cqh;background:#c7eb1f;display:inline-block;"></span>Power On</div>
+               <div style="display:flex;align-items:center;gap:0.85cqw;"><span style="width:1.45cqw;height:2.0cqh;background:#f29307;display:inline-block;"></span>Attention</div>
+               <div style="display:flex;align-items:center;gap:0.85cqw;"><span style="width:1.45cqw;height:2.0cqh;background:#4872b8;border:1px solid rgba(190,220,255,0.45);display:inline-block;"></span>Power Off</div>
+             </div>
+           </div>`
+        : '';
 
     const sb = `
       <div class="sb-dropdown-wrap">
         <div class="sb-dropdown-btn">
           <div class="sb-dropdown-label">${escapeHtml(I.subpage)}</div>
-          <button class="a350-btn a350-arrow-btn" data-action="toggle-ife-dd" type="button">${I.dropdownOpen ? '⌃⌃' : '⌄⌄'}</button>
+          <button class="a350-btn sq-btn-sm no-notch" style="width:5.2cqw;height:6.6cqh;" data-action="toggle-ife-dd" type="button">${chevronSvg(I.dropdownOpen ? 'up' : 'down')}</button>
         </div>
         ${I.dropdownOpen ? `
           <div class="sb-dropdown-menu">
-            <button class="a350-btn ${!isSeat ? 'active' : ''}" data-ife-subpage="IFE Monuments" type="button">IFE Monuments</button>
-            <button class="a350-btn ${isSeat ? 'active' : ''}" data-ife-subpage="Seat Power" type="button">Seat Power</button>
+            <div class="sb-dropdown-btn">
+              <div class="sb-dropdown-label">${escapeHtml(I.subpage)}</div>
+              <button class="a350-btn sq-btn-sm no-notch" style="width:5.0cqw;height:6.4cqh;" data-action="toggle-ife-dd" type="button">${chevronSvg('up')}</button>
+            </div>
+            <button class="a350-btn ${!isSeat ? 'active' : ''}" style="height:6.8cqh;align-items:flex-start;padding-left:0.7cqw;" data-ife-subpage="IFE Monuments" type="button">IFE Monuments</button>
+            <button class="a350-btn ${isSeat ? 'active' : ''}" style="height:6.8cqh;align-items:flex-start;padding-left:0.7cqw;" data-ife-subpage="Seat Power" type="button">Seat Power</button>
           </div>
         ` : ''}
       </div>
-      <div class="sb-section-title">Legend</div>
-      <div style="display:flex;flex-direction:column;gap:1.1cqh;font-size:1.15cqw;font-weight:600;">
-        <div style="display:flex;align-items:center;gap:0.7cqw;"><span style="width:1.4cqw;height:1.4cqw;background:#c7eb1f;display:inline-block;"></span>Power On</div>
-        <div style="display:flex;align-items:center;gap:0.7cqw;"><span style="width:1.4cqw;height:1.4cqw;background:#f27405;display:inline-block;"></span>Attention</div>
-        <div style="display:flex;align-items:center;gap:0.7cqw;"><span style="width:1.4cqw;height:1.4cqw;background:#4869a8;display:inline-block;"></span>Power Off</div>
-      </div>
+      ${legendHtml}
     `;
 
     let body = '';
+    let shellOverlay = '';
     if (!isSeat) {
-      body = state.ifeUnlocked
-        ? `<div class="summary-box info" style="width:48%;margin:auto;">
+      if (state.ifeUnlocked) {
+        body = `<div class="summary-box info" style="width:48%;height:18cqh;margin:auto;">
              <div class="summary-box-head">IFE Monuments Control</div>
-             <div class="summary-box-body" style="display:flex;align-items:center;justify-content:space-between;">
-               <span>IFE Monuments Power</span>
-               <button class="a350-btn ${I.zonePower.Monuments ? 'active' : ''}" data-ife-toggle="Monuments" type="button">${I.zonePower.Monuments ? 'On' : 'Off'}</button>
+             <div class="summary-box-content">
+               <div class="summary-box-body" style="display:flex;align-items:center;justify-content:space-between;">
+                 <span>IFE Monuments Power</span>
+                 <button class="a350-btn sq-btn ${I.zonePower.Monuments ? 'active' : ''}" data-ife-toggle="Monuments" type="button">${I.zonePower.Monuments ? 'On' : 'Off'}</button>
+               </div>
              </div>
-           </div>`
-        : renderAuthBox('ife');
+           </div>`;
+      } else {
+        shellOverlay = renderAuthBox('ife', 'Authentication', '', 'auth-lcd-center');
+      }
     } else if (I.tab === 'Overview') {
       body = `
-        <div style="width:36%;display:flex;justify-content:center;min-height:0;">${buildFuselageSvg('ifeOverview')}</div>
-        <div class="summary-box info" style="width:46%;align-self:center;">
-          <div class="summary-box-head">Information</div>
-          <div class="summary-box-body">Electrical power supply OK.</div>
-        </div>
+        <div class="fuselage-col" style="width:19%;">${buildFuselageSvg('ifeOverview')}</div>
+        ${renderSummaryBox('Information', 'Electrical power supply OK.', { isInfo: true, showRail: false, style: 'width:46%;height:15.5cqh;align-self:flex-start;margin-top:22cqh;margin-left:14cqw;' })}
       `;
     } else {
       const modeMap = { Forward: 'ifeForward', Middle: 'ifeMiddle', Aft: 'ifeAft' };
       const right = state.ifeUnlocked
-        ? `<div class="summary-box info" style="width:46%;align-self:center;">
+        ? `<div class="summary-box info" style="width:46%;height:18cqh;align-self:center;margin-left:8cqw;">
              <div class="summary-box-head">${I.tab} Seat Power</div>
-             <div class="summary-box-body" style="display:flex;align-items:center;justify-content:space-between;">
-               <span>${I.tab} Zone Power</span>
-               <button class="a350-btn ${I.zonePower[I.tab] ? 'active' : ''}" data-ife-toggle="${I.tab}" type="button">${I.zonePower[I.tab] ? 'On' : 'Off'}</button>
+             <div class="summary-box-content">
+               <div class="summary-box-body" style="display:flex;align-items:center;justify-content:space-between;">
+                 <span>${I.tab} Zone Power</span>
+                 <button class="a350-btn sq-btn ${I.zonePower[I.tab] ? 'active' : ''}" data-ife-toggle="${I.tab}" type="button">${I.zonePower[I.tab] ? 'On' : 'Off'}</button>
+               </div>
              </div>
            </div>`
-        : renderAuthBox('ife');
+        : renderAuthBox('ife', 'Authentication', 'margin:0;align-self:center;margin-left:15cqw;');
       body = `
-        <div style="width:36%;display:flex;justify-content:center;min-height:0;">${buildFuselageSvg(modeMap[I.tab])}</div>
+        <div class="fuselage-col" style="width:19%;">${buildFuselageSvg(modeMap[I.tab])}</div>
         ${right}
       `;
     }
-    return wrapPage(`IFE Power >> ${I.subpage}`, tabs, sb, body, isSeat);
+    return wrapPage(`IFE Power >> ${I.subpage}`, tabs, sb, body, isSeat, isSeat ? 'full-bleed-bottom' : '', '', shellOverlay);
   }
 
   function renderGalleyCoolPage() {
     const G = state.galley;
     const sb = `
-      <div class="sb-section-title">Aircraft-wide Adjustment</div>
-      <div style="display:flex;justify-content:space-between;font-size:1.15cqw;">
-        <span>System Status:</span><strong>${state.faults.galley ? 'Cockpt off' : 'Cooling'}</strong>
+      <div class="sb-band-head">Aircraft-wide Adjustment</div>
+      <div class="sb-band">
+        <div class="sb-band-body" style="flex-direction:row;justify-content:space-between;align-items:center;padding:0.85cqh 0.75cqw;font-size:1.05cqw;">
+          <span>System Status:</span><strong>${state.faults.galley ? 'Cockpt off' : 'Cooling'}</strong>
+        </div>
       </div>
     `;
     const pageSize = 6;
@@ -1700,59 +1988,71 @@
     const cur = G.units[G.selected];
 
     const body = `
-      <div style="width:20%;display:flex;justify-content:center;min-height:0;">${buildFuselageSvg('galley')}</div>
-      <div class="a350-panel" style="flex:1.15;">
-        <div class="a350-panel-head">Cooling Units</div>
-        <div class="a350-panel-body">
-          <div class="scroll-list-wrap">
-            <div class="scroll-list-items">
-              ${slice
-                .map((u, i) => {
-                  const idx = start + i;
-                  return `<button class="a350-btn list-item-btn ${G.selected === idx ? 'active' : ''}" style="min-height:5.5cqh;" data-galley-sel="${idx}" type="button">
-                    <div class="list-item-col"><span>${u.name}</span><span class="list-item-sub">${u.on ? 'On' : 'Off'}</span></div>
-                    <span>${u.set.toFixed(1)}°C</span>
-                  </button>`;
-                })
-                .join('')}
+      <div class="fuselage-col" style="width:18.5%;">${buildFuselageSvg('galley')}</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:2.0cqh;min-height:0;padding-top:1.5cqh;padding-bottom:1.5cqh;">
+        <div style="display:flex;gap:2.4cqw;height:52.5cqh;min-height:0;">
+          <div class="a350-panel" style="width:45%;height:100%;">
+            <div class="a350-panel-head">Cooling Units</div>
+            <div class="a350-panel-body" style="padding:0.75cqh 0.7cqw;">
+              <div class="scroll-list-wrap">
+                <div class="scroll-list-items" style="gap:0.55cqh;">
+                  ${slice
+                    .map((u, i) => {
+                      const idx = start + i;
+                      return `<button class="a350-btn list-item-btn compact-row ${G.selected === idx ? 'active' : ''}" style="height:6.9cqh;" data-galley-sel="${idx}" type="button">
+                        <div class="list-item-col"><span>${u.name}</span><span class="list-item-sub">${u.on ? 'On' : 'Off'}</span></div>
+                        <div class="list-item-right bot-align"><span>${u.set.toFixed(1)}°C</span></div>
+                      </button>`;
+                    })
+                    .join('')}
+                </div>
+                ${renderScrollRail({
+                  upAttr: 'data-galley-page="-1"',
+                  downAttr: 'data-galley-page="1"',
+                  upDisabled: G.page === 0,
+                  downDisabled: G.page >= maxPage,
+                  showThumb: true,
+                  thumbTop: (G.page / Math.max(1, maxPage)) * 55,
+                  thumbHeight: 45,
+                })}
+              </div>
             </div>
-            <div class="scroll-rail">
-              <div class="scroll-track"><div class="scroll-thumb" style="top:${(G.page / Math.max(1, maxPage)) * 60}%;height:40%;"></div></div>
-              <button class="a350-btn a350-arrow-btn" ${G.page === 0 ? 'disabled' : ''} data-galley-page="-1" type="button">⌃⌃</button>
-              <button class="a350-btn a350-arrow-btn" ${G.page >= maxPage ? 'disabled' : ''} data-galley-page="1" type="button">⌄⌄</button>
+          </div>
+          <div style="width:39.5%;display:flex;flex-direction:column;gap:2.0cqh;height:100%;">
+            <div class="a350-panel" style="flex:0 0 auto;">
+              <div class="a350-panel-head">Status</div>
+              <div class="a350-panel-body" style="gap:1.0cqh;padding:1.0cqh 1.0cqw 1.2cqh;font-size:1.05cqw;">
+                <div style="display:flex;justify-content:space-between;padding-right:3.5cqw;"><span>Selected Temp:</span><strong>${cur.set.toFixed(1)}°C</strong></div>
+                <div style="display:flex;justify-content:space-between;padding-right:3.5cqw;"><span>ACU Status:</span><strong>${cur.on ? 'On' : 'Off'}</strong></div>
+              </div>
+            </div>
+            <div class="a350-panel" style="flex:1;">
+              <div class="a350-panel-head">Temperatures</div>
+              <div class="a350-panel-body" style="padding:0;gap:0;">
+                <table class="a350-table" style="height:100%;">
+                  <tbody>
+                    <tr><td style="text-align:right;padding-right:4.2cqw;font-weight:700;">${cur.actual.toFixed(1)}°C</td></tr>
+                    <tr><td>&nbsp;</td></tr>
+                    <tr><td>&nbsp;</td></tr>
+                    <tr><td>&nbsp;</td></tr>
+                    <tr><td>&nbsp;</td></tr>
+                    <tr><td>&nbsp;</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div style="flex:1.1;display:flex;flex-direction:column;gap:0.75cqh;min-height:0;">
-        <div class="a350-panel">
-          <div class="a350-panel-head">Status</div>
-          <div class="a350-panel-body" style="gap:0.4cqh;font-size:1.15cqw;">
-            <div style="display:flex;justify-content:space-between;"><span>Selected Temp:</span><strong>${cur.set.toFixed(1)}°C</strong></div>
-            <div style="display:flex;justify-content:space-between;"><span>ACU Status:</span><strong>${cur.on ? 'On' : 'Off'}</strong></div>
-          </div>
-        </div>
-        <div class="a350-panel">
-          <div class="a350-panel-head">Temperatures</div>
-          <div class="a350-panel-body" style="padding:0.4cqh;">
-            <table class="a350-table">
-              <tbody><tr><td>${cur.actual.toFixed(1)}°C</td></tr><tr><td>&nbsp;</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-        ${state.faults.galley ? `
-          <div class="summary-box" style="flex:1;">
-            <div class="summary-box-head">Caution Summary</div>
-            <div class="summary-box-body">
-              Partial system fault<br/>&nbsp;&nbsp;Cooling performance may be affected when aircraft on ground<br/>
-              <div class="summary-divider"></div>
-              Cooling unit temperature warning<br/>&nbsp;&nbsp;Not sufficient cooling of:<br/>&nbsp;&nbsp;&nbsp;&nbsp;G4AR-ACU
-            </div>
-          </div>
-        ` : ''}
+        ${state.faults.galley
+          ? renderSummaryBox(
+              'Caution Summary',
+              'Partial system fault<br/>&nbsp;&nbsp;Cooling performance may be affected when aircraft on ground<br/>&nbsp;&nbsp;&nbsp;&nbsp;Pay attention to possible temperature warnings<br/><br/>Cooling unit temperature warning · Not sufficient cooling of: G4AR-ACU',
+              { style: 'width:87.5%;height:20.5cqh;', horizontalRail: true }
+            )
+          : ''}
       </div>
     `;
-    return wrapPage('Galley Cooling', '', sb, body, false);
+    return wrapPage('Galley Cooling', '', sb, body, false, 'full-bleed-bottom');
   }
 
   function renderSysInfoPage() {
@@ -1761,42 +2061,33 @@
       { id: 'Power Management', badge: '' },
       { id: 'Miscellaneous', badge: '' },
     ]
-      .map((t) => `<button class="cids-tab ${state.sysinfoTab === t.id ? 'active' : ''}" data-sysinfo-tab="${t.id}" type="button"><span>${t.id}</span>${t.badge}</button>`)
+      .map((t) => `<button class="cids-tab compact-tab ${state.sysinfoTab === t.id ? 'active' : ''}" data-sysinfo-tab="${t.id}" type="button"><span>${t.id}</span>${t.badge}</button>`)
       .join('');
 
     let body = '';
     if (state.sysinfoTab === 'CIDS Internals') {
-      body = `
-        <div class="summary-box" style="flex:1;">
-          <div class="summary-box-head">Caution Summary</div>
-          <div class="summary-box-body">
-            Limited AAP functions available:<br/>&nbsp;&nbsp;FCRC
-            <div class="summary-divider"></div>
-            Check PA/Signs/PAX Call/Lights:<br/>
-            &nbsp;&nbsp;Business Class<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;SR 6, SR 7, SR 9, SR 10, SR 10, SR 11, SR 12, SR 16<br/>
-            &nbsp;&nbsp;Economy Class<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;SR 76
-            <div class="summary-divider"></div>
-            Check Loudspeaker:<br/>
-            &nbsp;&nbsp;Economy Class: Lav 84 OR &nbsp;|&nbsp; Entry 2: Att 2L CL &nbsp;|&nbsp; Entry 4: Att 4L OL &nbsp;|&nbsp; CCRC: Bunk
-          </div>
-        </div>
-      `;
+      body = renderSummaryBox(
+        'Caution Summary',
+        `Limited AAP functions available:<br/>&nbsp;&nbsp;&nbsp;&nbsp;FCRC
+         <div class="summary-divider"></div>
+         Check PA/Signs/PAX Call/Lights:<br/>
+         &nbsp;&nbsp;&nbsp;&nbsp;Business Class<br/>
+         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SR 6, SR 7, SR 9, SR 10, SR 10,<br/>
+         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SR 11, SR 12, SR 16<br/>
+         &nbsp;&nbsp;&nbsp;&nbsp;Economy Class<br/>
+         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SR 76
+         <div class="summary-divider"></div>
+         Check Loudspeaker:<br/>
+         &nbsp;&nbsp;&nbsp;&nbsp;Economy Class<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Lav 84 OR<br/>
+         &nbsp;&nbsp;&nbsp;&nbsp;Entry 2<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Att 2L CL<br/>
+         &nbsp;&nbsp;&nbsp;&nbsp;Entry 4<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Att 4L OL<br/>
+         &nbsp;&nbsp;&nbsp;&nbsp;CCRC<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Bunk`,
+        { style: 'width:45.5%;height:71cqh;align-self:flex-start;margin-top:1.5cqh;', doubleArrow: true }
+      );
     } else if (state.sysinfoTab === 'Power Management') {
-      body = `
-        <div class="summary-box info" style="width:52%;margin:auto;">
-          <div class="summary-box-head">Information</div>
-          <div class="summary-box-body">System Ok</div>
-        </div>
-      `;
+      body = renderSummaryBox('Information', 'System Ok', { isInfo: true, showRail: false, style: 'width:42.5%;height:15.5cqh;margin:auto;' });
     } else {
-      body = `
-        <div class="summary-box info" style="width:52%;margin:auto;">
-          <div class="summary-box-head">Information</div>
-          <div class="summary-box-body">System ok</div>
-        </div>
-      `;
+      body = renderSummaryBox('Information', 'System ok', { isInfo: true, showRail: false, style: 'width:42.5%;height:15.5cqh;margin:auto;' });
     }
     return wrapPage('System Info', tabs, '', body);
   }
@@ -1805,53 +2096,49 @@
   function renderFapSetupPage() {
     const S = state.setup;
     const mkGauge = (label, key, val) => `
-      <div style="display:flex;flex-direction:column;align-items:center;gap:0.6cqh;">
-        <div style="font-size:1.18cqw;font-weight:600;">${label}</div>
-        <div class="v-gauge-group">
-          <div class="v-gauge-track">
-            <div class="v-gauge-fill" style="height:${val}%;"></div>
-            <div class="v-gauge-val">${val} %</div>
-          </div>
-          <div class="v-gauge-btns">
-            <button class="a350-btn a350-arrow-btn" data-setup-step="${key}|10" type="button">+</button>
-            <button class="a350-btn a350-arrow-btn" data-setup-step="${key}|-10" type="button">-</button>
-          </div>
-        </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0.9cqh;">
+        <div style="font-size:1.12cqw;font-weight:600;color:#e6f0ff;">${label}</div>
+        ${renderGaugeBox(`${val} %`, val, 'white', `data-setup-step="${key}|10"`, `data-setup-step="${key}|-10"`)}
       </div>
     `;
 
     const body = `
-      <div style="flex:1;display:flex;flex-direction:column;gap:1.1cqh;">
-        <div class="a350-panel" style="flex:1.45;">
+      <div style="width:88%;display:flex;flex-direction:column;gap:3.2cqh;align-self:flex-start;margin-top:1.5cqh;">
+        <div class="a350-panel">
           <div class="a350-panel-head">FAP Internal Settings</div>
-          <div class="a350-panel-body" style="justify-content:space-between;">
-            <div style="display:flex;justify-content:space-around;align-items:flex-start;">
+          <div class="a350-panel-body" style="padding:1.2cqh 1.1cqw 1.0cqh;gap:2.2cqh;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-right:8.5cqw;">
               ${mkGauge('Brightness', 'brightness', S.brightness)}
               ${mkGauge('Loudspeaker', 'loudspeaker', S.loudspeaker)}
               ${mkGauge('Headphone', 'headphone', S.headphone)}
-              <div style="display:flex;flex-direction:column;align-items:center;gap:0.8cqh;">
-                <div style="font-size:1.18cqw;font-weight:600;">Touchscreen Click</div>
-                <button class="a350-btn a350-square-btn ${S.touchClick ? 'active' : ''}" data-action="toggle-touch-click" type="button">Sound<br/>${S.touchClick ? 'On' : 'Off'}</button>
+              <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0.9cqh;">
+                <div style="font-size:1.12cqw;font-weight:600;color:#e6f0ff;">Touchscreen Click</div>
+                <button class="a350-btn sq-btn ${S.touchClick ? 'active' : ''}" data-action="toggle-touch-click" type="button">Sound<br/>${S.touchClick ? 'On' : 'Off'}</button>
               </div>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:0.9cqw;border-top:1px solid rgba(125,174,248,0.3);padding-top:0.8cqh;">
-              <button class="a350-btn" style="width:7.5cqw;height:5.4cqh;" data-action="setup-load" type="button">Load</button>
-              <button class="a350-btn" style="width:7.5cqw;height:5.4cqh;" data-action="setup-save" type="button">Save</button>
+            <div style="display:flex;justify-content:flex-end;gap:0.9cqw;border-top:1px solid rgba(162,204,255,0.28);padding-top:1.0cqh;">
+              <button class="a350-btn sq-btn no-notch" data-action="setup-load" type="button">Load</button>
+              <button class="a350-btn sq-btn no-notch" data-action="setup-save" type="button">Save</button>
             </div>
           </div>
         </div>
-        <div class="a350-panel" style="flex:0.75;">
+        <div class="a350-panel">
           <div class="a350-panel-head">CF Cards Removal</div>
-          <div class="a350-panel-body" style="flex-direction:row;justify-content:space-around;align-items:center;">
-            <div style="display:flex;align-items:center;gap:1cqw;">
-              <span style="width:1.4cqw;height:1.4cqw;background:#9bd7ff;display:inline-block;"></span>
-              <div><strong>CAM</strong><br/><span style="font-size:1.05cqw;">ADX501581100450</span></div>
-              <button class="a350-btn" data-action="cf-remove-cam" type="button">Remove</button>
+          <div class="a350-panel-body" style="flex-direction:row;align-items:flex-start;padding:1.5cqh 1.1cqw 1.8cqh;">
+            <div style="width:36%;"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:1.1cqh;">
+              <div style="display:flex;align-items:center;gap:0.75cqw;font-size:1.05cqw;">
+                <span style="width:1.45cqw;height:1.95cqh;background:#78d2f0;display:inline-block;"></span><strong>CAM</strong>
+              </div>
+              <div style="font-size:1.02cqw;color:#e6f0ff;">ADX501581100450</div>
+              <button class="a350-btn sq-btn no-notch" data-action="cf-remove-cam" type="button">Remove</button>
             </div>
-            <div style="display:flex;align-items:center;gap:1cqw;">
-              <span style="width:1.4cqw;height:1.4cqw;background:#0f172a;border:1px solid #94a3b8;display:inline-block;"></span>
-              <div><strong>OBRM</strong><br/><span style="font-size:1.05cqw;">ADX2B16877A0008</span></div>
-              <button class="a350-btn" data-action="cf-remove-obrm" type="button">Remove</button>
+            <div style="flex:0.85;display:flex;flex-direction:column;gap:1.1cqh;">
+              <div style="display:flex;align-items:center;gap:0.75cqw;font-size:1.05cqw;">
+                <span style="width:1.45cqw;height:1.95cqh;background:#161b26;border:1px solid #94a3b8;display:inline-block;"></span><strong>OBRM</strong>
+              </div>
+              <div style="font-size:1.02cqw;color:#e6f0ff;">ADX2B16877A0008</div>
+              <button class="a350-btn sq-btn no-notch" data-action="cf-remove-obrm" type="button">Remove</button>
             </div>
           </div>
         </div>
@@ -1861,12 +2148,7 @@
   }
 
   function renderInFlightUnavailable(title, msg) {
-    const body = `
-      <div class="summary-box info" style="width:52%;margin:auto;">
-        <div class="summary-box-head">Information</div>
-        <div class="summary-box-body">${msg}</div>
-      </div>
-    `;
+    const body = renderSummaryBox('Information', msg, { isInfo: true, showRail: false, style: 'width:46%;height:17cqh;margin:auto;' });
     return wrapPage(title, '', '', body, false);
   }
 
@@ -1879,7 +2161,7 @@
       return renderInFlightUnavailable(title, msg);
     }
     if (!state.configUnlocked) {
-      return wrapPage(title, '', sidebarExtra, renderAuthBox('config'), false);
+      return wrapPage(title, '', sidebarExtra, '', false, '', '', renderAuthBox('config', 'Authentication', '', 'auth-lcd-center'));
     }
     return unlockedRenderFn();
   }
@@ -1887,23 +2169,27 @@
   function renderLevelAdjustPage() {
     const L = state.level;
     const sb = `
-      <div class="sb-section-title">Aircraft-wide Adjustment</div>
-      <div class="sb-sub-label">Active Layout</div>
-      <div style="font-size:1.15cqw;font-weight:700;">Layout 1</div>
-      <div style="display:flex;justify-content:flex-end;">
-        <button class="a350-btn a350-square-btn" disabled type="button">Save<br/>All</button>
+      <div class="sb-band-head">Aircraft-wide Adjustment</div>
+      <div class="sb-band">
+        <div class="sb-band-subhead">Active Layout</div>
+        <div class="sb-band-body" style="flex-direction:row;align-items:center;justify-content:space-between;gap:0.4cqw;">
+          <div style="font-size:1.0cqw;font-weight:700;line-height:1.3;">Layout 1<br/>Modified - Count 002</div>
+          <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.7cqh;" disabled type="button">Save<br/>All</button>
+        </div>
       </div>
       ${state.configUnlocked ? `
-        <div class="sb-sub-label" style="margin-top:0.5cqh;">Volume</div>
-        <div style="display:flex;justify-content:flex-end;">
-          <button class="a350-btn a350-square-btn" data-action="level-adjust-all" type="button">Adjust<br/>All</button>
+        <div class="sb-band" style="margin-top:1.4cqh;">
+          <div class="sb-band-subhead">Volume</div>
+          <div class="sb-band-body" style="align-items:flex-end;">
+            <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.7cqh;" data-action="level-adjust-all" type="button">Adjust<br/>All</button>
+          </div>
         </div>
       ` : ''}
     `;
 
     return renderConfigGate('Online Level Adjustment', sb, () => {
       const tabs = ['Zones', 'Entries', 'Rooms', 'Lavatories']
-        .map((t) => `<button class="cids-tab ${L.tab === t ? 'active' : ''}" data-level-tab="${t}" type="button">${t}</button>`)
+        .map((t) => `<button class="cids-tab compact-tab ${L.tab === t ? 'active' : ''}" data-level-tab="${t}" type="button">${t}</button>`)
         .join('');
       const listMap = { Zones: L.zones, Entries: L.entries, Rooms: L.rooms, Lavatories: L.lavs };
       const list = listMap[L.tab];
@@ -1913,65 +2199,60 @@
       const cur = list[L.selected] || list[0];
       const annPct = ((cur.ann + 12) / 18) * 100;
       const chimePct = ((cur.chime + 12) / 18) * 100;
+      const emptyCount = Math.max(0, 6 - slice.length);
 
       const body = `
-        <div class="a350-panel" style="flex:1.15;">
+        <div class="a350-panel" style="width:49.5%;height:71cqh;align-self:flex-start;margin-top:0.8cqh;">
           <div class="a350-panel-head">${L.tab}</div>
-          <div class="a350-panel-body">
-            <table class="a350-table">
-              <thead><tr><th>Location</th><th>Ann</th><th>Chime</th></tr></thead>
-              <tbody>
-                ${slice
-                  .map((r, i) => {
-                    const idx = start + i;
-                    return `<tr class="clickable ${L.selected === idx ? 'selected' : ''}" data-level-row="${idx}">
-                      <td>${r.name}</td><td>${r.ann} dB</td><td>${r.chime} dB</td>
-                    </tr>`;
-                  })
-                  .join('')}
-              </tbody>
-            </table>
-            ${L.tab === 'Lavatories' ? `
-              <div style="display:flex;justify-content:flex-end;gap:0.6cqw;margin-top:auto;">
-                <button class="a350-btn a350-arrow-btn" ${L.page === 0 ? 'disabled' : ''} data-level-page="-1" type="button">⌃⌃</button>
-                <button class="a350-btn a350-arrow-btn" ${L.page >= 1 ? 'disabled' : ''} data-level-page="1" type="button">⌄⌄</button>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-        <div class="a350-panel" style="flex:1;">
-          <div class="a350-panel-head">Volume</div>
-          <div class="a350-panel-body" style="justify-content:space-between;">
-            <div style="display:flex;justify-content:space-around;">
-              <div style="text-align:center;">
-                <div style="font-size:1.1cqw;margin-bottom:0.4cqh;">Announcement<br/>Volume</div>
-                <div class="v-gauge-group">
-                  <div class="v-gauge-track">
-                    <div class="v-gauge-fill" style="height:${Math.max(5, Math.min(100, annPct))}%;"></div>
-                    <div class="v-gauge-val">${cur.ann} dB</div>
-                  </div>
-                  <div class="v-gauge-btns">
-                    <button class="a350-btn a350-arrow-btn" data-vol-step="ann|1" type="button">+</button>
-                    <button class="a350-btn a350-arrow-btn" data-vol-step="ann|-1" type="button">-</button>
-                  </div>
-                </div>
-              </div>
-              <div style="text-align:center;">
-                <div style="font-size:1.1cqw;margin-bottom:0.4cqh;">Chime<br/>Volume</div>
-                <div class="v-gauge-group">
-                  <div class="v-gauge-track">
-                    <div class="v-gauge-fill" style="height:${Math.max(5, Math.min(100, chimePct))}%;"></div>
-                    <div class="v-gauge-val">${cur.chime} dB</div>
-                  </div>
-                  <div class="v-gauge-btns">
-                    <button class="a350-btn a350-arrow-btn" data-vol-step="chime|1" type="button">+</button>
-                    <button class="a350-btn a350-arrow-btn" data-vol-step="chime|-1" type="button">-</button>
-                  </div>
-                </div>
+          <div class="a350-panel-body" style="padding:0;gap:0;">
+            <div style="flex:1;display:flex;min-height:0;">
+              <table class="a350-table" style="flex:1;">
+                <thead><tr><th style="width:56%;">Location</th><th style="width:22%;">Ann</th><th style="width:22%;">Chime</th></tr></thead>
+                <tbody>
+                  ${slice
+                    .map((r, i) => {
+                      const idx = start + i;
+                      return `<tr class="clickable striped-row-slot ${L.selected === idx ? 'selected' : ''}" data-level-row="${idx}">
+                        <td>${r.name}</td><td>${r.ann} dB</td><td>${r.chime} dB</td>
+                      </tr>`;
+                    })
+                    .join('')}
+                  ${Array.from({ length: emptyCount }, () => '<tr class="striped-row-slot"><td>&nbsp;</td><td></td><td></td></tr>').join('')}
+                </tbody>
+              </table>
+              <div style="display:flex;padding:4.6cqh 0.45cqw 0.4cqh;">
+                ${renderScrollRail({
+                  upAttr: 'data-level-page="-1"',
+                  downAttr: 'data-level-page="1"',
+                  upDisabled: L.tab !== 'Lavatories' || L.page === 0,
+                  downDisabled: L.tab !== 'Lavatories' || L.page >= 1,
+                  showThumb: L.tab === 'Lavatories',
+                  thumbTop: L.page * 50,
+                  thumbHeight: 50,
+                })}
               </div>
             </div>
-            <div style="display:flex;justify-content:flex-end;">
-              <button class="a350-btn" data-action="level-default" type="button">Load Default</button>
+            <div style="display:flex;justify-content:flex-end;gap:0.75cqw;padding:0.75cqh 6.5cqw 0.9cqh;border-top:1px solid rgba(155,198,252,0.22);">
+              <button class="a350-btn sq-btn no-notch" ${L.selected <= 0 ? 'disabled' : ''} data-level-row-step="-1" type="button">${svgSingleTri('up')}</button>
+              <button class="a350-btn sq-btn no-notch" ${L.selected >= list.length - 1 ? 'disabled' : ''} data-level-row-step="1" type="button">${svgSingleTri('down')}</button>
+            </div>
+          </div>
+        </div>
+        <div class="a350-panel" style="width:42.5%;align-self:flex-start;margin-top:0.8cqh;">
+          <div class="a350-panel-head">Volume</div>
+          <div class="a350-panel-body" style="padding:1.1cqh 1.0cqw 1.0cqh;gap:1.4cqh;">
+            <div style="display:flex;justify-content:space-between;padding-right:0.5cqw;">
+              <div>
+                <div style="font-size:1.05cqw;font-weight:600;margin-bottom:0.8cqh;">Announcement Volume</div>
+                ${renderGaugeBox(`${cur.ann} dB`, Math.max(8, Math.min(100, annPct)), 'white', 'data-vol-step="ann|1"', 'data-vol-step="ann|-1"')}
+              </div>
+              <div>
+                <div style="font-size:1.05cqw;font-weight:600;margin-bottom:0.8cqh;">Chime Volume</div>
+                ${renderGaugeBox(`${cur.chime} dB`, Math.max(8, Math.min(100, chimePct)), 'white', 'data-vol-step="chime|1"', 'data-vol-step="chime|-1"')}
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;border-top:1px solid rgba(155,198,252,0.24);padding-top:0.9cqh;">
+              <button class="a350-btn sq-btn no-notch" data-action="level-default" type="button">Load<br/>Default</button>
             </div>
           </div>
         </div>
@@ -1982,23 +2263,50 @@
 
   function renderLayoutSelectPage() {
     const sb = `
-      <div class="sb-section-title">Repository Information</div>
-      <div style="font-size:1.12cqw;line-height:1.4;">CAM in Repository:<br/><strong>ADX591580900450</strong></div>
+      <div class="sb-band-head" style="margin-top:2.2cqh;">Repository Information</div>
+      <div class="sb-band">
+        <div class="sb-band-body" style="font-size:1.02cqw;line-height:1.55;">
+          <strong>CAM in Repository:</strong><br/>ADX591580900450
+        </div>
+      </div>
     `;
     return renderConfigGate('Layout Selection', sb, () => {
       const tabs = ['CIDS', 'Smoke']
         .map((t) => `<button class="cids-tab ${state.layoutTab === t ? 'active' : ''}" data-layout-tab="${t}" type="button">${t}</button>`)
         .join('');
+      const isCids = state.layoutTab === 'CIDS';
+      const emptyRows = Array.from({ length: 7 }, () =>
+        isCids
+          ? '<tr style="height:6.2cqh;"><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'
+          : '<tr style="height:6.2cqh;"><td>&nbsp;</td><td></td><td></td><td></td></tr>'
+      ).join('');
       const body = `
-        <div style="flex:1;display:flex;flex-direction:column;gap:1cqh;">
-          <table class="a350-table">
-            ${state.layoutTab === 'CIDS'
-              ? `<thead><tr><th>Layout</th><th>Modification</th><th>Description</th><th>Date</th><th>Active</th></tr></thead>
-                 <tbody><tr class="selected"><td>Layout 1</td><td></td><td>CHINA EASTERN AIRLINES<br/>288S 4FC 36BC 32PC 216YC<br/>A350-900 CES01</td><td>26.03.2021</td><td>✓</td></tr></tbody>`
-              : `<thead><tr><th>Layout</th><th>Description</th><th>Date</th><th>Active</th></tr></thead>
-                 <tbody><tr class="selected"><td>Smoke Layout 1</td><td>CHINA EASTERN AIRLINES<br/>288S 4FC 36BC 32PC 216YC<br/>A350-900 CES01</td><td>28.10.2022</td><td>✓</td></tr></tbody>`}
-          </table>
-          <div><button class="a350-btn" style="width:8cqw;height:5.5cqh;" data-action="layout-load" type="button">Load</button></div>
+        <div class="a350-panel" style="width:97%;height:72cqh;align-self:flex-start;margin-top:0.8cqh;">
+          <div style="flex:1;display:flex;min-height:0;">
+            <table class="a350-table" style="flex:1;">
+              ${isCids
+                ? `<thead><tr><th style="width:14%;">Layout</th><th style="width:24%;">Modification</th><th style="width:36%;">Description</th><th style="width:14%;">Date</th><th style="width:12%;">Active</th></tr></thead>
+                   <tbody>
+                     <tr class="selected" style="height:8.5cqh;"><td>Layout 1</td><td></td><td>CHINA EASTERN AIRLINES<br/>288S 4FC 36BC 32PC 216YC<br/>A350-900 CES01</td><td>26.03.2021</td><td style="text-align:center;font-size:1.8cqw;vertical-align:middle;">✓</td></tr>
+                     ${emptyRows}
+                   </tbody>`
+                : `<thead><tr><th style="width:36%;">Layout</th><th style="width:38%;">Description</th><th style="width:14%;">Date</th><th style="width:12%;">Active</th></tr></thead>
+                   <tbody>
+                     <tr class="selected" style="height:8.5cqh;"><td>Smoke Layout 1</td><td>CHINA EASTERN AIRLINES<br/>288S 4FC 36BC 32PC 216YC<br/>A350-900 CES01</td><td>28.10.2022</td><td style="text-align:center;font-size:1.8cqw;vertical-align:middle;">✓</td></tr>
+                     ${emptyRows}
+                   </tbody>`}
+            </table>
+            <div style="display:flex;padding:4.5cqh 0.45cqw 0.4cqh;">
+              ${renderScrollRail()}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75cqh 6.5cqw 0.9cqh 0.9cqw;border-top:1px solid rgba(155,198,252,0.22);">
+            <button class="a350-btn sq-btn no-notch" data-action="layout-load" type="button">Load</button>
+            <div style="display:flex;gap:0.75cqw;">
+              <button class="a350-btn sq-btn no-notch" disabled type="button">${svgSingleTri('up')}</button>
+              <button class="a350-btn sq-btn no-notch" disabled type="button">${svgSingleTri('down')}</button>
+            </div>
+          </div>
         </div>
       `;
       return wrapPage('Layout Selection', tabs, sb, body);
@@ -2007,11 +2315,13 @@
 
   function renderCabinProgPage() {
     const sb = `
-      <div class="sb-section-title">Aircraft-wide Adjustments</div>
-      <div class="sb-sub-label">Active Layout</div>
-      <div style="font-size:1.15cqw;font-weight:700;">Layout 1</div>
-      <div style="display:flex;justify-content:flex-end;">
-        <button class="a350-btn a350-square-btn" disabled type="button">Save<br/>All</button>
+      <div class="sb-band-head">Aircraft-wide Adjustments</div>
+      <div class="sb-band">
+        <div class="sb-band-subhead">Active Layout</div>
+        <div class="sb-band-body" style="flex-direction:row;align-items:center;justify-content:space-between;gap:0.4cqw;">
+          <div style="font-size:1.0cqw;font-weight:700;line-height:1.3;">Layout 1<br/>Modified - Count 001</div>
+          <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.7cqh;" disabled type="button">Save<br/>All</button>
+        </div>
       </div>
     `;
     return renderConfigGate('Cabin Programming', sb, () => {
@@ -2023,84 +2333,97 @@
       const right =
         state.cabinProgTab === 'Zone Programming'
           ? `
-          <div class="a350-panel" style="flex:1;">
+          <div class="a350-panel" style="width:30%;height:73.5cqh;align-self:flex-start;">
             <div class="a350-panel-head">Zone Boundaries</div>
-            <div class="a350-panel-body">
+            <div class="a350-panel-body" style="gap:0.9cqh;">
               ${b
                 .map(
                   (item, idx) => `<button class="a350-btn list-item-btn ${state.cabinProgSelected === idx ? 'active' : ''}" data-cprog-sel="${idx}" type="button">
                   <div class="list-item-col"><span>${item.top}</span><span class="list-item-sub">${item.bot}</span></div>
-                  <div class="list-item-col" style="align-items:flex-end;"><span>SR ${item.topSr}</span><span>SR ${item.botSr}</span></div>
+                  <div class="list-item-col" style="align-items:flex-end;"><span>SR ${item.topSr}</span><span class="list-item-sub">SR ${item.botSr}</span></div>
                 </button>`
                 )
                 .join('')}
             </div>
           </div>
-          <div class="a350-panel" style="flex:0.95;">
+          <div class="a350-panel" style="width:46%;align-self:flex-start;">
             <div class="a350-panel-head">Zone Boundary Adjustment</div>
-            <div class="a350-panel-body" style="justify-content:center;">
-              <div style="display:flex;align-items:center;justify-content:space-around;">
-                <div style="display:flex;flex-direction:column;gap:2.5cqh;font-size:1.2cqw;font-weight:700;">
-                  <span>${cur.top}</span><span>${cur.bot}</span>
+            <div class="a350-panel-body" style="padding:1.2cqh 1.2cqw 1.6cqh;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding-right:4cqw;">
+                <div style="display:flex;flex-direction:column;gap:0.8cqh;width:13cqw;font-size:1.12cqw;font-weight:700;">
+                  <span>${cur.top}</span>
+                  <div style="height:1.5px;background:rgba(225,240,255,0.85);"></div>
+                  <span>${cur.bot}</span>
                 </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:0.6cqh;">
-                  <span style="font-size:1.05cqw;">SR ${cur.min}</span>
-                  <div style="background:#d8e6f8;color:#0f172a;padding:0.4cqh 1cqw;font-weight:700;">SR ${cur.topSr}</div>
-                  <div style="background:#d8e6f8;color:#0f172a;padding:0.4cqh 1cqw;font-weight:700;">SR ${cur.botSr}</div>
-                  <span style="font-size:1.05cqw;">SR ${cur.max}</span>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:0.45cqh;">
+                  <span style="font-size:1.0cqw;font-weight:700;">SR ${cur.min}</span>
+                  <div style="background:#d2e5f9;color:#0f172a;padding:0.55cqh 1.2cqw;font-size:1.08cqw;font-weight:700;min-width:5.4cqw;text-align:center;">SR ${cur.topSr}</div>
+                  <div style="background:#d2e5f9;color:#0f172a;padding:0.55cqh 1.2cqw;font-size:1.08cqw;font-weight:700;min-width:5.4cqw;text-align:center;">SR ${cur.botSr}</div>
+                  <span style="font-size:1.0cqw;font-weight:700;">SR ${cur.max}</span>
                 </div>
                 <div class="v-gauge-btns">
-                  <button class="a350-btn a350-arrow-btn" data-cprog-step="-1" type="button">▲</button>
-                  <button class="a350-btn a350-arrow-btn" data-cprog-step="1" type="button">▼</button>
+                  <button class="a350-btn a350-arrow-btn no-notch" data-cprog-step="-1" type="button">${svgSingleTri('up')}</button>
+                  <button class="a350-btn a350-arrow-btn no-notch" data-cprog-step="1" type="button">${svgSingleTri('down')}</button>
                 </div>
               </div>
             </div>
           </div>`
-          : `
-          <div class="summary-box info" style="flex:1;align-self:center;">
-            <div class="summary-box-head">Information</div>
-            <div class="summary-box-body">
-              <strong>Non Smoker Aircraft</strong><br/><br/>
-              Switch off non smoker aircraft in aircraft-wide adjustment to enable smoke programming.
-            </div>
-          </div>`;
+          : renderSummaryBox(
+              'Information',
+              '<strong>Non Smoker Aircraft</strong><br/><br/>Switch off non smoker aircraft in aircraft-wide adjustment to enable smoke programming.',
+              { isInfo: true, showRail: false, style: 'width:48.5%;height:21cqh;align-self:center;margin-left:14cqw;' }
+            );
 
-      const body = `<div style="width:20%;display:flex;justify-content:center;min-height:0;">${buildFuselageSvg('cabinProg')}</div>${right}`;
-      return wrapPage('Cabin Programming', tabs, sb, body);
+      const body = `<div class="fuselage-col" style="width:17.5%;">${buildFuselageSvg('cabinProg')}</div>${right}`;
+      return wrapPage('Cabin Programming', tabs, sb, body, true, 'full-bleed-bottom');
     });
   }
 
   function renderSwLoadPage() {
     const sb = `
-      <div class="sb-section-title">OBRM Information</div>
-      <div style="font-size:1.12cqw;">Repository: ADX2B16877A0008</div>
+      <div class="sb-band-head" style="margin-top:2.2cqh;">OBRM Information</div>
+      <div class="sb-band">
+        <div class="sb-band-body" style="font-size:1.02cqw;line-height:1.5;">
+          <strong>Repository:</strong>${state.configUnlocked ? '<br/>ADX2B16877A0008' : ''}
+        </div>
+      </div>
     `;
     return renderConfigGate('Software Loading', sb, () => {
-      const body = `
-        <div class="summary-box info" style="width:55%;margin:auto;">
-          <div class="summary-box-head">Software Loading</div>
-          <div class="summary-box-body">OBRM Ready · Active Software Package: A350-CIDS-V4.2<br/>Status: Verified</div>
-        </div>
-      `;
+      const body = renderSummaryBox('Software Loading', 'OBRM Ready · Active Software Package: A350-CIDS-V4.2<br/>Status: Verified', { isInfo: true, showRail: false, style: 'width:48%;height:17cqh;margin:auto;' });
       return wrapPage('Software Loading', '', sb, body, false);
     });
   }
 
   function renderVideoSetUpPage() {
     const sb = state.configUnlocked && !isInFlightRestricted('videoSetUp')
-      ? `<div class="sb-section-title">Video Inhibition Mode</div>
-         <button class="a350-btn" disabled type="button">Inhibit Off</button>
-         <div class="sb-section-title">Camera Selection</div>
-         <div style="background:#d8e6f8;color:#0f172a;padding:0.45cqh 0.6cqw;font-size:1.1cqw;font-weight:700;">COCKPIT ENTRANCE</div>`
+      ? `<div class="sb-band" style="margin-top:2.0cqh;">
+           <div class="sb-band-subhead">Video Inhibition Mode</div>
+           <div class="sb-band-body" style="align-items:flex-end;">
+             <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.7cqh;" disabled type="button">Inhibit<br/>Off</button>
+           </div>
+         </div>
+         <div class="sb-band" style="margin-top:1.4cqh;">
+           <div class="sb-band-subhead">Camera Selection</div>
+           <div class="sb-band-body" style="gap:0.7cqh;">
+             <div style="display:flex;align-items:center;gap:0.5cqw;">
+               <div style="flex:1;height:3.6cqh;background:#d6e6f8;color:#0f172a;padding:0 0.4cqw;font-size:0.9cqw;font-weight:700;display:flex;align-items:center;">COCKPIT ENTRANCE</div>
+               <button class="a350-btn sq-btn-sm no-notch" style="width:5.0cqw;height:6.5cqh;" disabled type="button">${svgSingleTri('up')}</button>
+             </div>
+             <div style="display:flex;justify-content:flex-end;gap:0.5cqw;">
+               <button class="a350-btn sq-btn-sm no-notch" style="width:5.0cqw;height:6.5cqh;" type="button">Select</button>
+               <button class="a350-btn sq-btn-sm no-notch" style="width:5.0cqw;height:6.5cqh;" type="button">${svgSingleTri('down')}</button>
+             </div>
+           </div>
+         </div>`
       : '';
     return renderConfigGate('Video Systems Set-up', sb, () => {
       const body = `
-        <div style="width:18%;display:flex;justify-content:center;min-height:0;">${buildFuselageSvg('videoCam')}</div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:0.8cqh;">
-          <div style="flex:1;border:1.5px solid #9cc2f5;border-radius:0.35cqw;background:linear-gradient(180deg,#1c2a44 0%,#0b1322 100%);display:flex;align-items:center;justify-content:center;">
+        <div class="fuselage-col" style="width:18.5%;">${buildFuselageSvg('videoCam')}</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:1.0cqh;padding-bottom:0.8cqh;">
+          <div style="flex:1;background:rgba(16, 46, 110, 0.25);display:flex;align-items:center;justify-content:center;">
             ${state.video.loading
-              ? '<div style="font-size:1.5cqw;font-weight:700;color:#93c5fd;">Loading Camera Feed...</div>'
-              : `<svg viewBox="0 0 320 180" style="width:88%;height:88%;">
+              ? '<div style="font-size:1.35cqw;font-weight:700;color:#b4d6ff;">Loading Camera Feed...</div>'
+              : `<svg viewBox="0 0 320 180" style="width:86%;height:86%;">
                    <rect x="20" y="15" width="280" height="150" fill="#172338" stroke="#4f6d9a" stroke-width="2"/>
                    <polygon points="70,165 110,45 210,45 250,165" fill="#283956" stroke="#6482b0"/>
                    <rect x="125" y="48" width="70" height="108" fill="#1e2d47" stroke="#89a8d8" stroke-width="2"/>
@@ -2108,17 +2431,33 @@
                    <text x="160" y="30" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="bold">CAM 1 · COCKPIT ENTRANCE (LIVE)</text>
                  </svg>`}
           </div>
-          <div style="display:flex;align-items:center;gap:0.8cqw;">
-            <button class="a350-btn active" data-action="video-preview" type="button">Preview</button>
-            <button class="a350-btn" disabled type="button">Default</button>
-            <button class="a350-btn" disabled type="button">Set-up Detail</button>
-            <span style="margin-left:auto;font-size:1.15cqw;">Brightness: ${state.video.brightness}</span>
-            <button class="a350-btn a350-arrow-btn" data-video-bright="10" type="button">+</button>
-            <button class="a350-btn a350-arrow-btn" data-video-bright="-10" type="button">-</button>
+          <div style="background:rgba(110,168,250,0.16);padding:0.9cqh 0.9cqw;display:flex;align-items:flex-end;gap:0.8cqw;">
+            <div style="display:flex;flex-direction:column;gap:0.8cqh;">
+              <div style="font-size:1.0cqw;font-weight:700;">COCKPIT ENTRANCE</div>
+              <div style="display:flex;gap:0.55cqw;">
+                <button class="a350-btn sq-btn active" data-action="video-preview" type="button">Preview</button>
+                <button class="a350-btn sq-btn no-notch" disabled type="button">Default</button>
+                <button class="a350-btn sq-btn no-notch" disabled type="button">Set-up<br/>Detail</button>
+              </div>
+            </div>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:0.75cqw;">
+              <span style="font-size:1.02cqw;font-weight:600;align-self:flex-start;">Brightness</span>
+              ${renderGaugeBox(`${state.video.brightness}`, 50 + state.video.brightness, 'white', 'data-video-bright="10"', 'data-video-bright="-10"')}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.65cqh;">
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Zoom<br/>In</button>
+              <button class="a350-btn sq-btn no-notch" disabled type="button">Zoom<br/>Out</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3, 4.6cqw);gap:0.45cqw;">
+              <div></div><button class="a350-btn no-notch" style="width:4.6cqw;height:6.4cqh;" disabled type="button">${svgSingleTri('up')}</button><div></div>
+              <button class="a350-btn no-notch" style="width:4.6cqw;height:6.4cqh;" disabled type="button">${svgSingleTri('left')}</button>
+              <button class="a350-btn no-notch" style="width:4.6cqw;height:6.4cqh;" disabled type="button">${svgSingleTri('down')}</button>
+              <button class="a350-btn no-notch" style="width:4.6cqw;height:6.4cqh;" disabled type="button">${svgSingleTri('right')}</button>
+            </div>
           </div>
         </div>
       `;
-      return wrapPage('Video Systems Set-up', '', sb, body, false);
+      return wrapPage('Video Systems Set-up', '', sb, body, false, 'full-bleed-bottom');
     });
   }
 
@@ -2129,17 +2468,25 @@
       ? `<div class="sb-dropdown-wrap">
            <div class="sb-dropdown-btn">
              <div class="sb-dropdown-label">${escapeHtml(LP.subpage)}</div>
-             <button class="a350-btn a350-arrow-btn" data-action="toggle-lpa-dd" type="button">${LP.dropdownOpen ? '⌃⌃' : '⌄⌄'}</button>
+             <button class="a350-btn sq-btn-sm no-notch" style="width:5.2cqw;height:6.6cqh;" data-action="toggle-lpa-dd" type="button">${chevronSvg(LP.dropdownOpen ? 'up' : 'down')}</button>
            </div>
            ${LP.dropdownOpen ? `
              <div class="sb-dropdown-menu">
-               <button class="a350-btn ${isCabin ? 'active' : ''}" data-lpa-subpage="Cabin Illumination" type="button">Cabin Illumination</button>
-               <button class="a350-btn ${!isCabin ? 'active' : ''}" data-lpa-subpage="Auto Dimming" type="button">Auto Dimming</button>
+               <div class="sb-dropdown-btn">
+                 <div class="sb-dropdown-label">${escapeHtml(LP.subpage)}</div>
+                 <button class="a350-btn sq-btn-sm no-notch" style="width:5.0cqw;height:6.4cqh;" data-action="toggle-lpa-dd" type="button">${chevronSvg('up')}</button>
+               </div>
+               <button class="a350-btn ${isCabin ? 'active' : ''}" style="height:6.8cqh;align-items:flex-start;padding-left:0.7cqw;" data-lpa-subpage="Cabin Illumination" type="button">Cabin Illumination</button>
+               <button class="a350-btn ${!isCabin ? 'active' : ''}" style="height:6.8cqh;align-items:flex-start;padding-left:0.7cqw;" data-lpa-subpage="Auto Dimming" type="button">Auto Dimming</button>
              </div>` : ''}
          </div>
-         <div class="sb-section-title">Changed Layout</div>
-         <div style="font-size:1.1cqw;">Layout 1<br/>Modified Count 000</div>
-         <div style="display:flex;justify-content:flex-end;"><button class="a350-btn a350-square-btn" disabled type="button">Save All</button></div>`
+         <div class="sb-band" style="margin-top:0.8cqh;">
+           <div class="sb-band-subhead">Changed Layout</div>
+           <div class="sb-band-body" style="flex-direction:row;align-items:center;justify-content:space-between;gap:0.4cqw;">
+             <div style="font-size:0.98cqw;font-weight:700;line-height:1.3;">Layout 1<br/>Modified Count 000</div>
+             <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.7cqh;" disabled type="button">Save<br/>All</button>
+           </div>
+         </div>`
       : '';
 
     return renderConfigGate(`Lights Programming and Adjustment >> ${LP.subpage}`, sb, () => {
@@ -2147,69 +2494,110 @@
         const tabs = ['Assignment', 'Modification']
           .map((t) => `<button class="cids-tab ${LP.tab === t ? 'active' : ''}" data-lpa-tab="${t}" type="button">${t}</button>`)
           .join('');
+        const headerFilter = `
+          <div style="display:flex;align-items:flex-end;gap:0.75cqw;padding-bottom:0.55cqh;">
+            <div>
+              <div style="font-size:0.98cqw;color:#dbeafe;margin-bottom:0.35cqh;">Filter Settings</div>
+              <div style="width:17cqw;height:3.2cqh;background:#d6e6f8;"></div>
+            </div>
+            <button class="a350-btn sq-btn-sm no-notch" style="height:6.0cqh;" data-action="open-lpa-filter" type="button">Edit<br/>Filter</button>
+            <div style="font-size:0.96cqw;line-height:1.5;color:#dbeafe;">${LP.tab === 'Assignment' ? '446 displayed<br/>446 total' : '106 displayed<br/>106 total'}</div>
+          </div>
+        `;
+        const mkSwatch = (lum, col) => `
+          <div style="display:inline-flex;gap:0.5cqw;align-items:flex-start;">
+            <div style="text-align:center;"><div style="font-size:0.92cqw;font-weight:700;margin-bottom:0.25cqh;">Lum</div><div style="width:2.3cqw;height:3.0cqh;background:${lum};border:1px solid #163060;"></div></div>
+            <div style="text-align:center;"><div style="font-size:0.92cqw;font-weight:700;margin-bottom:0.25cqh;">Col</div><div style="width:2.3cqw;height:3.0cqh;background:${col};border:1px solid #163060;display:flex;align-items:center;justify-content:center;font-weight:800;color:#ffdd44;">${col === '#14171f' ? '×' : ''}</div></div>
+          </div>
+        `;
         const tableHtml =
           LP.tab === 'Assignment'
-            ? `<table class="a350-table">
-                 <thead><tr><th>Area</th><th>Control State</th><th>Assignment/Adjustment</th></tr></thead>
+            ? `<table class="a350-table" style="flex:1;">
+                 <thead><tr><th style="width:28%;">Area</th><th style="width:28%;">Control State</th><th>Assignment/<br/>Adjustment</th></tr></thead>
                  <tbody>
-                   <tr class="selected"><td>Zones / First Class / Scenario Control</td><td>Bright / Light Group 1</td><td>Fade-time 00:05.000 min · F4000-100%</td></tr>
-                   <tr><td>Zones / First Class / Scenario Control</td><td>OFF / Light Group 1</td><td>Fade-time 00:05.000 min · F4000-off</td></tr>
-                   <tr><td>Zones / First Class / Scenario Control</td><td>Excessive Altitude State</td><td>Fade-time 00:02.000 min · Emergency</td></tr>
-                   <tr><td>Zones / First Class / Scenario Control</td><td>Low Air Flow / Light Group 1</td><td>Fade-time 00:20.001 min</td></tr>
-                   <tr><td>Zones / First Class / Scenario Control</td><td>Smoke / Light Group 1</td><td>Fade-time 00:20.001 min</td></tr>
+                   <tr class="selected"><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Bright</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#ffffff', '#f5f2d0')}<div><strong>Fade-time</strong>&nbsp;&nbsp;F4000-100%<br/>00:05.000 min</div></div></td></tr>
+                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>OFF</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#161412', '#f5f2d0')}<div><strong>Fade-time</strong>&nbsp;&nbsp;F4000-off<br/>00:05.000 min</div></div></td></tr>
+                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Excessive Altitude State</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#ffffff', '#f5f2d0')}<div><strong>Fade-time</strong>&nbsp;&nbsp;Emergency<br/>00:02.000 min</div></div></td></tr>
+                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Low Air Flow</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#ffffff', '#14171f')}<div><strong>Fade-time</strong><br/>00:20.001 min</div></div></td></tr>
+                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Smoke</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#ffffff', '#14171f')}<div><strong>Fade-time</strong><br/>00:20.001 min</div></div></td></tr>
+                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Main On</strong></td><td><div style="padding-left:6cqw;"><strong>BRT</strong></div></td></tr>
                  </tbody>
                </table>`
-            : `<table class="a350-table">
-                 <thead><tr><th>Template</th><th>Values</th><th>Usage</th></tr></thead>
+            : `<table class="a350-table" style="flex:1;">
+                 <thead><tr><th style="width:30%;">Template</th><th style="width:46%;">Values</th><th style="width:24%;">Usage</th></tr></thead>
                  <tbody>
                    <tr class="selected"><td>F4000-100% (Discrete)</td><td>Lum Y 510 · Ca 89 / Cb 201 · 00:05.000 min</td><td>79 assignments</td></tr>
                    <tr><td>F4000-50% (Discrete)</td><td>Lum Y 459 · Ca 89 / Cb 201 · 00:05.000 min</td><td>7 assignments</td></tr>
                    <tr><td>F4000-10% (Discrete)</td><td>Lum Y 340 · Ca 89 / Cb 201 · 00:05.000 min</td><td>2 assignments</td></tr>
                    <tr><td>F4000-2,5% (Discrete)</td><td>Lum Y 240 · Ca 89 / Cb 201 · 00:05.000 min</td><td>6 assignments</td></tr>
                    <tr><td>F4000-off (Discrete)</td><td>Lum Y 0 · Ca 89 / Cb 201 · 00:05.000 min</td><td>46 assignments</td></tr>
+                   <tr><td>&nbsp;</td><td></td><td></td></tr>
                  </tbody>
                </table>`;
         const footerBtns =
           LP.tab === 'Assignment'
-            ? `<button class="a350-btn" data-action="open-lpa-filter" type="button">Edit Filter</button>
-               <span style="margin-left:auto;font-size:1.1cqw;">1 selected / 446 total</span>`
-            : `<button class="a350-btn" data-action="open-lpa-templ" type="button">Edit Templ</button>
-               <button class="a350-btn" data-action="open-lpa-usage" type="button">Usage Detail</button>
-               <button class="a350-btn" disabled type="button">Live Play</button>`;
+            ? `<button class="a350-btn sq-btn no-notch" data-action="open-lpa-filter" type="button">Edit</button>
+               <div style="margin-left:auto;display:flex;align-items:center;gap:0.65cqw;">
+                 <div style="font-size:0.98cqw;text-align:right;line-height:1.3;">1 selected<br/>446 total</div>
+                 <button class="a350-btn sq-btn no-notch" disabled type="button">Desel<br/>All</button>
+                 <button class="a350-btn sq-btn no-notch" type="button">Multi<br/>Select</button>
+               </div>`
+            : `<button class="a350-btn sq-btn no-notch" data-action="open-lpa-templ" type="button">Edit<br/>Templ</button>
+               <button class="a350-btn sq-btn no-notch" data-action="open-lpa-usage" type="button">Usage<br/>Detail</button>
+               <button class="a350-btn sq-btn no-notch" disabled type="button">Live<br/>Play</button>`;
         const body = `
-          <div style="flex:1;display:flex;flex-direction:column;gap:0.8cqh;">
-            <div style="display:flex;align-items:center;gap:0.8cqw;">
-              <span style="font-size:1.15cqw;">Filter Settings</span>
-              <div style="flex:1;height:4cqh;background:#dbeafe;border-radius:0.25cqw;"></div>
-              <button class="a350-btn" data-action="open-lpa-filter" type="button">Edit Filter</button>
-              <span style="font-size:1.1cqw;">${LP.tab === 'Assignment' ? '446 displayed / 446 total' : '106 displayed / 106 total'}</span>
+          <div class="a350-panel" style="width:97%;height:67cqh;align-self:flex-start;">
+            <div style="flex:1;display:flex;min-height:0;overflow:hidden;">
+              ${tableHtml}
+              <div style="display:flex;padding:4.6cqh 0.45cqw 0.4cqh;">
+                ${renderScrollRail({ showThumb: true, thumbTop: 0, thumbHeight: 12, downDisabled: false })}
+              </div>
             </div>
-            <div style="flex:1;overflow:auto;">${tableHtml}</div>
-            <div style="display:flex;align-items:center;gap:0.8cqw;">${footerBtns}</div>
+            <div style="display:flex;align-items:center;gap:0.75cqw;padding:0.65cqh 0.75cqw 0.75cqh;border-top:1px solid rgba(155,198,252,0.22);">
+              ${footerBtns}
+            </div>
           </div>
         `;
-        return wrapPage('Lights Programming and Adjustment >> Cabin Illumination', tabs, sb, body);
+        return wrapPage('Lights Programming and Adjustment >> Cabin Illumination', tabs, sb, body, true, '', headerFilter);
       } else {
         const tabs = ['Passenger Signs', 'Decor Lights', 'Reading Lights']
-          .map((t) => `<button class="cids-tab ${LP.autoTab === t ? 'active' : ''}" data-lpa-autotab="${t}" type="button">${t}</button>`)
+          .map((t) => `<button class="cids-tab compact-tab ${LP.autoTab === t ? 'active' : ''}" data-lpa-autotab="${t}" type="button">${t}</button>`)
           .join('');
         const body = `
-          <div style="flex:1;overflow:auto;">
-            <table class="a350-table">
-              <thead><tr><th>${LP.autoTab === 'Decor Lights' ? 'Control' : 'Area'}</th><th>Adjustment</th></tr></thead>
-              <tbody>
-                ${LP.autoTab === 'Decor Lights'
-                  ? '<tr><td colspan="2" style="text-align:center;">0 entries</td></tr>'
-                  : LP.autoTab === 'Passenger Signs'
-                  ? `<tr class="selected"><td>Zones / First Class</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
-                     <tr><td>Zones / Premium Economy</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
-                     <tr><td>Zones / Economy Class</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
-                     <tr><td>Zones / Business Class</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>`
-                  : `<tr class="selected"><td>Zones / First Class</td><td>Minimum Level: 85 % · Threshold: 30 % · Hysteresis: 10 % · Fade-time: 120 s</td></tr>
-                     <tr><td>Zones / Business Class</td><td>Minimum Level: 85 % · Threshold: 30 % · Hysteresis: 10 % · Fade-time: 120 s</td></tr>
-                     <tr><td>Zones / Premium Economy</td><td>Minimum Level: 92 % · Threshold: 30 % · Hysteresis: 10 % · Fade-time: 120 s</td></tr>`}
-              </tbody>
-            </table>
+          <div class="a350-panel" style="width:69%;height:68cqh;align-self:flex-start;margin-top:0.8cqh;">
+            <div style="flex:1;display:flex;min-height:0;">
+              <table class="a350-table" style="flex:1;">
+                <thead><tr><th style="width:36%;">${LP.autoTab === 'Decor Lights' ? 'Control' : 'Area'}</th><th>Adjustment</th></tr></thead>
+                <tbody>
+                  ${LP.autoTab === 'Decor Lights'
+                    ? Array.from({ length: 6 }, () => '<tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>').join('')
+                    : LP.autoTab === 'Passenger Signs'
+                    ? `<tr class="selected striped-row-slot"><td>Zones / First Class</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
+                       <tr class="striped-row-slot"><td>Zones / Premium Economy</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
+                       <tr class="striped-row-slot"><td>Zones / Economy Class</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
+                       <tr class="striped-row-slot"><td>Zones / Business Class</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
+                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>
+                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>`
+                    : `<tr class="selected striped-row-slot"><td>Zones / First Class</td><td>Minimum Level: 85 % · Threshold: 30 % · Hysteresis: 10 % · Fade-time: 120 s</td></tr>
+                       <tr class="striped-row-slot"><td>Zones / Business Class</td><td>Minimum Level: 85 % · Threshold: 30 % · Hysteresis: 10 % · Fade-time: 120 s</td></tr>
+                       <tr class="striped-row-slot"><td>Zones / Premium Economy</td><td>Minimum Level: 92 % · Threshold: 30 % · Hysteresis: 10 % · Fade-time: 120 s</td></tr>
+                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>
+                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>
+                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>`}
+                </tbody>
+              </table>
+              <div style="display:flex;padding:4.6cqh 0.45cqw 0.4cqh;">
+                ${renderScrollRail()}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75cqw;padding:0.7cqh 0.75cqw;border-top:1px solid rgba(155,198,252,0.22);">
+              <button class="a350-btn sq-btn no-notch" type="button">Edit</button>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:0.65cqw;">
+                <div style="font-size:0.98cqw;text-align:right;line-height:1.3;">${LP.autoTab === 'Decor Lights' ? '0 selected<br/>0 total' : '1 selected<br/>4 total'}</div>
+                <button class="a350-btn sq-btn no-notch" disabled type="button">Desel<br/>All</button>
+                <button class="a350-btn sq-btn no-notch" type="button">Multi<br/>Select</button>
+              </div>
+            </div>
           </div>
         `;
         return wrapPage('Lights Programming and Adjustment >> Auto Dimming', tabs, sb, body);
@@ -2219,32 +2607,26 @@
 
   function renderTestDiagPage() {
     return renderConfigGate('Test and Diagnostic >> System State', '', () => {
-      const body = `
-        <div class="summary-box info" style="width:55%;margin:auto;">
-          <div class="summary-box-head">System State</div>
-          <div class="summary-box-body">CIDS Director 1: PASS<br/>CIDS Director 2: PASS<br/>FAP 1L / 2L Bus: OK</div>
-        </div>
-      `;
+      const body = renderSummaryBox('System State', 'CIDS Director 1: PASS<br/>CIDS Director 2: PASS<br/>FAP 1L / 2L Bus: OK', { isInfo: true, showRail: false, style: 'width:48%;height:19cqh;margin:auto;' });
       return wrapPage('Test and Diagnostic >> System State', '', '', body, false);
     });
   }
 
-  // ==================== MENU 应用模式 ====================
+  // ==================== MENU 应用模式 (1:1 IMG_6457 / 6528–6532) ====================
   function renderMenuMode() {
     if (state.menuPage === 'appMenu') {
       return `
         <div class="cids-shell">
           <div class="cids-main-row">
-            <div class="cids-workspace" style="padding:2.4cqh 3cqw;">
-              <div class="cids-page-title">Application Menu</div>
-              <div class="cids-tab-line subtle"></div>
-              <div class="a350-panel" style="width:30cqw;margin-top:1cqh;">
+            <div class="cids-workspace" style="padding:2.2cqh 0 0 26cqw;">
+              <div class="cids-page-title" style="padding-bottom:1.8cqh;">Application Menu</div>
+              <div class="a350-panel" style="width:58cqw;height:78cqh;">
                 <div class="a350-panel-head">Applications</div>
-                <div class="a350-panel-body">
-                  <button class="a350-btn menu-app-btn" data-menu-nav="crewWifi" type="button">Crew Wifi</button>
-                  <button class="a350-btn menu-app-btn" data-menu-nav="manuals" type="button">Manuals</button>
-                  <button class="a350-btn menu-app-btn" data-menu-nav="mail" type="button">Mail</button>
-                  <button class="a350-btn menu-app-btn" data-menu-nav="appsStatus" type="button">Applications Status</button>
+                <div class="a350-panel-body" style="padding:1.2cqh 1.0cqw;gap:1.2cqh;">
+                  <button class="a350-btn menu-app-btn no-notch" data-menu-nav="crewWifi" type="button">Crew Wifi</button>
+                  <button class="a350-btn menu-app-btn no-notch" data-menu-nav="manuals" type="button">Manuals</button>
+                  <button class="a350-btn menu-app-btn no-notch" data-menu-nav="mail" type="button">Mail</button>
+                  <button class="a350-btn menu-app-btn no-notch" data-menu-nav="appsStatus" type="button">Applications Status</button>
                 </div>
               </div>
             </div>
@@ -2254,68 +2636,125 @@
     }
 
     const flightSb = `
-      <div class="sb-section-title" style="margin-top:0;">Current Flight</div>
-      <div style="font-size:1.1cqw;line-height:1.45;">
-        Tail Number: <strong>.B-32CZ</strong><br/>
-        Flight Number: <strong>CES787</strong><br/>
-        Flight: <strong>ZSPD-LIRF</strong><br/>
-        Flight Phase: <strong>CRZ</strong>
+      <div class="sb-band" style="margin-top:8.5cqh;">
+        <div class="sb-band-subhead">Current Flight</div>
+        <div class="sb-band-body" style="padding:0.9cqh 0.75cqw 1.1cqh;gap:0.25cqh;font-size:1.0cqw;">
+          <div style="display:grid;grid-template-columns:52% 48%;row-gap:0.35cqh;">
+            <span>Tail Number</span><strong>.B-32CZ</strong>
+            <span>Flight Number</span><strong>CES787</strong>
+            <span>Flight</span><strong>ZSPD-LIRF</strong>
+            <span>Flight Phase</span><strong>CRZ</strong>
+          </div>
+        </div>
       </div>
     `;
 
     let title = '';
     let extraSb = flightSb;
     let body = '';
+    let headerExtra = '';
 
     if (state.menuPage === 'manuals') {
       title = 'Manuals';
       extraSb += `
-        <div class="sb-section-title">Search In Manual(s)</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45cqw;">
-          <button class="a350-btn" type="button">New Search</button>
-          <button class="a350-btn" disabled type="button">Last Result</button>
-          <button class="a350-btn" type="button">Book-marks</button>
-          <button class="a350-btn" type="button">Table of Content</button>
+        <div class="sb-band" style="margin-top:2.0cqh;">
+          <div class="sb-band-subhead">Search In Manual(s)</div>
+          <div class="sb-band-body" style="padding:0.85cqh 0.6cqw;">
+            <div style="display:grid;grid-template-columns:repeat(3, 5.1cqw);justify-content:space-between;gap:0.75cqh 0.4cqw;">
+              <div></div>
+              <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.6cqh;" type="button">New<br/>Search</button>
+              <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.6cqh;" disabled type="button">Last<br/>Result</button>
+              <div></div>
+              <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.6cqh;" type="button">Book-<br/>marks</button>
+              <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.6cqh;" type="button">Table of<br/>Content</button>
+            </div>
+          </div>
+        </div>
+        <div class="sb-band" style="margin-top:2.0cqh;">
+          <div class="sb-band-subhead">Display On Content</div>
+          <div class="sb-band-body" style="flex-direction:row;align-items:center;gap:0.45cqw;">
+            <div style="flex:1;height:6.2cqh;border:1px solid rgba(205,228,255,0.75);background:rgba(12,34,82,0.5);"></div>
+            <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.5cqh;" type="button">${chevronSvg('down')}</button>
+          </div>
+        </div>
+        <div class="sb-band" style="margin-top:2.0cqh;">
+          <div class="sb-band-subhead">Level Of Information</div>
+          <div class="sb-band-body" style="flex-direction:row;justify-content:space-between;">
+            <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.6cqh;" disabled type="button">1</button>
+            <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.6cqh;" disabled type="button">2</button>
+            <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.6cqh;" disabled type="button">3</button>
+          </div>
         </div>
       `;
-      body = `
-        <div class="summary-box info" style="flex:1;">
-          <div class="summary-box-head">No content available</div>
-          <div class="summary-box-body">No content available to display</div>
-        </div>
-      `;
+      body = renderSummaryBox('No content available', 'No content available to display', { isInfo: true, showRail: false, style: 'width:95.5%;height:77cqh;align-self:flex-start;' });
     } else if (state.menuPage === 'mail') {
       title = 'Mail';
       extraSb += `
-        <div class="sb-section-title">Ground Communication</div>
-        <div style="font-size:1.1cqw;">✕ Not available</div>
-        <button class="a350-btn" data-action="mail-update" type="button">Update Data</button>
+        <div class="sb-band" style="margin-top:2.8cqh;">
+          <div class="sb-band-subhead">Ground Communication</div>
+          <div class="sb-band-body" style="flex-direction:row;align-items:center;justify-content:space-between;gap:0.4cqw;">
+            <div style="font-size:1.05cqw;font-weight:700;">✕ Not available</div>
+            <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.7cqh;" data-action="mail-update" type="button">Update<br/>Data</button>
+          </div>
+        </div>
+        <div style="margin-top:2.8cqh;">
+          ${renderSummaryBox('Information Summary', '&nbsp;', { isInfo: true, showRail: false, style: 'height:13cqh;' })}
+        </div>
       `;
+      headerExtra = `
+        <div style="display:flex;align-items:center;gap:0.9cqw;margin-left:auto;padding-bottom:0.6cqh;">
+          <button class="a350-btn sq-btn-sm no-notch" style="height:6.5cqh;" disabled type="button">Set<br/>Current</button>
+          <div style="display:flex;align-items:center;border:1px solid rgba(190,218,255,0.65);background:rgba(20,48,108,0.55);height:6.5cqh;padding:0 0.7cqw;gap:1.5cqw;font-size:0.98cqw;">
+            <div>initial<br/>current</div><div style="text-align:right;">---<br/>04.02.2014</div>
+          </div>
+          <button class="a350-btn sq-btn-sm no-notch" style="height:6.5cqh;" disabled type="button">${chevronSvg('down')}</button>
+        </div>
+      `;
+      const emptyRows = Array.from({ length: 5 }, () => '<tr style="height:8.2cqh;"><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>').join('');
       body = `
-        <div style="flex:1;display:flex;flex-direction:column;gap:0.8cqh;">
-          <table class="a350-table">
-            <thead><tr><th>Subject</th><th>Document Type</th><th>Document Classification</th><th>Status</th><th class="sort-active">UTC ▼</th></tr></thead>
-            <tbody><tr><td>Read me</td><td>Text file</td><td>Read only</td><td>Read</td><td>07.01.2022 11:02</td></tr></tbody>
-          </table>
+        <div class="a350-panel" style="width:97%;height:71.5cqh;align-self:flex-start;">
+          <div style="flex:1;display:flex;min-height:0;">
+            <table class="a350-table" style="flex:1;">
+              <thead><tr><th style="width:36%;">Subject</th><th style="width:18%;">Document Type</th><th style="width:18%;">Document Classification</th><th style="width:10%;">Status</th><th class="sort-active" style="width:18%;">UTC ▼</th></tr></thead>
+              <tbody>
+                <tr style="height:8.2cqh;"><td>Read me</td><td>Text file</td><td>Read only</td><td>Read</td><td>07.01.2022<br/>11:02</td></tr>
+                ${emptyRows}
+              </tbody>
+            </table>
+            <div style="padding:4.6cqh 0.45cqw 0.4cqh;">
+              ${renderScrollRail({ single: true })}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.65cqw;padding:0.75cqh 0.75cqw;border-top:1px solid rgba(155,198,252,0.22);">
+            <button class="a350-btn sq-btn-sm no-notch" disabled type="button">Open</button>
+            <button class="a350-btn sq-btn-sm no-notch" type="button">Create<br/>New</button>
+            <button class="a350-btn sq-btn-sm no-notch" disabled type="button">Move</button>
+            <button class="a350-btn sq-btn-sm no-notch" disabled type="button">Copy</button>
+            <button class="a350-btn sq-btn-sm no-notch" disabled type="button">Send/<br/>Export</button>
+            <button class="a350-btn sq-btn-sm no-notch" disabled type="button">Delete</button>
+            <div style="margin-left:auto;font-size:0.95cqw;line-height:1.35;">0 file(s) select.<br/>1 file(s) total</div>
+            <button class="a350-btn sq-btn-sm no-notch" type="button">Select<br/>All</button>
+            <button class="a350-btn sq-btn-sm no-notch" disabled type="button">Desel.<br/>All</button>
+          </div>
         </div>
       `;
     } else if (state.menuPage === 'appsStatus') {
       title = 'Status Page';
       body = `
-        <div style="flex:1;display:flex;flex-direction:column;gap:1.2cqh;">
-          <table class="a350-table">
-            <thead><tr><th>Application</th><th>Status</th><th>Action</th></tr></thead>
+        <div style="width:55.5%;display:flex;flex-direction:column;gap:8.5cqh;align-self:flex-start;margin-top:1.5cqh;">
+          <table class="a350-table" style="border:1px solid rgba(155,198,252,0.35);">
+            <thead><tr><th style="width:48%;">Application</th><th style="width:32%;">Status</th><th style="width:20%;">Action</th></tr></thead>
             <tbody>
-              <tr><td>Manuals</td><td><span class="status-badge-sq ok"></span>OK</td><td><button class="a350-btn" data-action="restart-manuals" type="button">Restart</button></td></tr>
-              <tr><td>Mail</td><td><span class="status-badge-sq ok"></span>OK</td><td><button class="a350-btn" data-action="restart-mail" type="button">Restart</button></td></tr>
+              <tr style="height:8.2cqh;"><td style="vertical-align:middle;"><strong>Manuals</strong></td><td style="vertical-align:middle;"><span class="status-badge-sq ok"></span>OK</td><td style="vertical-align:middle;"><button class="a350-btn sq-btn no-notch" data-action="restart-manuals" type="button">Restart</button></td></tr>
+              <tr style="height:8.2cqh;"><td style="vertical-align:middle;"><strong>Mail</strong></td><td style="vertical-align:middle;"><span class="status-badge-sq ok"></span>OK</td><td style="vertical-align:middle;"><button class="a350-btn sq-btn no-notch" data-action="restart-mail" type="button">Restart</button></td></tr>
             </tbody>
           </table>
-          <table class="a350-table">
-            <thead><tr><th>Application</th><th>Status</th></tr></thead>
+          <table class="a350-table" style="border:1px solid rgba(155,198,252,0.35);">
+            <thead><tr><th style="width:48%;">Application</th><th>Status</th></tr></thead>
             <tbody>
-              <tr><td>Ground Communication</td><td><span class="status-badge-sq na"></span>Not available</td></tr>
-              <tr><td>Cockpit printer</td><td><span class="status-badge-sq ok"></span>Available</td></tr>
-              <tr><td>USB</td><td><span class="status-badge-sq fault"></span>Fault</td></tr>
+              <tr><td><strong>Ground Communication</strong></td><td><span class="status-badge-sq na"></span>Not available</td></tr>
+              <tr><td><strong>Cockpit printer</strong></td><td><span class="status-badge-sq ok"></span>Available</td></tr>
+              <tr><td><strong>USB</strong></td><td><span class="status-badge-sq fault"></span>Fault</td></tr>
             </tbody>
           </table>
         </div>
@@ -2323,34 +2762,42 @@
     } else {
       title = 'Crew WiFi';
       extraSb += `
-        <div class="sb-section-title">One Flight Password</div>
-        <button class="a350-btn" data-action="show-wifi-pwd" type="button">Show</button>
+        <div class="sb-band" style="margin-top:3.2cqh;">
+          <div class="sb-band-subhead">One Flight Password</div>
+          <div class="sb-band-body" style="align-items:flex-end;">
+            <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.7cqh;" data-action="show-wifi-pwd" type="button">Show</button>
+          </div>
+        </div>
       `;
       body = `
-        <div style="flex:1;display:flex;flex-direction:column;gap:1cqh;">
-          <div class="a350-panel">
-            <div class="a350-panel-head">WLAN Unit</div>
-            <div class="a350-panel-body">
-              ${state.menu.wifiRestarting
-                ? `<div>Restarting WLAN Unit</div><div class="wifi-progress-stripe"></div>`
-                : `<div style="display:flex;align-items:center;gap:1.2cqw;">
-                     <button class="a350-btn ${state.menu.wifiOn ? 'active' : ''}" style="width:8cqw;height:5.8cqh;" data-action="toggle-wifi" type="button">WiFi</button>
-                     <span>Status: <span class="status-badge-sq ok"></span>OK</span>
-                     <button class="a350-btn" style="margin-left:auto;" data-action="restart-wifi" type="button">Restart</button>
-                   </div>`}
-            </div>
-          </div>
+        <div style="width:55.5%;display:flex;flex-direction:column;gap:3.2cqh;align-self:flex-start;margin-top:1.5cqh;">
+          ${state.menu.wifiRestarting
+            ? `<div class="summary-box info" style="height:12.5cqh;">
+                 <div class="summary-box-head">WLAN Unit</div>
+                 <div class="summary-box-content"><div class="summary-box-body" style="display:flex;flex-direction:column;gap:0.8cqh;padding:0.4cqh 1.2cqw;">
+                   <div><strong>Restarting WLAN Unit</strong></div>
+                   <div class="wifi-progress-stripe"></div>
+                 </div></div>
+               </div>`
+            : `<div class="a350-panel">
+                 <div class="a350-panel-head">WLAN Unit</div>
+                 <div class="a350-panel-body" style="flex-direction:row;align-items:center;padding:1.2cqh 1.0cqw;">
+                   <button class="a350-btn sq-btn ${state.menu.wifiOn ? 'active' : ''}" data-action="toggle-wifi" type="button">WiFi</button>
+                   <span style="margin-left:7.5cqw;font-size:1.12cqw;font-weight:700;">Status: <span class="status-badge-sq ok"></span>OK</span>
+                   <button class="a350-btn sq-btn no-notch" style="margin-left:auto;" data-action="restart-wifi" type="button">Restart</button>
+                 </div>
+               </div>`}
           <div class="a350-panel">
             <div class="a350-panel-head">Authentication Server</div>
-            <div class="a350-panel-body" style="flex-direction:row;align-items:center;justify-content:space-between;">
-              <span>Status: <span class="status-badge-sq ok"></span>OK</span>
-              <button class="a350-btn" ${state.menu.wifiRestarting ? 'disabled' : ''} type="button">Restart</button>
+            <div class="a350-panel-body" style="flex-direction:row;align-items:center;padding:1.2cqh 1.0cqw;">
+              <span style="margin-left:13cqw;font-size:1.12cqw;font-weight:700;">Status: <span class="status-badge-sq ok"></span>OK</span>
+              <button class="a350-btn sq-btn no-notch" style="margin-left:auto;" ${state.menu.wifiRestarting ? 'disabled' : ''} type="button">Restart</button>
             </div>
           </div>
           <div class="a350-panel">
             <div class="a350-panel-head">Telemedicine</div>
-            <div class="a350-panel-body">
-              <span>Status: <span class="status-badge-sq ${state.menu.telemedicineOk ? 'ok' : 'fault'}"></span>${state.menu.telemedicineOk ? 'Available' : 'Failure'}</span>
+            <div class="a350-panel-body" style="padding:1.6cqh 1.0cqw;">
+              <span style="margin-left:13cqw;font-size:1.12cqw;font-weight:700;">Status: <span class="status-badge-sq ${state.menu.telemedicineOk ? 'ok' : 'fault'}"></span>${state.menu.telemedicineOk ? 'Available' : 'Failure'}</span>
             </div>
           </div>
         </div>
@@ -2362,8 +2809,11 @@
         <div class="cids-main-row">
           <aside class="cids-sidebar">${extraSb}</aside>
           <div class="cids-workspace">
-            <div class="cids-header-row"><div class="cids-page-title">${title}</div></div>
-            <div class="cids-tab-line subtle"></div>
+            <div class="cids-header-row">
+              <div class="cids-page-title">${title}</div>
+              ${headerExtra}
+            </div>
+            ${state.menuPage === 'mail' ? '<div class="cids-tab-line"></div>' : ''}
             <div class="cids-body">${body}</div>
           </div>
         </div>
@@ -2372,7 +2822,7 @@
     `;
   }
 
-  // ==================== 模态弹窗渲染 ====================
+  // ==================== 模态弹窗渲染 (1:1 实拍比例) ====================
   function renderModal() {
     if (!state.modal) {
       el.lcdModalLayer.classList.add('hidden');
@@ -2390,63 +2840,86 @@
       if (state.faults.smoke) rows.push({ date: '19.12.2026', utc: '04:52', app: 'Smoke Detection', page: 'smoke', status: 'new' });
       rows.push({ date: '16.12.2026', utc: '09:32', app: 'System Info', page: 'sysinfo', status: 'visited' });
       const selIdx = Math.min(M.sel || 0, rows.length - 1);
+      const emptyCount = Math.max(0, 6 - rows.length);
 
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal orange-modal" style="width:76%;">
+        <div class="lcd-modal orange-modal" style="width:56%;height:74%;">
           <div class="lcd-modal-head">Caution Summary</div>
-          <div class="lcd-modal-body">
-            <table class="a350-table">
-              <thead><tr><th>Date</th><th>UTC</th><th>Application</th><th>Status</th></tr></thead>
-              <tbody>
-                ${rows
-                  .map((r, i) => `<tr class="clickable ${i === selIdx ? 'selected' : ''}" data-caution-row="${i}|${r.page}">
-                    <td>${r.date}</td><td>${r.utc}</td><td>${r.app}</td><td>${r.status}</td>
-                  </tr>`)
-                  .join('')}
-              </tbody>
-            </table>
+          <div class="lcd-modal-body" style="padding:1.4cqh 1.2cqw 0.8cqh;">
+            <div class="a350-panel" style="flex:1;">
+              <div style="flex:1;display:flex;min-height:0;">
+                <table class="a350-table" style="flex:1;">
+                  <thead><tr><th style="width:20%;">Date</th><th style="width:14%;">UTC</th><th style="width:44%;">Application</th><th style="width:22%;">Status</th></tr></thead>
+                  <tbody>
+                    ${rows
+                      .map((r, i) => `<tr class="clickable" style="height:6.8cqh;" data-caution-row="${i}|${r.page}" class="${i === selIdx ? 'selected' : ''}">
+                        <td>${r.date}</td><td>${r.utc}</td><td>${r.app}</td><td>${r.status}</td>
+                      </tr>`.replace('class="clickable" style="height:6.8cqh;" data-caution-row="' + i + '|' + r.page + '" class="' + (i === selIdx ? 'selected' : '') + '"', `class="clickable ${i === selIdx ? 'selected' : ''}" style="height:6.8cqh;" data-caution-row="${i}|${r.page}"`))
+                      .join('')}
+                    ${Array.from({ length: emptyCount }, () => '<tr style="height:6.8cqh;"><td>&nbsp;</td><td></td><td></td><td></td></tr>').join('')}
+                  </tbody>
+                </table>
+                <div style="display:flex;padding:4.2cqh 0.45cqw 0.4cqh;">
+                  ${renderScrollRail()}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75cqh 6.3cqw 0.85cqh 0.75cqw;border-top:1px solid rgba(155,198,252,0.22);">
+                <button class="a350-btn sq-btn no-notch" data-caution-goto="${rows[selIdx].page}" type="button">Go To</button>
+                <div style="display:flex;gap:0.7cqw;">
+                  <button class="a350-btn sq-btn no-notch" ${selIdx <= 0 ? 'disabled' : ''} data-caution-step="-1" type="button">${svgSingleTri('up')}</button>
+                  <button class="a350-btn sq-btn no-notch" ${selIdx >= rows.length - 1 ? 'disabled' : ''} data-caution-step="1" type="button">${svgSingleTri('down')}</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="lcd-modal-foot" style="justify-content:space-between;">
-            <button class="a350-btn" data-caution-goto="${rows[selIdx].page}" type="button">Go To</button>
-            <button class="a350-btn" data-action="close-modal" type="button">Close</button>
+          <div class="lcd-modal-foot">
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Close</button>
           </div>
         </div>
       `;
     } else if (M.type === 'cleanConfirm') {
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:52%;">
+        <div class="lcd-modal" style="width:36%;height:30%;">
           <div class="lcd-modal-head">Clean Function >> Confirmation</div>
-          <div class="lcd-modal-body" style="font-size:1.25cqw;line-height:1.45;">
+          <div class="lcd-modal-body" style="font-size:1.08cqw;line-height:1.45;font-weight:600;">
             Confirm subpanel action:<br/>Lock screen and subpanel for 30 seconds<br/>for display cleaning purpose?
           </div>
           <div class="lcd-modal-foot">
-            <button class="a350-btn" data-action="close-modal" type="button">Cancel</button>
-            <button class="a350-btn" data-action="confirm-clean-lock" type="button">OK</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
+            <button class="a350-btn sq-btn no-notch" data-action="confirm-clean-lock" type="button">OK</button>
           </div>
         </div>
       `;
     } else if (M.type === 'waterPreselect') {
       const steps = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 0];
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:52%;">
+        <div class="lcd-modal" style="width:26%;height:69%;">
           <div class="lcd-modal-head">Water/Waste >> Pre-select</div>
-          <div class="lcd-modal-body">
-            <div style="font-weight:700;">Pre-select Water Quantity</div>
-            <div style="display:flex;align-items:center;justify-content:space-around;">
-              <div style="max-height:32cqh;overflow-y:auto;width:12cqw;display:flex;flex-direction:column;gap:0.25cqh;">
-                ${steps
-                  .map((v) => `<div style="padding:0.2cqh 0.6cqw;border:${M.val === v ? '1.5px solid #fff' : '1px solid transparent'};font-weight:${M.val === v ? '700' : '500'};">${v}%</div>`)
-                  .join('')}
-              </div>
-              <div class="v-gauge-btns">
-                <button class="a350-btn a350-arrow-btn" ${M.val >= 100 ? 'disabled' : ''} data-preselect-step="5" type="button">+</button>
-                <button class="a350-btn a350-arrow-btn" ${M.val <= 0 ? 'disabled' : ''} data-preselect-step="-5" type="button">-</button>
+          <div class="lcd-modal-body" style="padding:1.4cqh 1.2cqw;">
+            <div class="a350-panel" style="flex:1;">
+              <div class="a350-panel-head">Pre-select Water Quantity</div>
+              <div class="a350-panel-body" style="flex-direction:row;align-items:stretch;justify-content:space-between;padding:1.0cqh 1.2cqw;">
+                <div style="display:flex;flex-direction:column;justify-content:space-between;border-left:1.5px solid #e6f0ff;width:8.5cqw;">
+                  ${steps
+                    .map((v) => {
+                      const active = M.val === v;
+                      return `<div style="display:flex;align-items:center;justify-content:space-between;height:1.8cqh;">
+                        <span style="width:${v % 25 === 0 ? '2.2cqw' : '1.4cqw'};height:1.2px;background:#e6f0ff;"></span>
+                        <span style="font-size:0.95cqw;font-weight:700;padding:0 0.35cqw;border:${active ? '1.5px solid #ffffff' : '1px solid transparent'};background:${active ? 'rgba(20,56,134,0.9)' : 'transparent'};">${v}%</span>
+                      </div>`;
+                    })
+                    .join('')}
+                </div>
+                <div class="v-gauge-btns" style="align-self:flex-end;">
+                  <button class="a350-btn a350-arrow-btn no-notch" ${M.val >= 100 ? 'disabled' : ''} data-preselect-step="5" type="button">+</button>
+                  <button class="a350-btn a350-arrow-btn no-notch" ${M.val <= 0 ? 'disabled' : ''} data-preselect-step="-5" type="button">−</button>
+                </div>
               </div>
             </div>
           </div>
           <div class="lcd-modal-foot">
-            <button class="a350-btn" data-action="close-modal" type="button">Cancel</button>
-            <button class="a350-btn" data-action="apply-preselect" type="button">OK</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
+            <button class="a350-btn sq-btn no-notch" data-action="apply-preselect" type="button">OK</button>
           </div>
         </div>
       `;
@@ -2460,65 +2933,79 @@
           : ['Board/Deboard', 'Relax / DEMO', 'Cruise', 'Dining', 'Sunset/Sleep', 'Sunrise/Brkfast'];
       const title = M.type === 'entireScenario' ? 'Lighting >> Entire Scenario' : 'Lighting>>Local Scenario';
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:58%;">
+        <div class="lcd-modal" style="width:33.5%;height:69%;">
           <div class="lcd-modal-head">${title}</div>
-          <div class="lcd-modal-body" style="display:grid;grid-template-columns:1fr 1fr;gap:0.8cqw;">
-            ${list
-              .map((s) => `<button class="a350-btn ${M.val === s ? 'active' : ''}" style="height:6.2cqh;" data-pick-scenario="${s}" type="button">${s}</button>`)
-              .join('')}
+          <div class="lcd-modal-body" style="padding:1.8cqh 1.4cqw;">
+            <div style="flex:1;background:rgba(110,168,250,0.18);padding:1.2cqh 1.0cqw;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:7.2cqh;gap:0.9cqh 0.85cqw;align-content:start;">
+              ${list
+                .map((s) => `<button class="a350-btn ${M.val === s ? 'active' : ''}" style="height:7.2cqh;align-items:flex-start;padding-left:0.8cqw;" data-pick-scenario="${s}" type="button">${s}${M.type === 'entireScenario' && s === 'TTL' ? '<span style="font-size:0.92cqw;">End</span>' : ''}</button>`)
+                .join('')}
+            </div>
           </div>
           <div class="lcd-modal-foot">
-            <button class="a350-btn" data-action="close-modal" type="button">Cancel</button>
-            <button class="a350-btn" data-action="apply-scenario" type="button">Start</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
+            <button class="a350-btn sq-btn no-notch" data-action="apply-scenario" type="button">Start</button>
           </div>
         </div>
       `;
     } else if (M.type === 'infoError') {
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:48%;">
+        <div class="lcd-modal" style="width:29%;height:26%;">
           <div class="lcd-modal-head">${escapeHtml(M.title)}</div>
-          <div class="lcd-modal-body" style="font-size:1.25cqw;">
+          <div class="lcd-modal-body" style="font-size:1.05cqw;line-height:1.45;">
             The code provided is incorrect.<br/>Please enter the correct code.
           </div>
           <div class="lcd-modal-foot">
-            <button class="a350-btn" data-action="close-modal" type="button">Close</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Close</button>
           </div>
         </div>
       `;
     } else if (M.type === 'qwerty') {
-      const rows = [
-        ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '<-'],
-        ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '(', ')'],
-        ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ':', '!'],
-        ['z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '?'],
-      ];
+      const r1 = ['→|', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '←'];
+      const r2 = ["'", 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '(', ')', 'Del.'];
+      const r3 = ['⇧', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ':', '!', '↵'];
+      const r4 = ['⇧', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '?', '▲'];
+      const renderRow = (arr, extraMap = {}) =>
+        `<div class="qwerty-row">${arr
+          .map((k) => {
+            const cls = extraMap[k] || '';
+            const val = k === '←' || k === 'Del.' ? '<-' : k === '→|' || k === '⇧' || k === '↵' || k === '▲' ? '' : k;
+            return `<button class="a350-btn q-key no-notch ${cls}" data-qwerty="${val}" type="button">${k}</button>`;
+          })
+          .join('')}</div>`;
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:88%;">
-          <div class="lcd-modal-head">On-Screen Keyboard</div>
-          <div class="lcd-modal-body">
-            <div style="display:flex;gap:0.7cqw;">
-              <button class="a350-btn" data-qwerty="CLEAR" type="button">Clear<br/>All</button>
-              <div style="flex:1;background:#fff;color:#0f172a;padding:0.6cqh 0.8cqw;min-height:7cqh;font-size:1.3cqw;font-weight:600;border-radius:0.25cqw;">
+        <div class="lcd-modal" style="width:88%;height:77%;">
+          <div class="lcd-modal-head" style="height:3.6cqh;">&nbsp;</div>
+          <div class="lcd-modal-body" style="padding:1.2cqh 2.6cqw 1.0cqh;gap:1.2cqh;">
+            <div style="display:flex;gap:0.8cqw;height:18cqh;padding-left:6.5cqw;padding-right:8.5cqw;">
+              <button class="a350-btn sq-btn no-notch" style="align-self:flex-end;" data-qwerty="CLEAR" type="button">Clear<br/>All</button>
+              <div style="flex:1;background:#c6d8ec;color:#0f172a;padding:0.7cqh 0.9cqw;font-size:1.25cqw;font-weight:600;border:1px solid #9bbbe2;">
                 ${escapeHtml(M.text)}|
+              </div>
+              <div style="display:flex;flex-direction:column;justify-content:flex-end;gap:0.6cqh;">
+                <button class="a350-btn sq-btn no-notch" disabled type="button">${svgSingleTri('up')}</button>
+                <button class="a350-btn sq-btn no-notch" disabled type="button">${svgSingleTri('down')}</button>
               </div>
             </div>
             <div class="qwerty-grid">
-              ${rows
-                .map(
-                  (r) => `<div class="qwerty-row">${r
-                    .map((k) => `<button class="a350-btn q-key" data-qwerty="${k}" type="button">${k}</button>`)
-                    .join('')}</div>`
-                )
-                .join('')}
+              ${renderRow(r1, { '→|': 'wide center-key', '←': 'wide center-key' })}
+              ${renderRow(r2, { 'Del.': 'center-key' })}
+              ${renderRow(r3, { '⇧': 'wide center-key', '↵': 'wide center-key' })}
+              ${renderRow(r4, { '⇧': 'wide center-key', '▲': 'center-key' })}
               <div class="qwerty-row">
-                <button class="a350-btn q-key" data-qwerty="/" type="button">/</button>
-                <button class="a350-btn q-key space" data-qwerty=" " type="button">Space</button>
+                <button class="a350-btn q-key no-notch" data-qwerty="/" type="button">/</button>
+                <button class="a350-btn q-key no-notch" data-qwerty="\\" type="button">\</button>
+                <button class="a350-btn q-key no-notch" data-qwerty="@" type="button">@</button>
+                <button class="a350-btn q-key space no-notch" data-qwerty=" " type="button">&nbsp;</button>
+                <button class="a350-btn q-key center-key no-notch" data-qwerty="" type="button">◄</button>
+                <button class="a350-btn q-key center-key no-notch" data-qwerty="" type="button">▼</button>
+                <button class="a350-btn q-key center-key no-notch" data-qwerty="" type="button">►</button>
               </div>
             </div>
           </div>
           <div class="lcd-modal-foot">
-            <button class="a350-btn" data-action="close-modal" type="button">Cancel</button>
-            <button class="a350-btn" data-action="apply-qwerty" type="button">OK</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
+            <button class="a350-btn sq-btn no-notch" data-action="apply-qwerty" type="button">OK</button>
           </div>
         </div>
       `;
@@ -2529,53 +3016,54 @@
         'Aircraft wide/area specific filter',
       ];
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:78%;">
+        <div class="lcd-modal" style="width:62%;height:76%;">
           <div class="lcd-modal-head">Lights Programming and Adjustment >> ${state.lightsPA.tab} >> Edit Filter Settings</div>
-          <div class="lcd-modal-body" style="display:grid;grid-template-columns:1fr 1fr;gap:1cqw;">
-            <div style="display:flex;flex-direction:column;gap:0.55cqh;">
-              ${filters
-                .map((f, idx) => `<button class="a350-btn ${M.sel === idx ? 'active' : ''}" data-filter-cat="${idx}" type="button">${f}</button>`)
-                .join('')}
+          <div class="lcd-modal-body" style="display:grid;grid-template-columns:1fr 1.15fr;gap:1.4cqw;padding:1.6cqh 1.8cqw;">
+            <div class="a350-panel">
+              <div class="a350-panel-head">Filter Selection</div>
+              <div class="a350-panel-body" style="gap:0.65cqh;">
+                ${filters
+                  .map((f, idx) => `<button class="a350-btn list-item-btn compact-row ${M.sel === idx ? 'active' : ''}" data-filter-cat="${idx}" type="button">${f}</button>`)
+                  .join('')}
+              </div>
             </div>
-            <div style="border:1px solid rgba(125,174,248,0.4);padding:0.8cqw;font-size:1.15cqw;">
-              ${M.sel === 0 ? 'Zones (72 Displayed) · First Class · Business Class · Premium Economy · Economy Class'
-                : M.sel === 1 ? 'Scenario Control (96 Displayed) · Lavatory Control (288 Displayed)'
-                : 'Select a filter category on the left.'}
+            <div class="a350-panel">
+              <div class="a350-panel-head">${filters[M.sel] || 'Filter Details'}</div>
+              <div class="a350-panel-body" style="font-size:1.05cqw;line-height:1.5;">
+                ${M.sel === 0 ? 'Zones (72 Displayed) · First Class · Business Class · Premium Economy · Economy Class'
+                  : M.sel === 1 ? 'Scenario Control (96 Displayed) · Lavatory Control (288 Displayed)'
+                  : M.sel === 4 ? 'Light Group 1 (132 Displayed)<br/>Light Group 2 (64 Displayed)<br/>Light Group 3 (64 Displayed)<br/>Light Group 4 (48 Displayed)<br/>Light Group 5 (32 Displayed)<br/>Light Group 6 (8 Displayed)'
+                  : 'Select a filter category on the left.'}
+              </div>
             </div>
           </div>
           <div class="lcd-modal-foot">
-            <button class="a350-btn" data-action="close-modal" type="button">Cancel</button>
-            <button class="a350-btn" data-action="close-modal" type="button">OK</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">OK</button>
           </div>
         </div>
       `;
     } else if (M.type === 'lpaTempl') {
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:78%;">
+        <div class="lcd-modal" style="width:74%;">
           <div class="lcd-modal-head">Lights Programming and Adjustment >> Cabin Illumination >> Modification >> F4000-100%</div>
           <div class="lcd-modal-body">
             <div style="display:flex;align-items:center;gap:1.5cqw;justify-content:space-around;">
-              <div class="v-gauge-group">
-                <div class="v-gauge-track"><div class="v-gauge-fill" style="height:100%;"></div><div class="v-gauge-val">510</div></div>
-              </div>
+              ${renderGaugeBox('510', 100, 'white')}
               <div class="color-wheel-disc"><div class="color-wheel-cross">+</div></div>
-              <div class="v-gauge-group">
-                <div class="v-gauge-track"><div class="v-gauge-fill cyan" style="height:35%;"></div><div class="v-gauge-val">89</div></div>
-              </div>
-              <div class="v-gauge-group">
-                <div class="v-gauge-track"><div class="v-gauge-fill cyan" style="height:75%;"></div><div class="v-gauge-val">201</div></div>
-              </div>
+              ${renderGaugeBox('89', 35, 'cyan')}
+              ${renderGaugeBox('201', 75, 'cyan')}
             </div>
           </div>
           <div class="lcd-modal-foot">
-            <button class="a350-btn" data-action="close-modal" type="button">Cancel</button>
-            <button class="a350-btn" data-action="close-modal" type="button">OK</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">OK</button>
           </div>
         </div>
       `;
     } else if (M.type === 'lpaUsage') {
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:76%;">
+        <div class="lcd-modal" style="width:72%;">
           <div class="lcd-modal-head">Lights Programming and Adjustment >> Cabin Illumination >> Modification >> Usage Detail</div>
           <div class="lcd-modal-body">
             <table class="a350-table">
@@ -2589,7 +3077,7 @@
             </table>
           </div>
           <div class="lcd-modal-foot">
-            <button class="a350-btn" data-action="close-modal" type="button">Close</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Close</button>
           </div>
         </div>
       `;
@@ -2725,10 +3213,86 @@
     }, 1000);
   }
 
+  // ==================== 温度 2 秒延迟升温/降温引擎 ====================
+  let tempDebounceTimer = null;
+  let tempRampInterval = null;
+
+  function scheduleActualTempRamp() {
+    clearTimeout(tempDebounceTimer);
+    clearInterval(tempRampInterval);
+    tempDebounceTimer = setTimeout(() => {
+      tempRampInterval = setInterval(() => {
+        let changed = false;
+        const step = 0.025; // 50ms * 20 = 0.5°C/s
+        state.temp.zones.forEach((z, idx) => {
+          const diff = z.temp - z.actualTemp;
+          if (Math.abs(diff) > 0.001) {
+            z.actualTemp = Math.abs(diff) <= step ? z.temp : z.actualTemp + Math.sign(diff) * step;
+            changed = true;
+            document.querySelectorAll(`[data-fuse-zone="${idx}"]`).forEach((n) => {
+              n.textContent = z.actualTemp.toFixed(1);
+            });
+          }
+        });
+        state.temp.rooms.forEach((r) => {
+          const diff = r.temp - r.actualTemp;
+          if (Math.abs(diff) > 0.001) {
+            r.actualTemp = Math.abs(diff) <= step ? r.temp : r.actualTemp + Math.sign(diff) * step;
+            changed = true;
+            document.querySelectorAll(`[data-fuse-room="${r.name}"]`).forEach((n) => {
+              n.textContent = r.actualTemp === 0 ? '0' : r.actualTemp.toFixed(1);
+            });
+          }
+        });
+        if (!changed) {
+          clearInterval(tempRampInterval);
+          tempRampInterval = null;
+        }
+      }, 50);
+    }, 2000);
+  }
+
+  // ==================== 288 座 Multi Select 区间计算 ====================
+  function parseSeatId(seatId) {
+    const m = String(seatId || '').match(/^(\d+)([A-Z])$/);
+    if (!m) return null;
+    const rowNum = Number(m[1]);
+    const rowIdx = SEAT_LAYOUT.findIndex((r) => r.row === rowNum);
+    const colIdx = ALL_COLS.indexOf(m[2]);
+    if (rowIdx < 0 || colIdx < 0) return null;
+    return { rowIdx, colIdx, rowNum, col: m[2] };
+  }
+
+  function applySeatRange(seatA, seatB) {
+    const a = parseSeatId(seatA);
+    const b = parseSeatId(seatB);
+    if (!a || !b) return;
+    const rMin = Math.min(a.rowIdx, b.rowIdx);
+    const rMax = Math.max(a.rowIdx, b.rowIdx);
+    const cMin = Math.min(a.colIdx, b.colIdx);
+    const cMax = Math.max(a.colIdx, b.colIdx);
+    for (let r = rMin; r <= rMax; r++) {
+      const rowDef = SEAT_LAYOUT[r];
+      for (const col of rowDef.cols) {
+        const ci = ALL_COLS.indexOf(col);
+        if (ci >= cMin && ci <= cMax) {
+          state.seat.inhibited.add(rowDef.row + col);
+        }
+      }
+    }
+  }
+
   // ==================== 事件绑定 ====================
   function navigateTo(pageId) {
     if (state.station === '2L' && (pageId === 'layoutSelect' || pageId === 'swLoad')) {
       pageId = 'fapSetup';
+    }
+    const pageChanged = state.page !== pageId || state.hardwareMode !== 'cids';
+    if (pageChanged) {
+      state.configUnlocked = false;
+      state.ifeUnlocked = false;
+      state.seat.multiSelect = false;
+      state.seat.multiAnchor = null;
     }
     state.hardwareMode = 'cids';
     state.page = pageId;
@@ -2749,17 +3313,27 @@
     render();
   }
 
-  // 288 座 Multi Select 滑动拖选支持
+  // 288 座 Multi Select（支持两点选区如 6A→6L + 滑动拖选）与 Window Dimming 按压变绿/松开恢复
   let draggingSeats = false;
-  let dragSelected = new Set();
+  let didDragSeats = false;
+  let dragStartSeat = null;
+  let dragLastSeat = null;
+  let activeWdimBtn = null;
 
   if (el.lcdSurface) {
     el.lcdSurface.addEventListener('pointerdown', (e) => {
+      const wdimBtn = e.target.closest('.wdim-btn[data-wdim]');
+      if (wdimBtn) {
+        activeWdimBtn = wdimBtn;
+        wdimBtn.classList.add('pressing');
+        return;
+      }
       const seatBtn = e.target.closest('.seat-cell[data-seat]');
       if (seatBtn && state.seat.multiSelect) {
         draggingSeats = true;
-        dragSelected = new Set([seatBtn.dataset.seat]);
-        seatBtn.classList.add('inhibited');
+        didDragSeats = false;
+        dragStartSeat = seatBtn.dataset.seat;
+        dragLastSeat = dragStartSeat;
       }
     });
 
@@ -2767,21 +3341,51 @@
       if (!draggingSeats || !state.seat.multiSelect) return;
       const target = document.elementFromPoint(e.clientX, e.clientY);
       const seatBtn = target && target.closest('.seat-cell[data-seat]');
-      if (seatBtn) {
-        dragSelected.add(seatBtn.dataset.seat);
+      if (seatBtn && seatBtn.dataset.seat !== dragLastSeat) {
+        didDragSeats = true;
+        dragLastSeat = seatBtn.dataset.seat;
         seatBtn.classList.add('inhibited');
       }
     });
 
+    const releasePressVisuals = () => {
+      if (activeWdimBtn) {
+        activeWdimBtn.classList.remove('pressing');
+        activeWdimBtn = null;
+      }
+    };
+
+    window.addEventListener('pointercancel', releasePressVisuals);
     window.addEventListener('pointerup', () => {
+      releasePressVisuals();
       if (draggingSeats && state.seat.multiSelect) {
         draggingSeats = false;
-        for (const s of dragSelected) state.seat.inhibited.add(s);
-        dragSelected.clear();
-        state.seat.multiSelect = false;
-        playTouchBeep();
-        addLog('Multi Select 批量禁用座椅呼叫');
-        render();
+        if (didDragSeats && dragStartSeat && dragLastSeat && dragStartSeat !== dragLastSeat) {
+          applySeatRange(dragStartSeat, dragLastSeat);
+          state.seat.multiAnchor = null;
+          state.seat.multiSelect = false;
+          playTouchBeep();
+          addLog(`Multi Select 划选禁用: ${dragStartSeat} → ${dragLastSeat}`);
+          render();
+        } else if (dragStartSeat) {
+          playTouchBeep();
+          if (!state.seat.multiAnchor) {
+            state.seat.multiAnchor = dragStartSeat;
+            addLog(`Multi Select 起点: ${dragStartSeat}`);
+            render();
+          } else {
+            const fromSeat = state.seat.multiAnchor;
+            const toSeat = dragStartSeat;
+            applySeatRange(fromSeat, toSeat);
+            state.seat.multiAnchor = null;
+            state.seat.multiSelect = false;
+            addLog(`Multi Select 区间禁用: ${fromSeat} → ${toSeat}`);
+            render();
+          }
+        }
+        dragStartSeat = null;
+        dragLastSeat = null;
+        didDragSeats = false;
       }
     });
 
@@ -2839,6 +3443,11 @@
         render();
         return;
       }
+      if (btn.dataset.cautionStep) {
+        state.modal.sel = Math.max(0, (state.modal.sel || 0) + Number(btn.dataset.cautionStep));
+        render();
+        return;
+      }
 
       // Lights
       if (btn.dataset.lightsTab) { state.lights.tab = btn.dataset.lightsTab; render(); return; }
@@ -2878,9 +3487,25 @@
       if (act === 'open-local-scenario') { state.modal = { type: 'localScenario', val: 'Board/Deboard' }; render(); return; }
       if (btn.dataset.pickScenario) { state.modal.val = btn.dataset.pickScenario; render(); return; }
       if (act === 'apply-scenario') {
-        if (state.modal.type === 'entireScenario') state.lights.entireScenario = state.modal.val;
-        else if (state.lights.tab === 'Zones') state.lights.zones[state.lights.selectedZone].scenario = state.modal.val;
-        else state.lights.rooms[state.lights.selectedRoom].scenario = state.modal.val;
+        if (state.modal.type === 'entireScenario') {
+          const sc = state.modal.val;
+          const pctMap = { 'Board/Deboard': 100, Cruise: 60, TTL: 32 };
+          const targetPct = pctMap[sc] !== undefined ? pctMap[sc] : 50;
+          state.lights.entireScenario = sc;
+          Object.keys(state.lights.zones).forEach((zKey) => {
+            state.lights.zones[zKey].scenario = sc;
+            state.lights.zones[zKey].pct = targetPct;
+          });
+          if (state.lights.rooms['Door 2 Bar Area']) {
+            state.lights.rooms['Door 2 Bar Area'].scenario = sc;
+            state.lights.rooms['Door 2 Bar Area'].pct = targetPct;
+          }
+          addLog(`Entire Scenario 同步全舱与 Door 2 Bar Area -> ${sc}`);
+        } else if (state.lights.tab === 'Zones') {
+          state.lights.zones[state.lights.selectedZone].scenario = state.modal.val;
+        } else {
+          state.lights.rooms[state.lights.selectedRoom].scenario = state.modal.val;
+        }
         state.modal = null;
         render();
         return;
@@ -2894,19 +3519,30 @@
       if (btn.dataset.tempStep) {
         const z = state.temp.zones[state.temp.selectedZone];
         z.temp = Math.max(18, Math.min(30, z.temp + Number(btn.dataset.tempStep)));
+        scheduleActualTempRamp();
         render();
         return;
       }
-      if (act === 'temp-reset-all') { state.temp.zones.forEach((z) => { z.temp = 22.0; }); render(); return; }
+      if (act === 'temp-reset-all') {
+        state.temp.zones.forEach((z) => { z.temp = 22.0; });
+        scheduleActualTempRamp();
+        render();
+        return;
+      }
       if (btn.dataset.tempRoom) { state.temp.selectedRoom = btn.dataset.tempRoom; render(); return; }
       if (btn.dataset.tempRoomStep) {
         const r = state.temp.rooms.find((x) => x.name === state.temp.selectedRoom);
-        if (r) r.temp = Math.max(15, Math.min(30, r.temp + Number(btn.dataset.tempRoomStep)));
+        if (r) {
+          r.temp = Math.max(15, Math.min(30, r.temp + Number(btn.dataset.tempRoomStep)));
+          scheduleActualTempRamp();
+        }
         render();
         return;
       }
       if (btn.dataset.tempEntry !== undefined) { state.temp.selectedEntry = Number(btn.dataset.tempEntry); render(); return; }
       if (btn.dataset.tempEntryPage) { state.temp.entryPage += Number(btn.dataset.tempEntryPage); render(); return; }
+      if (act === 'temp-level-high') { state.temp.entries[state.temp.selectedEntry].val = 'High'; render(); return; }
+      if (act === 'temp-level-low') { state.temp.entries[state.temp.selectedEntry].val = 'Low'; render(); return; }
       if (act === 'toggle-heater-room') { state.temp.heaterRoomOn = !state.temp.heaterRoomOn; render(); return; }
       if (act === 'toggle-heater-entry') {
         const cur = state.temp.entries[state.temp.selectedEntry];
@@ -2925,12 +3561,12 @@
       }
       if (act === 'apply-preselect') { state.water.preSelectPct = state.modal.val; state.modal = null; render(); return; }
 
-      // Window Dim & Humi
+      // Window Dim & Humi (Window Dimming 瞬时按压变绿、松开恢复)
       if (btn.dataset.wdim) {
         const [side, level] = btn.dataset.wdim.split('|');
         state.windowDim.side = side;
         state.windowDim.level = level;
-        render();
+        addLog(`Window Dimming: ${side} -> ${level}`);
         return;
       }
       if (act === 'toggle-wdim-local') { state.windowDim.localControl = !state.windowDim.localControl; render(); return; }
@@ -2954,7 +3590,12 @@
         render();
         return;
       }
-      if (act === 'seat-multi-select') { state.seat.multiSelect = !state.seat.multiSelect; render(); return; }
+      if (act === 'seat-multi-select') {
+        state.seat.multiSelect = !state.seat.multiSelect;
+        state.seat.multiAnchor = null;
+        render();
+        return;
+      }
       if (btn.dataset.chimeInhibit) {
         const c = btn.dataset.chimeInhibit;
         state.seat.chimeInhibit[c] = !state.seat.chimeInhibit[c];
@@ -2974,10 +3615,23 @@
       }
       if (act === 'apply-qwerty') { state.seat.readingText = state.modal.text; state.modal = null; render(); return; }
 
-      // IFE Power
+      // IFE Power (切换子页/标签重置密码认证)
       if (act === 'toggle-ife-dd') { state.ife.dropdownOpen = !state.ife.dropdownOpen; render(); return; }
-      if (btn.dataset.ifeSubpage) { state.ife.subpage = btn.dataset.ifeSubpage; state.ife.dropdownOpen = false; render(); return; }
-      if (btn.dataset.ifeTab) { state.ife.tab = btn.dataset.ifeTab; state.authBuffer = ''; render(); return; }
+      if (btn.dataset.ifeSubpage) {
+        if (state.ife.subpage !== btn.dataset.ifeSubpage) state.ifeUnlocked = false;
+        state.ife.subpage = btn.dataset.ifeSubpage;
+        state.ife.dropdownOpen = false;
+        state.authBuffer = '';
+        render();
+        return;
+      }
+      if (btn.dataset.ifeTab) {
+        if (state.ife.tab !== btn.dataset.ifeTab) state.ifeUnlocked = false;
+        state.ife.tab = btn.dataset.ifeTab;
+        state.authBuffer = '';
+        render();
+        return;
+      }
       if (btn.dataset.ifeToggle) {
         const k = btn.dataset.ifeToggle;
         state.ife.zonePower[k] = !state.ife.zonePower[k];
@@ -3012,7 +3666,8 @@
       if (btn.dataset.authClear) { state.authBuffer = ''; render(); return; }
       if (btn.dataset.authOk) {
         const target = btn.dataset.authOk;
-        if (state.authBuffer === ACCESS_CODE) {
+        const expected = target === 'config' ? ACCESS_CODE_CONFIG : ACCESS_CODE_OTHER;
+        if (state.authBuffer === expected) {
           state.authBuffer = '';
           if (target === 'ife') state.ifeUnlocked = true;
           else state.configUnlocked = true;
@@ -3034,6 +3689,13 @@
       // Level Adjust
       if (btn.dataset.levelTab) { state.level.tab = btn.dataset.levelTab; state.level.selected = 0; state.level.page = 0; render(); return; }
       if (btn.dataset.levelRow !== undefined) { state.level.selected = Number(btn.dataset.levelRow); render(); return; }
+      if (btn.dataset.levelRowStep) {
+        const listMap = { Zones: state.level.zones, Entries: state.level.entries, Rooms: state.level.rooms, Lavatories: state.level.lavs };
+        const list = listMap[state.level.tab];
+        state.level.selected = Math.max(0, Math.min(list.length - 1, state.level.selected + Number(btn.dataset.levelRowStep)));
+        render();
+        return;
+      }
       if (btn.dataset.levelPage) { state.level.page += Number(btn.dataset.levelPage); render(); return; }
       if (btn.dataset.volStep) {
         const [field, delta] = btn.dataset.volStep.split('|');
@@ -3097,6 +3759,11 @@
   if (el.btnHwCids) {
     el.btnHwCids.addEventListener('click', () => {
       playHardkeyClick();
+      if (state.hardwareMode !== 'cids') {
+        state.configUnlocked = false;
+        state.ifeUnlocked = false;
+        state.authBuffer = '';
+      }
       state.hardwareMode = 'cids';
       addLog('切换至 CIDS 模式');
       render();
@@ -3105,6 +3772,9 @@
   if (el.btnHwMenu) {
     el.btnHwMenu.addEventListener('click', () => {
       playHardkeyClick();
+      state.configUnlocked = false;
+      state.ifeUnlocked = false;
+      state.authBuffer = '';
       state.hardwareMode = 'menu';
       state.menuPage = 'appMenu';
       addLog('切换至 MENU 应用模式');
