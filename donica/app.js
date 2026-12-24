@@ -473,12 +473,8 @@
   }
 
   function render() {
-    if (el.powerLed) el.powerLed.classList.toggle('lit', state.powerOn);
-    if (el.bay) {
-      el.bay.classList.toggle('latch-open', state.latchOpen);
-      el.bay.classList.toggle('open', state.bayOpen);
-    }
-    document.querySelectorAll('[data-d-fn]').forEach((btn) => {
+    renderDeck(el.unit,state);
+    el.unit.querySelectorAll('[data-d-fn]').forEach((btn) => {
       const fn = btn.dataset.dFn;
       const on = (fn === 'repeat' && state.repeat)
         || (fn === 'setup' && state.screen === 'setup')
@@ -493,7 +489,8 @@
     }
     el.lcd.classList.remove('off');
     if (state.screen === 'splash') {
-      el.lcd.innerHTML = splashScene();
+      el.lcd.classList.add('off');
+      el.lcd.innerHTML = '';
       return;
     }
     if (state.screen === 'player' && state.playing) {
@@ -743,6 +740,8 @@
     stopTimer();
     const sound = state.soundOn;
     state = createInitialState();
+    Object.assign(lower,{powerOn:true,latchOpen:false,bayOpen:false});
+    renderDeck(second,lower);
     state.soundOn = sound;
     addLog('一键重置');
     persist();
@@ -779,49 +778,72 @@
     el.floatingLeft.appendChild(a);
   }
 
+  // The lower deck has no medium or playback feed.
+  const lower = { powerOn:true, latchOpen:false, bayOpen:false };
+  const second = el.unit.cloneNode(true);
+  second.id = 'donica-unit-2';
+  second.querySelectorAll('[id]').forEach(node => { node.id += '-2'; });
+  second.querySelector('[fill="url(#knob-metal)"]')?.setAttribute('fill','url(#knob-metal-2)');
+  second.querySelector('.cassette').remove();
+  second.querySelector('.donica-lcd').classList.add('off');
+  el.unit.after(second);
+
+  function renderDeck(unit, deck) {
+    unit.querySelector('.donica-power-led').classList.toggle('lit',deck.powerOn);
+    unit.classList.toggle('unpowered',!deck.powerOn);
+    const bay=unit.querySelector('.donica-bay');
+    bay.classList.toggle('latch-open',deck.latchOpen);
+    bay.classList.toggle('open',deck.bayOpen);
+    bay.querySelector('.donica-bay-latch').setAttribute('aria-pressed',String(deck.latchOpen));
+    bay.querySelector('.donica-bay-inner').setAttribute('aria-hidden',String(!deck.bayOpen));
+  }
+
+  function bindDeck(unit, name) {
+    const empty = unit === second;
+    unit.setAttribute('aria-label',name+' DONICA');
+    unit.querySelector('.bay-well').setAttribute('aria-label',empty?'Empty':'Tape loaded');
+    unit.addEventListener('click', e => {
+      const deck=empty?lower:state;
+      if (e.target.closest('.donica-bay')) {
+        if (e.target.closest('.donica-bay-latch') && !deck.bayOpen) {
+          deck.latchOpen=!deck.latchOpen;
+          addLog(name+' '+(deck.latchOpen?'OPEN':'CLOSE'));
+        } else if (deck.latchOpen) {
+          deck.bayOpen=!deck.bayOpen;
+          addLog(name+(deck.bayOpen?(empty?' 打开空仓':' 打开已装带仓'):' 合上仓门'));
+        } else return showToast('请先将旋钮旋转至 OPEN');
+        playBeep();
+        return renderDeck(unit,deck);
+      }
+      if (empty) {
+        if (e.target.closest('[data-d-hw="power"]')) {
+          lower.powerOn=!lower.powerOn;
+          addLog('VCP-2 POWER '+(lower.powerOn?'ON':'OFF'));
+          playBeep();
+          renderDeck(unit,lower);
+        } else if (lower.powerOn && e.target.closest('[data-d-hw],[data-d-fn]')) playBeep();
+        return;
+      }
+      if (e.target.closest('.donica-lcd') && state.powerOn && state.screen==='splash') {
+        return handleHw('right');
+      }
+      const hw = e.target.closest('[data-d-hw]');
+      if (hw) {
+        handleHw(hw.dataset.dHw);
+        return;
+      }
+      const fn = e.target.closest('[data-d-fn]');
+      if (fn) {
+        handleFn(fn.dataset.dFn);
+        return;
+      }
+    });
+  }
+
   function bind() {
-    if (el.unit) {
-      el.unit.addEventListener('click', (e) => {
-        const hw = e.target.closest('[data-d-hw]');
-        if (hw) {
-          handleHw(hw.dataset.dHw);
-          return;
-        }
-        const fn = e.target.closest('[data-d-fn]');
-        if (fn) {
-          handleFn(fn.dataset.dFn);
-          return;
-        }
-        if (e.target.closest('#donica-bay-latch')) {
-          if (state.bayOpen) {
-            showToast('请先关闭黑色舱门面板再拧回 CLOSE');
-            return;
-          }
-          state.latchOpen = !state.latchOpen;
-          playBeep(620, 0.04, 0.04);
-          addLog(`旋钮转至 ${state.latchOpen ? 'OPEN' : 'CLOSE'}`);
-          render();
-          return;
-        }
-        if (e.target.closest('#donica-bay')) {
-          if (state.bayOpen) {
-            state.bayOpen = false;
-            playBeep(520, 0.045, 0.045);
-            addLog('关闭黑色舱门面板（请旋回 CLOSE）');
-            render();
-            return;
-          }
-          if (state.latchOpen) {
-            state.bayOpen = true;
-            playBeep(580, 0.045, 0.045);
-            addLog('打开黑色舱门面板（可见双磁带插口）');
-            render();
-          } else {
-            showToast('请先将旋钮旋转至 OPEN');
-          }
-        }
-      });
-    }
+    bindDeck(el.unit,'VCP-1');
+    bindDeck(second,'VCP-2');
+    renderDeck(second,lower);
     if (el.btnSound) {
       el.btnSound.addEventListener('click', () => {
         state.soundOn = !state.soundOn;

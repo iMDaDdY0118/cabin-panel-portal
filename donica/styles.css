@@ -269,53 +269,6 @@ html, body {
   gap: 6%;
   cursor: pointer;
 }
-.donica-tape-slot {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.25cqw;
-  background: #0b0c0f;
-  border: 1px solid #383c44;
-  border-radius: 0.25cqw;
-  padding: 0.45cqw 0.7cqw;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
-}
-.tape-mouth {
-  position: relative;
-  height: 2.35cqw;
-  background: #030405;
-  border: 1px solid #2b2f36;
-  border-radius: 0.15cqw;
-  box-shadow: inset 0 3px 6px #000;
-  overflow: hidden;
-}
-.tape-flap {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 16%;
-  height: 36%;
-  background: linear-gradient(180deg, #6b7280, #374151);
-  border-radius: 0.1cqw;
-  opacity: 0.75;
-}
-.tape-guide {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 6%;
-  background: #1f2329;
-  border-right: 1px solid #3a3f47;
-}
-.tape-guide.left { left: 0; }
-.tape-guide.right { right: 0; border-right: none; border-left: 1px solid #3a3f47; }
-.tape-label {
-  font-size: 0.78cqw;
-  font-family: Consolas, monospace;
-  color: #9ca3af;
-  letter-spacing: 0.08em;
-}
 .donica-bay-door {
   position: absolute;
   inset: 0;
@@ -824,3 +777,74 @@ html, body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12.5px;
 }
+
+/* Twin VCP rack. Each faceplate is its own size container. */
+.stage {container-type:size;flex-direction:column;gap:2px;padding:6px 10px 10px}
+.donica-unit {
+  flex:none;width:min(100cqw,105cqh,1100px);height:auto;aspect-ratio:2.13;
+  max-width:none;padding:0;border-radius:5px;background:#111;
+  box-shadow:0 0 0 3px #09090a,0 0 0 6px #45433f,0 8px 23px #000b
+}
+.donica-unit:has(.open){z-index:2}
+.donica-face {
+  padding:0;background:linear-gradient(108deg,#242529,#121316 34%,#252426 75%,#151416);
+  box-shadow:inset 0 .2cqw .2cqw #65625b,inset 0 -.5cqw .35cqw #040405;
+}
+.donica-title {position:absolute;left:10%;top:4%;padding:0;font:900 2.05cqw Arial;letter-spacing:.11cqw;color:#ebe8da}
+.donica-mid {position:absolute;inset:11% 7.5% 22% 3%;grid-template-columns:7% 42% 45%;gap:3%}
+.donica-power-col {justify-content:flex-end;padding-bottom:6cqw;gap:.6cqw}
+.donica-power-led.lit {background:#e0fff1;box-shadow:0 0 .4cqw .25cqw #00ff83,0 0 2cqw .55cqw #00de68}
+.donica-handle {top:6%;height:48%;width:2.35%;border-radius:2cqw;box-shadow:.55cqw .4cqw .8cqw #0009,inset 0 .4cqw .5cqw #fff8}
+.donica-handle.left {left:2%}
+.donica-handle.right {right:2%}
+.donica-lcd-frame {margin-top:1cqw;background:#111317;padding:.22cqw;border-color:#191a1b}
+.donica-lcd.off {background:linear-gradient(120deg,#27313a55,#10161e33 62%,#04050988),linear-gradient(24deg,#05070b,#1b212a);box-shadow:inset 0 0 1.4cqw #06080a}
+.donica-right-stack {gap:3%}
+.donica-fn-frame {flex-basis:26%;padding:.95cqw;gap:1.05cqw;border-color:#bcbab1;background:#131315}
+.donica-fn:not(.active),.donica-btn:not(.donica-power-btn) {
+  background:linear-gradient(155deg,#538ad0,#295fa3 65%,#174481);
+  border:.13cqw solid #16263b;border-radius:.5cqw;
+  box-shadow:inset .12cqw .15cqw .16cqw #a0cafd66,.15cqw .35cqw .38cqw #030508
+}
+.donica-fn {font:700 1.43cqw 'Arial Narrow',Arial;color:#f0f1ed;letter-spacing:-.065cqw}
+.donica-bay {overflow:visible;border:.22cqw solid #080809;box-shadow:0 .18cqw .13cqw #aca089;perspective:none}
+.donica-bay-door {background:linear-gradient(120deg,#222225,#101012 55%,#1c1a1b);box-shadow:inset 0 .18cqw .2cqw #66605b,inset 0 -.3cqw .4cqw #040405}
+.donica-latch-wrap {position:absolute;top:-3%;width:46%;left:32%;margin:0}
+.donica-bay-logo {padding-bottom:2.2cqw}
+.donica-bay-logo strong {font:1000 4.25cqw/.96 Impact,'Arial Black',sans-serif;letter-spacing:0;transform:scaleX(.78);background-image:repeating-linear-gradient(0deg,#eeeae1 0 .24cqw,transparent .24cqw .35cqw)}
+.donica-keyrow {position:absolute;inset:78% 16% 3% 16%;margin:0;padding:0 1.1cqw .8cqw;gap:1cqw;border:0;border-bottom:.14cqw solid #aaa69c;background:none}
+.donica-btn {height:4.7cqw;font-size:2.6cqw;padding:0}
+.donica-btn svg {width:2.25cqw;height:2.25cqw}
+.silk {font:700 1.52cqw 'Arial Narrow',Arial;white-space:nowrap;color:#f1ede1;letter-spacing:-.03cqw}
+.donica-power-btn {background:linear-gradient(145deg,#fff45e,#ffdc00 55%,#edb800)}
+.donica-knurl {width:6cqw;height:6cqw;bottom:3%;box-shadow:.36cqw .55cqw .6cqw #000,inset .25cqw .15cqw .28cqw #afaba255}
+.donica-knurl.left {left:5%}
+.donica-knurl.right {right:5%}
+.donica-knurl::after {color:#111;text-shadow:0 .12cqw .12cqw #aaa}
+.donica-bay-inner {padding:0;gap:0;display:grid;grid-template-rows:40% 60%;visibility:hidden;cursor:pointer}
+.open .donica-bay-inner {visibility:visible}
+.donica-bay.open .donica-bay-door {transform:perspective(80cqw) rotateX(-92deg);opacity:0;pointer-events:none;transition:transform .3s,opacity .12s .18s}
+.bay-sill,.bay-flap {display:flex;align-items:center;justify-content:center;gap:1.2cqw;background:linear-gradient(#232326,#101012);color:#f1eede;font:bold 1.6cqw 'Times New Roman',serif;box-shadow:inset 0 -.16cqw #b5aa90}
+.bay-sill i {width:6cqw;height:3.3cqw;border-radius:4cqw;background:linear-gradient(#070709,#7c776d);box-shadow:inset 0 .45cqw .4cqw #000,0 .15cqw #d4cbb4}
+.bay-sill::before,.bay-sill::after {content:'✚';color:#999;background:#111;border-radius:50%;padding:.25cqw;box-shadow:0 0 .18cqw #e2dac6}
+.bay-well {position:relative;background:linear-gradient(100deg,#b8afa0,#efe1c9 14%,#554f49 16%,#111315 24% 68%,#636572 83%,#17181b);box-shadow:inset 0 1.2cqw 1.7cqw #000b}
+.bay-well::before {content:'';position:absolute;inset:45% 0 0;background:linear-gradient(#716d63,#f1e8cb);clip-path:polygon(0 75%,21% 75%,19% 14%,68% 14%,72% 77%,100% 77%,100% 100%,0 100%)}
+.cassette {position:absolute;inset:5% 20% 29% 18%;background:linear-gradient(110deg,#817b70,#e5dfcd 36%,#b2a896 77%,#ede7d3);border:.24cqw solid #bcb7a4;border-radius:.45cqw;box-shadow:0 1.5cqw 1cqw #000b,inset 0 .4cqw #f2efe3}
+.cassette i {position:absolute;bottom:14%;left:24%;width:1.45cqw;height:1.45cqw;border-radius:50%;background:#eaff8d;box-shadow:0 0 .55cqw .3cqw #9dde00}
+.unpowered .cassette i {background:#454632;box-shadow:none}
+.bay-flap {position:absolute;top:100%;left:-3%;width:106%;height:50%;align-items:end;padding-bottom:1cqw;background:linear-gradient(#1b1919,#373432);transform:perspective(50cqw) rotateX(28deg);transform-origin:top;box-shadow:0 .32cqw #afa994,0 .7cqw #161619,0 1cqw 1.2cqw #0009;font-size:1.36cqw;z-index:5}
+.bay-flap::before {content:'';position:absolute;inset:6% 10% 32%;border-radius:.65cqw;background:#57524b;box-shadow:inset 0 .3cqw .3cqw #151516}
+.bay-flap i {width:2.4cqw;height:2.6cqw;background:linear-gradient(105deg,#504d47,#eae3cf,#585349);box-shadow:0 .6cqw .6cqw #000}
+@media(max-width:650px){.floating-controls{flex-wrap:wrap;padding:4px;gap:4px}.floating-right-group{flex-wrap:wrap;gap:4px}.pill-btn{font-size:11px;padding:5px 7px}}
+
+.donica-handle::before,.donica-handle::after {
+  width:126%;left:-13%;height:13%;border-radius:42%;
+  background:linear-gradient(100deg,#625d54,#dbd6cb 32%,#fff 45%,#7c7971 80%,#373535);
+}
+.donica-handle {background:linear-gradient(90deg,#484744,#c2c0b8 21%,#fffdf6 38%,#aba9a2 55%,#55534e 85%,#252525)}
+.donica-knurl::after {color:#171614;text-shadow:.1cqw .13cqw .09cqw #968f7f;transform:rotate(40deg)}
+.bay-flap::after {content:'';position:absolute;width:9%;height:18%;top:100%;background:repeating-linear-gradient(90deg,#6f5f50 0 .18cqw,#c1b199 .18cqw .3cqw);border-radius:0 0 .5cqw .5cqw}
+.donica-unit:has(.open) .donica-bay {z-index:6}
+.donica-unit:has(.open) .donica-bay-latch {visibility:hidden}
+.donica-lcd.off {cursor:default}
+#donica-unit .donica-lcd.off {cursor:pointer}

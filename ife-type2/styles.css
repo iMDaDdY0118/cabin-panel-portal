@@ -242,8 +242,8 @@ html, body {
 .mas-hk {
   appearance: none;
   border: 1px solid #2b251f;
-  width: 4.8cqw;
-  height: 1.85cqh;
+  width: 4.25cqw;
+  height: 2.25cqh;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--mas-key-hi) 0%, var(--mas-key) 52%, var(--mas-key-dark) 100%);
   box-shadow:
@@ -254,8 +254,8 @@ html, body {
   padding: 0;
 }
 .mas-softkey-row .mas-hk {
-  width: 4.5cqw;
-  height: 1.85cqh;
+  width: 4cqw;
+  height: 2.25cqh;
 }
 .mas-hk:active {
   transform: translateY(1px);
@@ -1670,4 +1670,108 @@ html, body {
   font-weight: 700;
   white-space: nowrap;
   z-index: 5;
+}
+
+/* MAS supplemental LCD views */
+.mas-detail {font-size:1.48cqw}
+.mas-detail [data-mas-side], [data-program] {cursor:pointer}
+.mas-detail .mas-fi-box,.mas-detail .mas-fi-input {background:#fffaf0;border:1px solid #95958d;font:inherit;min-height:0;line-height:1.08;padding:.08cqw .35cqw}
+.mas-detail .mas-fi-grid {display:grid;grid-template-rows:repeat(8,1fr);gap:0;padding:0 1cqw}
+.mas-detail .mas-fi-row {grid-template-columns:14cqw 1fr 12cqw;white-space:nowrap}
+.mas-detail .mas-fi-row:nth-child(5){border-top:1px solid #30322e}
+.mas-detail .mas-fi-row .mas-btn3d {width:100%}
+.mas-detail .mas-fi-cell {gap:1.2cqw}
+.close-form .mas-btn3d {min-width:15cqw;margin-right:2cqw}
+.mas-modal-actions > [data-mas-side] {width:30%;font:2cqw Arial}
+.mas-page:has(.mas-modal) .mas-body {pointer-events:none}
+.program-layout {display:grid;grid-template-columns:16% 66% 18%;grid-template-rows:78% 22%;height:100%;font-size:1.72cqw}
+.program-list,.program-current{text-align:center}
+.program-list {display:grid;grid-template-rows:12% 88%}
+.program-list section,.map-center section,.book-content textarea {background:#fffdf5;border:1px solid #a6a69c;text-align:left;color:#181818;font:1.19cqw/1.04 Consolas,monospace}
+.program-list section {padding:.25cqw}
+.program-list .chosen {color:#315fcc}
+.program-source,.program-arrows {padding-top:2.6cqw}
+.program-source .mas-fi-box {width:100%;justify-content:center}
+.program-arrows {text-align:right}
+.program-arrows div {height:5cqw}
+.program-select {transform:translateY(-1.4cqw)}
+.program-current {align-self:center}
+.program-current .mas-fi-box {min-width:11cqw;justify-content:center}
+.program-current .mas-fi-box:last-child {width:86%;margin-top:.6cqw}
+.book-head {height:23%;display:grid;grid-template-columns:repeat(3,auto 1fr);align-items:center;gap:0 1.1cqw;padding:0 2cqw;border-bottom:1px solid}
+.book-btns {height:77%;display:grid;grid-template-rows:repeat(6,1fr);align-items:center;justify-items:start}
+.book-btns .mas-btn3d {min-width:10cqw}
+.book-btns .mas-btn3d:nth-last-child(3) {grid-row:4}
+.book-btns .mas-btn3d:nth-last-child(2) {grid-row:5}
+.book-btns .mas-btn3d:last-child {grid-row:6}
+.book-content {position:absolute;left:30%;top:25%;height:72%;width:53%;text-align:center;font-size:1.22cqw;display:grid;grid-template-rows:100%}
+.book-content.split {left:35%;width:57%;grid-template-rows:41% 11% 41% 7%}
+.book-content textarea {width:100%;min-height:0;resize:none;user-select:text;-webkit-user-select:text;padding:.4cqw}
+.book-content textarea:focus:not([readonly]) {outline:.15cqw solid #284ea1}
+.vc-src>div {display:flex;align-items:center;width:100%;justify-content:space-between}
+.vc-src .dot {margin-left:auto;height:.94cqw}
+.ife-ctrl-key {position:relative}
+.ife-ctrl-key::before {position:absolute;right:120%;content:'▶'}
+.ife-ctrl-key[data-mas-side="L:5"]::before {content:'■'}
+.ife-ctrl-key[data-mas-side="L:6"]::before {content:'◀◀'}
+.ife-layout:has(.ife-playing) [data-mas-side="L:4"]::before {color:var(--mas-green)}
+.vod-help {
+  position: absolute;
+  top: 16%;
+  left: 1.25%;
+  white-space: pre;
+  font: 1.22cqw/1.02 "Courier New", monospace;
+  letter-spacing: .085cqw;
+  color: #303333;
+}
+.map-keys,.scan-left,.scan-right {width:27%;position:absolute;top:0}
+.map-keys .mas-btn3d {width:9cqw}
+.map-keys .mas-fi-box {width:12cqw;margin-left:.6cqw}
+.map-center {margin:auto;width:39%;height:100%;text-align:center;font-size:1.35cqw}
+.map-center svg {width:100%;height:54%;display:block;margin-bottom:1cqw}
+.map-center .night {filter:brightness(.5) hue-rotate(35deg)}
+.map-center section {width:48%;margin:auto;height:33%;font-size:1cqw}
+.scan-right {right:1.5%;text-align:right;justify-items:end}
+.scan-center {position:absolute;left:23%;width:54%;top:20%;height:78%;text-align:center}
+.scan-center>div {background:#242f3a;height:83%}
+#scan-label div {background:#fff9df;color:#cf54b7;font-size:1.28cqw}
+#scan-label .running {color:#79b031}
+.mas-detail .scan-right .mas-segbar {display:inline-flex}
+.mas-detail .map-keys {width:29%;grid-template-columns:100%}
+.map-keys>div {display:flex;align-items:center}
+.map-keys .mas-btn3d {width:8cqw}
+.map-keys .mas-fi-box {width:9cqw}
+.mas-detail .mas-fi-grid {grid-template-columns:100%}
+.mas-detail .mas-fi-row {grid-template-columns:23% 1fr 21%}
+.mas-detail .mas-fi-row:first-child .mas-fi-cell {justify-content:space-between}
+.mas-detail .mas-fi-row:nth-child(4) {align-items:start}
+.mas-detail .mas-fi-row:nth-child(4) .mas-btn3d {margin-top:.3cqw}
+.mas-detail .mas-fi-row:nth-child(5) .mas-fi-cell {white-space:nowrap;gap:.5cqw}
+.mas-detail .mas-fi-row:nth-child(5) .mas-fi-box {padding:0}
+.mas-detail .mas-fi-row:nth-child(5) .mas-fi-box:first-child {margin-right:1cqw}
+.mas-detail .mas-fi-row:nth-child(5) .mas-fi-box:last-child {margin-left:auto}
+.mas-softlabel.unavailable {color:#999c98}
+.book-content.split {align-items:center;grid-template-rows:39% 12% 39% 10%}
+.book-content textarea {height:100%}
+.close-form .mas-fi-input {width:16cqw}
+.program-layout .program-source,.program-current {white-space:nowrap}
+.vod-box-selected,.vod-box-playing {background:#f8f7f2}
+.vc-src .dot.playing {
+  border: 0;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* IMG_6704 */
+.mas-saving-flight {
+  position: absolute;
+  inset: 40% 7% 39%;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  background: #f7f1e6;
+  border: .8cqw solid #29292d;
+  color: #d581c4;
+  font: 2.17cqw/1 "Courier New", monospace;
+  letter-spacing: .075em;
+  white-space: nowrap;
 }
