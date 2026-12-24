@@ -847,4 +847,4 @@ html, body {
 .donica-unit:has(.open) .donica-bay {z-index:6}
 .donica-unit:has(.open) .donica-bay-latch {visibility:hidden}
 .donica-lcd.off {cursor:default}
-#donica-unit .donica-lcd.off {cursor:pointer}
+.donica-unit:not(.unpowered) .donica-lcd.off {cursor:pointer}

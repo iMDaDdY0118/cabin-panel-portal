@@ -511,14 +511,11 @@
   }
 
   function renderVideoAnnouncePreview(isActive, progId) {
-    if (!isActive) {
-      return '<div class="mas-preview"></div>';
-    }
-    if (progId === 'VCP-2') {
+    if (!isActive || progId !== 'VCP-1') {
       return '<div class="mas-preview"></div>';
     }
     const d = readDonicaState();
-    if (progId === 'VCP-1' && !d.powerOn) return '<div class="mas-preview"></div>';
+    if (!d.powerOn) return '<div class="mas-preview"></div>';
     if (d.powerOn && (d.status === 'PLAYING' || d.status === 'PAUSED') && d.scene && d.scene !== 'safety') {
       return renderDonicaFeedPreview(true);
     }
@@ -631,7 +628,7 @@
           </div>
           <div class="mas-col-center" style="justify-content:flex-start;padding-top:0.5cqw;">
             <div class="va-preview-wrap">${renderVideoAnnouncePreview(m.vaOn, prog.id)}</div>
-            <div class="mas-field" style="width:100%;font-size:1.22cqw;">${programFor(prog.id)}</div>
+            <div class="mas-field" style="width:100%;font-size:1.22cqw;">${escapeText(programFor(prog.id)) || "&nbsp;"}</div>
             <div class="mas-mini-key mas-todo-anchor" data-mas-action="vaPreview" style="align-self:center;justify-content:center;">${m.vaOn ? 'CABIN' : 'PREVIEW'}${devTodoTag('待完善: 仅弹窗提示', 'right')}</div>
           </div>
           <div class="mas-col8 mas-col8-right">
@@ -702,7 +699,7 @@
           </div>
           <div class="mas-col-center">
             <div class="vc-preview-wrap">${previewHtml}</div>
-            <div class="mas-field" style="width:100%;">${centerField}</div>
+            <div class="mas-field" style="width:100%;">${escapeText(centerField) || "&nbsp;"}</div>
             <div class="vc-source-grid">${grid}</div>
           </div>
           <div class="mas-col8 mas-col8-right">
@@ -1731,7 +1728,7 @@ INSERT: Insert Airshow, default 5 min, into the que.</div>`);
       case 'movieRew': m.movieState = 'REWINDING'; setTimeout(() => { m.movieState = 'STOPPED'; renderMas(); }, 800); renderMas(); break;
       case 'pickSource': m.videoSourceIdx = Number(node.dataset.idx) || 0; renderMas(); break;
       case 'toggleVa': m.vaOn = !m.vaOn; if (m.vaOn) m.vaTransport = 'PLAY'; addLog(`VA ${m.vaOn ? 'ON' : 'OFF'}`); renderMas(); break;
-      case 'vaPreview': if (VA_PROGRAMS[m.vaIdx].id !== 'VCP-2') showToast('PREVIEW'); break;
+      case 'vaPreview': if (VA_PROGRAMS[m.vaIdx].id === 'VCP-1') showToast('PREVIEW'); break;
       case 'vaPlay': m.vaTransport = 'PLAY'; m.vaOn = true; renderMas(); break;
       case 'vaStop': m.vaTransport = 'STOP'; renderMas(); break;
       case 'vaFwd': m.vaTransport = 'FWD'; renderMas(); break;

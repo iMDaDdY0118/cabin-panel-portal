@@ -434,6 +434,19 @@
     return `<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1.5 3.5 C1.5 2.5 2.2 2 3.2 2 H7.5 L9 3.6 H16.5 C17.5 3.6 18.2 4.2 18.2 5.2 V12.5 C18.2 13.4 17.5 14 16.5 14 H3.2 C2.2 14 1.5 13.4 1.5 12.5 Z" fill="#f6c453" stroke="#85580a" stroke-width="1.1"/></svg>`;
   }
 
+  function libraryScreen(list, sel, rows, footDir, media) {
+    return `<div class="d-screen">
+      ${clouds()}
+      <div class="d-brand">DONICA</div>
+      <div class="d-titlebar">媒体档案库</div>
+      <div class="d-panel">
+        <div class="d-list">${rows}</div>
+        <div class="d-meta">${metaHtml(list[sel])}</div>
+      </div>
+      <div class="d-foot"><span>目录 : ${esc(footDir)}</span><span>${esc(media)}</span><span>${counterLabel(list, sel)}</span></div>
+    </div>`;
+  }
+
   function renderLibrary() {
     const node = currentNode();
     const items = node.children || rootNodes();
@@ -442,16 +455,7 @@
     state.selected = sel;
     const rows = list.map((it, i) => `<div class="d-item${i === sel ? ' selected' : ''}" data-d-idx="${i}"><span class="d-ico">${itemIconSvg(it.type)}</span><span>${esc(it.name)}</span></div>`).join('') || '<div class="d-item">（空目录）</div>';
     const footDir = dirLabel();
-    el.lcd.innerHTML = `<div class="d-screen">
-      ${clouds()}
-      <div class="d-brand">DONICA</div>
-      <div class="d-titlebar">媒体档案库</div>
-      <div class="d-panel">
-        <div class="d-list">${rows}</div>
-        <div class="d-meta">${metaHtml(list[sel])}</div>
-      </div>
-      <div class="d-foot"><span>目录 : ${esc(footDir)}</span><span>${esc(state.media)}</span><span>${counterLabel(list, sel)}</span></div>
-    </div>`;
+    el.lcd.innerHTML = libraryScreen(list, sel, rows, footDir, state.media);
     const row = el.lcd.querySelector('.d-item.selected');
     if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
   }
@@ -740,7 +744,7 @@
     stopTimer();
     const sound = state.soundOn;
     state = createInitialState();
-    Object.assign(lower,{powerOn:true,latchOpen:false,bayOpen:false});
+    Object.assign(lower,{awake:false,media:"CF",powerOn:true,latchOpen:false,bayOpen:false});
     renderDeck(second,lower);
     state.soundOn = sound;
     addLog('一键重置');
@@ -779,7 +783,7 @@
   }
 
   // The lower deck has no medium or playback feed.
-  const lower = { powerOn:true, latchOpen:false, bayOpen:false };
+  const lower = { awake:false, media:"CF", powerOn:true, latchOpen:false, bayOpen:false };
   const second = el.unit.cloneNode(true);
   second.id = 'donica-unit-2';
   second.querySelectorAll('[id]').forEach(node => { node.id += '-2'; });
@@ -789,6 +793,13 @@
   el.unit.after(second);
 
   function renderDeck(unit, deck) {
+    if (unit === second) {
+      const lcd = unit.querySelector('.donica-lcd');
+      const visible = deck.powerOn && deck.awake;
+      lcd.classList.toggle('off', !visible);
+      lcd.innerHTML = visible ? libraryScreen([], 0, '', 'ROOT', deck.media) : '';
+      unit.querySelector('[data-d-fn="cfsd"]').classList.toggle('active', visible && deck.media === 'SD');
+    }
     unit.querySelector('.donica-power-led').classList.toggle('lit',deck.powerOn);
     unit.classList.toggle('unpowered',!deck.powerOn);
     const bay=unit.querySelector('.donica-bay');
@@ -817,11 +828,17 @@
       }
       if (empty) {
         if (e.target.closest('[data-d-hw="power"]')) {
-          lower.powerOn=!lower.powerOn;
+          lower.powerOn = !lower.awake || !lower.powerOn;
+          lower.awake = lower.powerOn;
           addLog('VCP-2 POWER '+(lower.powerOn?'ON':'OFF'));
           playBeep();
           renderDeck(unit,lower);
-        } else if (lower.powerOn && e.target.closest('[data-d-hw],[data-d-fn]')) playBeep();
+        } else if (lower.powerOn && e.target.closest('.donica-lcd,[data-d-hw],[data-d-fn]')) {
+          lower.awake = true;
+          if (e.target.closest('[data-d-fn="cfsd"]')) lower.media = lower.media === 'CF' ? 'SD' : 'CF';
+          playBeep();
+          renderDeck(unit,lower);
+        }
         return;
       }
       if (e.target.closest('.donica-lcd') && state.powerOn && state.screen==='splash') {
