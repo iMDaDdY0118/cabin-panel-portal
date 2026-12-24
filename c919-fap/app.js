@@ -289,6 +289,27 @@
         overhead: 'off',
         readyAt: 0, failed: false, visitedOther: false,
       },
+      paxcomm: {
+        subPage: 'home',
+        lang: 'zh',
+        lanSwitch: true,
+        paxInternetSwitch: true,
+        satSwitch: true,
+        cockpitSwitch: true,
+        decompression: false,
+        groundInhibit: false,
+        blockageZone: false,
+        antennaLocked: true,
+        antennaInstalled: true,
+        satNetwork: true,
+        groundNetwork: true,
+        wap: { wap01: 'normal', wap02: 'normal', wap03: 'normal' },
+        crewDevices: 0,
+        paxDevices: 0,
+        paxAuthed: 0,
+        restartingLan: false,
+        modal: null,
+      },
       faults: {
         evac: false,
       },
@@ -317,6 +338,7 @@
   let ifeHoldTimer = null;
   let ifeHoldInterval = null;
   let ifePointer = null;
+  let paxcommTimer = null;
 
   const el = {
     sidebarNav: document.getElementById('sidebar-nav'),
@@ -327,6 +349,7 @@
     lcdBrightnessLayer: document.getElementById('lcd-brightness-layer'),
     topbarAlertPill: document.getElementById('topbar-alert-pill'),
     topbarPaxCallIcon: document.getElementById('topbar-pax-call-icon'),
+    topbarEcsIcon: document.getElementById('topbar-ecs-icon'),
     clockTz: document.getElementById('clock-tz'),
     clockDate: document.getElementById('clock-date'),
     clockTime: document.getElementById('clock-time'),
@@ -680,6 +703,7 @@
     }
     if (state.heat.fwdFault) items.push({ text: '前服务区加热器故障', page: 'heat', level: 'red' });
     if (state.heat.aftFault) items.push({ text: '后服务区加热器故障', page: 'heat', level: 'red' });
+    if (getPaxCommStatus().ecsAttention) items.push({ text: '空地互联系统注意 (ECS ATTENTION)', page: 'paxcomm', level: 'amber' });
     if (state.faults.evac) items.push({ text: '应急撤离指令激活 (EVACUATION)', page: 'status', level: 'red' });
     return items;
   }
@@ -992,12 +1016,16 @@
     doorValue.onchange = () => { state.doors[doorSelect.value] = doorValue.value; render(); };
   }
   const cylinderOptions = {ready:'就绪', unavailable:'未就绪', unknown:'未知'};
+  const wapOptions = { normal: '正常', fault: '故障', off: '关闭/未知' };
   const trainingOptions = {
     service:{normal:'正常',maint:'维护'}, fault:{none:'无',partial:'部分可用',unusable:'不可用'},
-    level:{lt75:'<75%',gt75:'>75%',full100:'100%'}, left:cylinderOptions, right:cylinderOptions
+    level:{lt75:'<75%',gt75:'>75%',full100:'100%'}, left:cylinderOptions, right:cylinderOptions,
+    wap01: wapOptions, wap02: wapOptions, wap03: wapOptions,
   };
   function trainingGroup(group) {
-    return group === 'lavFaults' ? state.waste.lavFaults : state[group];
+    if (group === 'lavFaults') return state.waste.lavFaults;
+    if (group === 'wap') return state.paxcomm.wap;
+    return state[group];
   }
   trainingInputs.forEach(input => {
     const [group,key] = input.dataset.training.split('.');
@@ -1051,6 +1079,9 @@
 
     if (el.topbarPaxCallIcon) {
       el.topbarPaxCallIcon.classList.toggle('hidden', state.pax.calls.length === 0);
+    }
+    if (el.topbarEcsIcon) {
+      el.topbarEcsIcon.classList.toggle('hidden', !getPaxCommStatus().ecsAttention);
     }
 
     if (el.topbarAlertPill) {
@@ -1926,6 +1957,469 @@
     `;
   }
 
+  function getPaxCommStatus() {
+    const p = state.paxcomm;
+    const lanEffective = p.restartingLan
+      ? 'unknown'
+      : (p.lanSwitch && p.cockpitSwitch && !p.decompression ? 'on' : 'off');
+    const wapStatus = (id) => {
+      if (p.restartingLan) return 'unknown';
+      if (p.wap[id] === 'fault') return 'fault';
+      if (p.wap[id] === 'off') return 'off';
+      return 'normal';
+    };
+    const waps = {
+      wap01: wapStatus('wap01'),
+      wap02: wapStatus('wap02'),
+      wap03: wapStatus('wap03'),
+    };
+    const portalEffective = p.restartingLan ? 'unknown' : (lanEffective === 'on' ? 'online' : 'offline');
+    const antennaTxAllowed = p.satSwitch && p.cockpitSwitch && !p.decompression
+      && !p.groundInhibit && !p.blockageZone && p.antennaLocked && p.antennaInstalled;
+    const antennaTxEffective = p.restartingLan ? 'unknown' : (antennaTxAllowed ? 'on' : 'off');
+    const satEffective = p.restartingLan
+      ? 'unknown'
+      : (antennaTxEffective === 'on' && p.satNetwork ? 'connected' : 'disconnected');
+    const connectedDevices = lanEffective === 'on' ? (p.crewDevices + p.paxDevices) : 0;
+    const internetCount = (satEffective === 'connected' && p.groundNetwork)
+      ? (p.paxInternetSwitch ? p.crewDevices + p.paxAuthed : p.crewDevices)
+      : null;
+    const hasWapFault = Object.values(p.wap).includes('fault');
+    const ecsAttention = lanEffective !== 'on'
+      || antennaTxEffective !== 'on'
+      || hasWapFault
+      || satEffective !== 'connected'
+      || !p.groundNetwork;
+    return {
+      lanEffective,
+      waps,
+      portalEffective,
+      antennaTxEffective,
+      satEffective,
+      connectedDevices,
+      internetCount,
+      ecsAttention,
+    };
+  }
+
+  function showPaxCommBusy(text, ms = 900, afterFn = null) {
+    clearTimeout(paxcommTimer);
+    state.paxcomm.modal = { type: 'busy', text };
+    render();
+    paxcommTimer = setTimeout(() => {
+      state.paxcomm.modal = null;
+      if (afterFn) afterFn();
+      render();
+    }, ms);
+  }
+
+  function renderPaxCommPage() {
+    const p = state.paxcomm;
+    const isEn = p.lang === 'en';
+    const st = getPaxCommStatus();
+    const T = isEn
+      ? {
+          sysMon: 'System Monitoring',
+          maint: 'Maintenance',
+          back: 'Back',
+          devices: 'Connected Devices',
+          unitDev: '',
+          lan: 'LAN',
+          portal: 'Portal Connection',
+          antTx: 'Antenna TX',
+          satConn: 'Satellite Link',
+          netAccess: 'Internet Access',
+          paxNet: 'Pax Internet',
+          on: 'Enabled',
+          off: 'Disabled',
+          online: 'Online',
+          offline: 'Offline',
+          unknown: 'Unknown',
+          connected: 'Connected',
+          disconnected: 'Disconnected',
+          cockpit: 'Cockpit Switch:',
+          openState: 'ON',
+          closeState: 'OFF',
+          sysCtrl: 'System Control',
+          lanLbl: 'LAN:',
+          paxNetLbl: 'Pax Internet:',
+          satLbl: 'Satcom:',
+          btnOn: 'ON',
+          btnOff: 'OFF',
+          btnRestart: 'Restart',
+          notice: 'Notice',
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          busyExec: 'Executing, please wait...',
+          confirmLanRestart: 'Confirm LAN restart?',
+          lanRestarting: 'LAN is restarting, please wait...',
+          lanRestartDone: 'LAN restart completed',
+          confirmSatOff: 'Confirm turning off Satcom?',
+          confirmSatOn: 'Confirm turning on Satcom?',
+          lruTitle: 'Ka Airborne Connectivity LRUs',
+          txCondTitle: 'Antenna TX Interlock Conditions (9 Items)',
+          ok: 'Allowed',
+          inhibit: 'Inhibited',
+        }
+      : {
+          sysMon: '系统监控',
+          maint: '综合维护',
+          back: '返回',
+          devices: '接入设备',
+          unitDev: '个',
+          lan: '局域网',
+          portal: '门户连接',
+          antTx: '天线发射',
+          satConn: '卫星连接',
+          netAccess: '互联网访问',
+          paxNet: '旅客上网',
+          on: '已开启',
+          off: '已关闭',
+          online: '在线',
+          offline: '离线',
+          unknown: '未知',
+          connected: '已连接',
+          disconnected: '未连接',
+          cockpit: '驾驶舱开关：',
+          openState: '打开',
+          closeState: '关闭',
+          sysCtrl: '系统控制',
+          lanLbl: '局域网:',
+          paxNetLbl: '旅客上网:',
+          satLbl: '卫星通信:',
+          btnOn: '打开',
+          btnOff: '关闭',
+          btnRestart: '重启',
+          notice: '提示',
+          cancel: '取消',
+          confirm: '确认',
+          busyExec: '正在执行，请稍等...',
+          confirmLanRestart: '确认重启局域网',
+          lanRestarting: '局域网正在重启中，请稍等...',
+          lanRestartDone: '局域网重启已完成',
+          confirmSatOff: '确认关闭卫星通信?',
+          confirmSatOn: '确认打开卫星通信?',
+          lruTitle: 'Ka 空地互联主要设备状态',
+          txCondTitle: '天线射频发射条件自检（9项）',
+          ok: '允许',
+          inhibit: '禁止',
+        };
+
+    if (p.subPage === 'home') {
+      el.lcdCanvas.innerHTML = `
+        <div class="page-paxcomm-home">
+          <div class="paxcomm-lang-bar">
+            <button class="paxcomm-lang-btn ${p.lang === 'zh' ? 'active' : ''}" data-pc-lang="zh" type="button">中文</button>
+            <button class="paxcomm-lang-btn ${p.lang === 'en' ? 'active' : ''}" data-pc-lang="en" type="button">English</button>
+          </div>
+          <div class="paxcomm-home-grid">
+            <button class="paxcomm-home-tile" data-pc-nav="monitor" type="button">
+              <svg viewBox="0 0 36 36" class="paxcomm-home-tile-svg" aria-hidden="true">
+                <rect x="6" y="7" width="24" height="5.5" rx="1.6" fill="currentColor" />
+                <circle cx="9.5" cy="9.8" r="1.1" fill="#181e26" />
+                <rect x="6" y="15.2" width="24" height="5.5" rx="1.6" fill="currentColor" />
+                <circle cx="9.5" cy="18" r="1.1" fill="#181e26" />
+                <rect x="6" y="23.5" width="24" height="5.5" rx="1.6" fill="currentColor" />
+                <circle cx="9.5" cy="26.2" r="1.1" fill="#181e26" />
+              </svg>
+              <span>${T.sysMon}</span>
+            </button>
+            <button class="paxcomm-home-tile" data-pc-nav="maint" type="button">
+              <svg viewBox="0 0 36 36" class="paxcomm-home-tile-svg" aria-hidden="true">
+                <path d="M22.8 7.5a5.8 5.8 0 0 0-7.6 7.4L8.3 21.8a2 2 0 1 0 2.8 2.8l6.9-6.9a5.8 5.8 0 0 0 7.4-7.6l-3.1 3.1-2.6-.6-.6-2.6 3.7-2.5z" fill="currentColor" />
+                <path d="M10.5 8.5l16.5 16.5a1.8 1.8 0 0 1-2.5 2.5L8 11l-.5-3z" fill="currentColor" opacity="0.85" />
+              </svg>
+              <span>${T.maint}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    } else if (p.subPage === 'maint') {
+      const conds = [
+        [isEn ? '1. WEB Satcom Switch' : '1. WEB 界面卫星通信', p.satSwitch],
+        [isEn ? '2. Not Ground Inhibit' : '2. 非地面禁发模式', !p.groundInhibit],
+        [isEn ? '3. Cockpit Switch' : '3. 驾驶舱物理开关', p.cockpitSwitch],
+        [isEn ? '4. Satcom Power Control' : '4. 卫星通信控制打开', p.satSwitch],
+        [isEn ? '5. Cabin Not Decompressed' : '5. 客舱未释压', !p.decompression],
+        [isEn ? '6. Non-Blockage Zone' : '6. 处于非阻塞区', !p.blockageZone],
+        [isEn ? '7. Antenna Freq Locked' : '7. 天线频综已锁定', p.antennaLocked],
+        [isEn ? '8. Regulatory Allowed' : '8. 处于法规允许区域', !p.blockageZone],
+        [isEn ? '9. Antenna Installed' : '9. 天线在位', p.antennaInstalled],
+      ];
+      const wapLabel = (v) => v === 'normal' ? (isEn ? 'Normal' : '正常') : (v === 'fault' ? (isEn ? 'Fault' : '故障') : (isEn ? 'Off/Unknown' : '关闭/未知'));
+      el.lcdCanvas.innerHTML = `
+        <div class="page-paxcomm-maint">
+          <div class="paxcomm-top-row">
+            <button class="paxcomm-back-btn" data-pc-nav="home" type="button">
+              <svg viewBox="0 0 16 16" class="paxcomm-back-svg" aria-hidden="true">
+                <path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>${T.back}</span>
+            </button>
+          </div>
+          <div class="paxcomm-maint-grid">
+            <div class="paxcomm-maint-card">
+              <div class="paxcomm-maint-title">${T.lruTitle}</div>
+              <div class="paxcomm-maint-list">
+                <div class="paxcomm-maint-row"><span>MODMAN-2004</span><span class="ok">${isEn ? 'Normal' : '正常'}</span></div>
+                <div class="paxcomm-maint-row"><span>iIU-2000</span><span class="${p.restartingLan ? 'bad' : 'ok'}">${p.restartingLan ? (isEn ? 'Restarting' : '重启中') : (isEn ? 'Normal' : '正常')}</span></div>
+                <div class="paxcomm-maint-row"><span>ADIU-2001</span><span class="ok">${isEn ? 'Normal' : '正常'}</span></div>
+                <div class="paxcomm-maint-row"><span>ANT-2003</span><span class="${p.antennaInstalled ? 'ok' : 'bad'}">${p.antennaInstalled ? (isEn ? 'Installed' : '在位') : (isEn ? 'Removed' : '不在位')}</span></div>
+                <div class="paxcomm-maint-row"><span>KPSU-2003</span><span class="ok">${isEn ? 'Normal' : '正常'}</span></div>
+                <div class="paxcomm-maint-row"><span>WAP-01 (WAP-1002)</span><span class="${st.waps.wap01 === 'normal' ? 'ok' : 'bad'}">${wapLabel(st.waps.wap01)}</span></div>
+                <div class="paxcomm-maint-row"><span>WAP-02 (WAP-1002)</span><span class="${st.waps.wap02 === 'normal' ? 'ok' : 'bad'}">${wapLabel(st.waps.wap02)}</span></div>
+                <div class="paxcomm-maint-row"><span>WAP-03 (WAP-1002)</span><span class="${st.waps.wap03 === 'normal' ? 'ok' : 'bad'}">${wapLabel(st.waps.wap03)}</span></div>
+              </div>
+            </div>
+            <div class="paxcomm-maint-card">
+              <div class="paxcomm-maint-title">${T.txCondTitle}</div>
+              <div class="paxcomm-maint-list">
+                ${conds.map(([label, ok]) => `
+                  <div class="paxcomm-maint-row">
+                    <span>${label}</span>
+                    <span class="${ok ? 'ok' : 'bad'}">${ok ? T.ok : T.inhibit}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      const clsOf = (v) => (v === 'on' || v === 'online' || v === 'connected' || v === 'normal') ? 'st-green' : ((v === 'unknown' || v === 'off') ? 'st-gray' : 'st-red');
+      const lanTxt = st.lanEffective === 'on' ? T.on : (st.lanEffective === 'unknown' ? T.unknown : T.off);
+      const portalTxt = st.portalEffective === 'online' ? T.online : (st.portalEffective === 'unknown' ? T.unknown : T.offline);
+      const antTxt = st.antennaTxEffective === 'on' ? T.on : (st.antennaTxEffective === 'unknown' ? T.unknown : T.off);
+      const satTxt = st.satEffective === 'connected' ? T.connected : (st.satEffective === 'unknown' ? T.unknown : T.disconnected);
+      const paxNetTxt = p.paxInternetSwitch ? T.on : T.off;
+      const netAccessTxt = st.internetCount === null ? '--' : `${st.internetCount}${T.unitDev}`;
+      const arrowSvg = (active) => `
+        <div class="paxcomm-link-arrow ${active ? '' : 'inactive'}">
+          <svg viewBox="0 0 24 14" class="paxcomm-link-svg" aria-hidden="true">
+            <path d="M5 7h14M5 7l3.5-3.5M5 7l3.5 3.5M19 7l-3.5-3.5M19 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      `;
+      const modalHtml = p.modal ? `
+        <div class="paxcomm-modal-overlay">
+          <div class="paxcomm-modal-box">
+            <div class="paxcomm-modal-head">${T.notice}</div>
+            <div class="paxcomm-modal-body">${escapeHtml(p.modal.text)}</div>
+            <div class="paxcomm-modal-foot">
+              ${(p.modal.type === 'confirmLanRestart' || p.modal.type === 'confirmSatOn' || p.modal.type === 'confirmSatOff')
+                ? `<button class="paxcomm-modal-btn" data-pc-modal="cancel" type="button">${T.cancel}</button>
+                   <button class="paxcomm-modal-btn primary" data-pc-modal="confirm" type="button">${T.confirm}</button>`
+                : (p.modal.type === 'lanRestartDone'
+                    ? `<button class="paxcomm-modal-btn primary" data-pc-modal="done" type="button">${T.confirm}</button>`
+                    : '')}
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      el.lcdCanvas.innerHTML = `
+        <div class="page-paxcomm-monitor">
+          <div class="paxcomm-top-row">
+            <button class="paxcomm-back-btn" data-pc-nav="home" type="button">
+              <svg viewBox="0 0 16 16" class="paxcomm-back-svg" aria-hidden="true">
+                <path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>${T.back}</span>
+            </button>
+          </div>
+
+          <div class="paxcomm-chain-panel">
+            <div class="paxcomm-node-card">
+              <svg viewBox="0 0 48 48" class="paxcomm-node-icon" aria-hidden="true">
+                <rect x="8" y="6" width="21" height="33" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.4" />
+                <circle cx="18.5" cy="34.5" r="1.4" fill="currentColor" />
+                <rect x="26" y="18" width="14" height="24" rx="2" fill="#2f3f4f" stroke="currentColor" stroke-width="2.2" />
+                <circle cx="33" cy="38.5" r="1.2" fill="currentColor" />
+              </svg>
+              <div class="paxcomm-node-title">${T.devices}</div>
+              <div class="paxcomm-node-sub st-white">${st.connectedDevices}${T.unitDev}</div>
+            </div>
+
+            ${arrowSvg(st.lanEffective === 'on')}
+
+            <div class="paxcomm-node-card">
+              <svg viewBox="0 0 48 48" class="paxcomm-node-icon" aria-hidden="true">
+                <path d="M8 21L24 8l16 13v16a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
+                <path d="M16 25a11.5 11.5 0 0 1 16 0M19.5 29.5a6.5 6.5 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                <circle cx="24" cy="34" r="1.8" fill="currentColor" />
+              </svg>
+              <div class="paxcomm-node-title">${T.lan}</div>
+              <div class="paxcomm-node-sub ${clsOf(st.lanEffective)}">${lanTxt}</div>
+              <div class="paxcomm-node-sub ${clsOf(st.waps.wap01)}">WAP-01</div>
+              <div class="paxcomm-node-sub ${clsOf(st.waps.wap02)}">WAP-02</div>
+              <div class="paxcomm-node-sub ${clsOf(st.waps.wap03)}">WAP-03</div>
+            </div>
+
+            ${arrowSvg(st.portalEffective === 'online')}
+
+            <div class="paxcomm-node-card">
+              <svg viewBox="0 0 48 48" class="paxcomm-node-icon" aria-hidden="true">
+                <path d="M8 21L24 8l16 13v18H8z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M19 39V25h10v14" fill="none" stroke="currentColor" stroke-width="2.4" />
+              </svg>
+              <div class="paxcomm-node-title">${T.portal}</div>
+              <div class="paxcomm-node-sub ${clsOf(st.portalEffective)}">${portalTxt}</div>
+            </div>
+
+            ${arrowSvg(st.antennaTxEffective === 'on')}
+
+            <div class="paxcomm-node-card">
+              <svg viewBox="0 0 48 48" class="paxcomm-node-icon" aria-hidden="true">
+                <path d="M10 14V9h5M38 14V9h-5M10 34v5h5M38 34v5h-5" fill="none" stroke="currentColor" stroke-width="2" />
+                <rect x="20" y="13" width="6" height="10" transform="rotate(-40 23 18)" fill="currentColor" />
+                <path d="M14 14l5 5M27 21l5 5" stroke="currentColor" stroke-width="2.5" />
+                <path d="M25 27a9 9 0 0 0 11 11z" fill="currentColor" />
+                <path d="M32 25l3-3M29 22a6 6 0 0 1 8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <div class="paxcomm-node-title">${T.antTx}</div>
+              <div class="paxcomm-node-sub ${clsOf(st.antennaTxEffective)}">${antTxt}</div>
+              <div class="paxcomm-node-title">${T.satConn}</div>
+              <div class="paxcomm-node-sub ${clsOf(st.satEffective)}">${satTxt}</div>
+            </div>
+
+            ${arrowSvg(st.satEffective === 'connected' && p.groundNetwork)}
+
+            <div class="paxcomm-node-card">
+              <svg viewBox="0 0 48 48" class="paxcomm-node-icon" aria-hidden="true">
+                <circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="2.2" />
+                <ellipse cx="24" cy="24" rx="7.5" ry="15" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <path d="M9.5 19h29M9.5 29h29M24 9v30" stroke="currentColor" stroke-width="1.6" />
+                <path d="M27 25l12 6-5 2-2 5z" fill="currentColor" stroke="#2b3948" stroke-width="1" />
+              </svg>
+              <div class="paxcomm-node-title">${T.netAccess}</div>
+              <div class="paxcomm-node-sub st-white">${netAccessTxt}</div>
+              <div class="paxcomm-node-title">${T.paxNet}</div>
+              <div class="paxcomm-node-sub ${p.paxInternetSwitch ? 'st-green' : 'st-red'}">${paxNetTxt}</div>
+            </div>
+          </div>
+
+          <div class="paxcomm-cockpit-bar">
+            ${T.cockpit}${p.cockpitSwitch ? T.openState : T.closeState}
+          </div>
+
+          <div class="paxcomm-ctrl-panel">
+            <div class="paxcomm-ctrl-header">${T.sysCtrl}</div>
+            <div class="paxcomm-ctrl-body">
+              <div class="paxcomm-ctrl-group">
+                <div class="paxcomm-ctrl-label">${T.lanLbl}</div>
+                <div class="paxcomm-ctrl-btns">
+                  <button class="paxcomm-btn ${p.lanSwitch ? 'active' : ''}" data-pc-act="lanOn" type="button">${T.btnOn}</button>
+                  <button class="paxcomm-btn ${!p.lanSwitch ? 'active' : ''}" data-pc-act="lanOff" type="button">${T.btnOff}</button>
+                  <button class="paxcomm-btn" data-pc-act="lanRestart" type="button">${T.btnRestart}</button>
+                </div>
+              </div>
+              <div class="paxcomm-ctrl-group">
+                <div class="paxcomm-ctrl-label">${T.paxNetLbl}</div>
+                <div class="paxcomm-ctrl-btns">
+                  <button class="paxcomm-btn ${p.paxInternetSwitch ? 'active' : ''}" data-pc-act="paxOn" type="button">${T.btnOn}</button>
+                  <button class="paxcomm-btn ${!p.paxInternetSwitch ? 'active' : ''}" data-pc-act="paxOff" type="button">${T.btnOff}</button>
+                </div>
+              </div>
+              <div class="paxcomm-ctrl-group">
+                <div class="paxcomm-ctrl-label">${T.satLbl}</div>
+                <div class="paxcomm-ctrl-btns">
+                  <button class="paxcomm-btn ${p.satSwitch ? 'active' : ''}" data-pc-act="satOn" type="button">${T.btnOn}</button>
+                  <button class="paxcomm-btn ${!p.satSwitch ? 'active' : ''}" data-pc-act="satOff" type="button">${T.btnOff}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${modalHtml}
+        </div>
+      `;
+    }
+
+    el.lcdCanvas.querySelectorAll('[data-pc-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playTouchBeep();
+        state.paxcomm.lang = btn.getAttribute('data-pc-lang');
+        render();
+      });
+    });
+    el.lcdCanvas.querySelectorAll('[data-pc-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playTouchBeep();
+        state.paxcomm.modal = null;
+        state.paxcomm.subPage = btn.getAttribute('data-pc-nav');
+        render();
+      });
+    });
+    el.lcdCanvas.querySelectorAll('[data-pc-act]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playTouchBeep();
+        const act = btn.getAttribute('data-pc-act');
+        if (act === 'lanOn') {
+          showPaxCommBusy(T.busyExec, 800, () => {
+            state.paxcomm.lanSwitch = true;
+            addLog('空地互联：打开局域网');
+          });
+        } else if (act === 'lanOff') {
+          showPaxCommBusy(T.busyExec, 800, () => {
+            state.paxcomm.lanSwitch = false;
+            addLog('空地互联：关闭局域网');
+          });
+        } else if (act === 'lanRestart') {
+          state.paxcomm.modal = { type: 'confirmLanRestart', text: T.confirmLanRestart };
+          render();
+        } else if (act === 'paxOn') {
+          state.paxcomm.paxInternetSwitch = true;
+          addLog('空地互联：打开旅客上网');
+          render();
+        } else if (act === 'paxOff') {
+          state.paxcomm.paxInternetSwitch = false;
+          addLog('空地互联：关闭旅客上网');
+          render();
+        } else if (act === 'satOn') {
+          state.paxcomm.modal = { type: 'confirmSatOn', text: T.confirmSatOn };
+          render();
+        } else if (act === 'satOff') {
+          state.paxcomm.modal = { type: 'confirmSatOff', text: T.confirmSatOff };
+          render();
+        }
+      });
+    });
+    el.lcdCanvas.querySelectorAll('[data-pc-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playTouchBeep();
+        const action = btn.getAttribute('data-pc-modal');
+        const mtype = state.paxcomm.modal && state.paxcomm.modal.type;
+        if (action === 'cancel' || action === 'done') {
+          state.paxcomm.modal = null;
+          render();
+        } else if (action === 'confirm') {
+          if (mtype === 'confirmLanRestart') {
+            clearTimeout(paxcommTimer);
+            state.paxcomm.restartingLan = true;
+            state.paxcomm.modal = { type: 'lanRestarting', text: T.lanRestarting };
+            render();
+            paxcommTimer = setTimeout(() => {
+              state.paxcomm.restartingLan = false;
+              state.paxcomm.modal = { type: 'lanRestartDone', text: T.lanRestartDone };
+              addLog('空地互联：局域网重启完成');
+              render();
+            }, 1600);
+          } else if (mtype === 'confirmSatOff') {
+            state.paxcomm.satSwitch = false;
+            state.paxcomm.modal = null;
+            addLog('空地互联：关闭卫星通信');
+            render();
+          } else if (mtype === 'confirmSatOn') {
+            state.paxcomm.satSwitch = true;
+            state.paxcomm.modal = null;
+            addLog('空地互联：打开卫星通信');
+            render();
+          }
+        }
+      });
+    });
+  }
+
   function renderSimpleSystemPage(title, lines) {
     el.lcdCanvas.innerHTML = `
       <div class="page-ife-sub">
@@ -2001,7 +2495,7 @@
     document.getElementById('block-yes').textContent = en ? 'Confirm' : '确认';
     el.lockOverlay.querySelector('.lock-card-title').textContent = en ? 'Locked · Press lock to unlock' : '触摸屏已锁定 · 再按锁键解锁';
     el.cmtRebootOverlay.querySelector('.reboot-text').textContent = en ? 'Restarting CMT…' : 'CMT 正在重新启动…';
-    translate(el.lcdCanvas);
+    if (state.page !== 'paxcomm') translate(el.lcdCanvas);
     if (en) el.lcdCanvas.querySelectorAll('#btn-seat-rl-on,#btn-heat-fwd-on,#btn-heat-aft-on').forEach(btn => {btn.textContent='On';});
   }
 
@@ -2024,7 +2518,7 @@
       case 'heat': return renderHeatPage();
       case 'config': return renderConfigPage();
       case 'smoke': return renderSmokePage();
-      case 'paxcomm': return renderSimpleSystemPage('旅客通信', ['客舱 Wi-Fi / 旅客通信链路：正常', '卫星通信 (SATCOM)：待机']);
+      case 'paxcomm': return renderPaxCommPage();
       case 'maint': return renderSimpleSystemPage('综合维护', ['CMT 硬件自检：通过', `再循环风扇 (RECIRC)：${state.heat.recircOn ? '运行' : '关闭'}`]);
       default: return renderStatusPage();
     }
@@ -2582,6 +3076,18 @@
       render();
       return;
     }
+    if (state.page === 'paxcomm') {
+      if (state.paxcomm.modal) {
+        state.paxcomm.modal = null;
+        render();
+        return;
+      }
+      if (state.paxcomm.subPage !== 'home') {
+        state.paxcomm.subPage = 'home';
+        render();
+        return;
+      }
+    }
     if (pendingSeat) return dismissBlock();
     if (!el.cautionModal.classList.contains('hidden')) return closeCautionModal();
     const prev = state.history.pop();
@@ -2620,6 +3126,13 @@
     state.ife.failed = failed;
     state.ife.readyAt = Date.now() + 300000;
     state.ife.visitedOther = false;
+    clearTimeout(paxcommTimer);
+    state.paxcomm.restartingLan = true;
+    paxcommTimer = setTimeout(() => {
+      state.paxcomm.restartingLan = false;
+      render();
+    }, 3000);
+    addLog('远程复位按钮：IFE / 空地互联 iIU 复位');
     if (state.page === 'ife' || failed) el.ifeResetToast.classList.add('hidden');
     else showIfeToast('IFE RESET · 05:00');
     render();
@@ -2916,11 +3429,31 @@
     });
   }
 
+  const btnPaxcommSimDevices = document.getElementById('btn-paxcomm-sim-devices');
+  if (btnPaxcommSimDevices) {
+    btnPaxcommSimDevices.addEventListener('click', () => {
+      const hasDev = state.paxcomm.crewDevices + state.paxcomm.paxDevices > 0;
+      if (hasDev) {
+        state.paxcomm.crewDevices = 0;
+        state.paxcomm.paxDevices = 0;
+        state.paxcomm.paxAuthed = 0;
+        btnPaxcommSimDevices.textContent = '模拟终端接入：0台';
+      } else {
+        state.paxcomm.crewDevices = 2;
+        state.paxcomm.paxDevices = 10;
+        state.paxcomm.paxAuthed = 8;
+        btnPaxcommSimDevices.textContent = '模拟终端接入：12台';
+      }
+      render();
+    });
+  }
+
   if (el.btnResetAll) {
     el.btnResetAll.addEventListener('click', () => {
       clearInterval(lightingTimer);
       clearInterval(mediaTimer);
       mediaTimer = null;
+      clearTimeout(paxcommTimer);
       cancelHolds();
       clearTimeout(rebootTimer);
       stopPreview();
@@ -2929,6 +3462,7 @@
       el.ifeResetToast.classList.add('hidden');
       Object.values(tempTimers).forEach(clearTimeout);
       state = createInitialState();
+      if (btnPaxcommSimDevices) btnPaxcommSimDevices.textContent = '模拟终端接入：0台';
       setLocked(false);
       closeCautionModal();
       if (el.inputDest) el.inputDest.value = state.destination;

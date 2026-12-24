@@ -10,7 +10,7 @@
   <link rel="icon" href="data:," />
   <link rel="manifest" href="manifest.json" />
   <title>C919</title>
-  <link rel="stylesheet" href="styles.css?v=1a601757" />
+  <link rel="stylesheet" href="styles.css?v=bfbe0650" />
   <style id="portal-nav-style">
     .portal-nav-left {
       position: fixed;
@@ -92,6 +92,12 @@
                       <svg viewBox="0 0 24 24" class="topbar-call-svg" aria-hidden="true">
                         <circle cx="12" cy="7" r="3.2" fill="currentColor" />
                         <path d="M6 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill="currentColor" />
+                      </svg>
+                    </div>
+                    <div id="topbar-ecs-icon" class="topbar-ecs-icon hidden" title="ECS ATTENTION（空地互联系统注意）">
+                      <svg viewBox="0 0 28 24" class="topbar-ecs-svg" aria-hidden="true">
+                        <path d="M14 2L26.5 22H1.5Z" fill="none" stroke="#f5b922" stroke-width="2.2" stroke-linejoin="round" />
+                        <text x="14" y="18.6" text-anchor="middle" fill="#f5b922" font-size="7.4" font-weight="700" font-family="Arial, sans-serif">ECS</text>
                       </svg>
                     </div>
                     <div class="topbar-clock-group">
@@ -185,8 +191,8 @@
                   <circle cx="12" cy="15.5" r="1.2" fill="#0d0f12" />
                 </svg>
               </button>
-              <!-- 6. IFE 系统复位键（按住超过 5s 复位 IFE） -->
-              <button class="bezel-key" id="hw-refresh" type="button" title="按住超过 5 秒复位机载娱乐 (IFE) 系统">
+              <!-- 6. IFE / iIU 远程复位键（按住超过 5s 复位 IFE / iIU） -->
+              <button class="bezel-key" id="hw-refresh" type="button" title="按住超过 5 秒复位 IFE / 空地互联 iIU 系统">
                 <svg viewBox="0 0 24 24" class="bezel-icon" aria-hidden="true">
                   <path d="M6 8a7 7 0 1 1 .7 9M6 8v5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
                 </svg>
@@ -299,12 +305,16 @@
           <details><summary>语言、时区与广播音量</summary>
             <p>进入「配置管理」切换中英文。选择时区后点「保存」。商务舱、经济舱和盥洗室可单独调节，每次 2 dB，范围 −4 至 +6 dB。</p>
           </details>
+          <details><summary>旅客通信（空地互联系统）</summary>
+            <p>点左侧「旅客通信」进入机载 Ka 空地互联首页，右上角可独立切换中英文，点「系统监控」查看接入设备、局域网/WAP、门户连接、天线发射、卫星连接及互联网访问。</p>
+            <p>底部「系统控制」可开关或重启局域网、控制旅客上网及卫星通信（卫星通信开关需二次确认）。若 WiFi 关闭、卫通射频关闭、设备故障或未接入卫星/地面网络，顶栏亮起黄色三角 ECS 图标。</p>
+          </details>
           <p>本说明仅用于模拟器练习。实际机上操作请遵循适用机型的现行手册和公司程序。</p>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="app.js?v=c3fea2f9"></script>
+  <script src="app.js?v=ede54d77"></script>
 </body>
 </html>

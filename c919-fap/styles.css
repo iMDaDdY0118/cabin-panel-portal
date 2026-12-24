@@ -1827,6 +1827,19 @@ html, body {
   height: 2cqw;
 }
 
+.topbar-ecs-icon {
+  width: 2.5cqw;
+  height: 2.3cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-ecs-svg {
+  width: 2.3cqw;
+  height: 2cqw;
+}
+
 .caution-modal {
   position: absolute;
   inset: 0;
@@ -2259,3 +2272,398 @@ html, body {
   .app-shell .portal-nav-left { position:static; margin-bottom:4px; flex-wrap:wrap; }
   .portal-nav-left .pill-btn { padding:5px 8px; font-size:12px; }
 }
+
+/* ==================== 旅客通信（Ka 空地互联系统）1:1 复刻 ==================== */
+.page-paxcomm-home {
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #1d2732 0%, #19222c 100%);
+}
+
+.paxcomm-lang-bar {
+  position: absolute;
+  top: 1.4cqh;
+  right: 2.2cqw;
+  display: flex;
+  gap: 0.65cqw;
+}
+
+.paxcomm-lang-btn {
+  min-width: 6.4cqw;
+  height: 4.8cqh;
+  padding: 0 1cqw;
+  border-radius: 0.35cqw;
+  border: 0.08cqw solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, #1b2128 0%, #12171d 100%);
+  color: #cbd5e1;
+  font-size: 1.25cqw;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paxcomm-lang-btn.active {
+  background: linear-gradient(180deg, #1262a8 0%, #0d4b82 100%);
+  border-color: rgba(120, 190, 255, 0.4);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.paxcomm-home-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6.2cqw;
+}
+
+.paxcomm-home-tile {
+  width: 11.8cqw;
+  height: 17.5cqh;
+  border-radius: 0.85cqw;
+  border: 0.08cqw solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, #181e26 0%, #11161c 100%);
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqh;
+  cursor: pointer;
+  box-shadow: 0 0.6cqh 1.4cqh rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.paxcomm-home-tile:hover {
+  border-color: rgba(100, 175, 245, 0.45);
+}
+
+.paxcomm-home-tile:active {
+  transform: scale(0.98);
+}
+
+.paxcomm-home-tile-svg {
+  width: 4.2cqw;
+  height: 4.2cqw;
+  color: #d8e1ec;
+}
+
+.paxcomm-home-tile span {
+  font-size: 1.2cqw;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* 二级：系统监控 & 综合维护 */
+.page-paxcomm-monitor,
+.page-paxcomm-maint {
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35cqh;
+  padding: 1.1cqh 2.5cqw 1.6cqh;
+  background: linear-gradient(180deg, #334353 0%, #2b3948 100%);
+}
+
+.paxcomm-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.paxcomm-back-btn {
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 1.5cqw;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35cqw;
+  padding: 0.2cqh 0.4cqw 0.2cqh 0;
+  cursor: pointer;
+}
+
+.paxcomm-back-btn:hover {
+  color: #ffffff;
+}
+
+.paxcomm-back-svg {
+  width: 1.45cqw;
+  height: 1.45cqw;
+}
+
+.paxcomm-chain-panel {
+  flex: 1.4;
+  min-height: 0;
+  background: rgba(255, 255, 255, 0.07);
+  border: 0.08cqw solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.28cqw;
+  padding: 1.6cqh 1.4cqw;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.4cqw;
+}
+
+.paxcomm-node-card {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.03);
+  border: 0.08cqw dashed rgba(255, 255, 255, 0.22);
+  border-radius: 0.25cqw;
+  padding: 1cqh 0.45cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45cqh;
+  text-align: center;
+}
+
+.paxcomm-node-icon {
+  width: 4.3cqw;
+  height: 4.3cqw;
+  color: #f1f5f9;
+  margin-bottom: 0.3cqh;
+  flex-shrink: 0;
+}
+
+.paxcomm-node-title {
+  font-size: 1.15cqw;
+  color: #cbd5e1;
+  line-height: 1.25;
+}
+
+.paxcomm-node-sub {
+  font-size: 1.12cqw;
+  line-height: 1.22;
+  font-weight: 500;
+}
+
+.paxcomm-node-sub.st-white { color: #ffffff; font-weight: 700; font-size: 1.25cqw; }
+.paxcomm-node-sub.st-green { color: #26ff26; }
+.paxcomm-node-sub.st-red { color: #ff2b2b; }
+.paxcomm-node-sub.st-gray { color: #94a3b8; }
+
+.paxcomm-link-arrow {
+  width: 1.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #4ade80;
+}
+
+.paxcomm-link-arrow.inactive {
+  color: #64748b;
+}
+
+.paxcomm-link-svg {
+  width: 1.25cqw;
+  height: 0.9cqw;
+}
+
+.paxcomm-cockpit-bar {
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.07);
+  border: 0.08cqw solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.28cqw;
+  padding: 1.2cqh 1.4cqw;
+  font-size: 1.2cqw;
+  color: #e2e8f0;
+}
+
+.paxcomm-ctrl-panel {
+  flex: 1;
+  min-height: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.08cqw solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.28cqw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.paxcomm-ctrl-header {
+  background: rgba(16, 25, 34, 0.45);
+  border-bottom: 0.08cqw solid rgba(255, 255, 255, 0.1);
+  padding: 0.95cqh 1.4cqw;
+  font-size: 1.2cqw;
+  color: #cbd5e1;
+  flex-shrink: 0;
+}
+
+.paxcomm-ctrl-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding: 1cqh 1.4cqw;
+}
+
+.paxcomm-ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9cqh;
+}
+
+.paxcomm-ctrl-label {
+  font-size: 1.15cqw;
+  color: #cbd5e1;
+}
+
+.paxcomm-ctrl-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.85cqw;
+}
+
+.paxcomm-btn {
+  min-width: 6.4cqw;
+  height: 5.8cqh;
+  padding: 0 1cqw;
+  border-radius: 0.3cqw;
+  border: 0.08cqw solid #11161d;
+  background: linear-gradient(180deg, #252b34 0%, #171c22 100%);
+  color: #e2e8f0;
+  font-size: 1.22cqw;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 0.25cqh 0.6cqh rgba(0, 0, 0, 0.3);
+}
+
+.paxcomm-btn.active {
+  background: linear-gradient(180deg, #0d82d6 0%, #055ba0 100%);
+  border-color: rgba(120, 200, 255, 0.45);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.paxcomm-btn:active {
+  transform: translateY(0.08cqh);
+}
+
+/* 弹窗提示框（匹配 PPT Slide 19 / 22） */
+.paxcomm-modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 18, 26, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 25;
+}
+
+.paxcomm-modal-box {
+  width: 47%;
+  min-height: 48%;
+  background: linear-gradient(180deg, #4b6177 0%, #3d5165 100%);
+  border: 0.09cqw solid rgba(255, 255, 255, 0.24);
+  border-radius: 0.35cqw;
+  box-shadow: 0 1.2cqh 3cqh rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.4cqh 1.8cqw;
+}
+
+.paxcomm-modal-head {
+  text-align: center;
+  font-size: 1.25cqw;
+  color: #e2e8f0;
+  padding-bottom: 1cqh;
+  border-bottom: 0.08cqw solid rgba(255, 255, 255, 0.16);
+}
+
+.paxcomm-modal-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 1.32cqw;
+  color: #f8fafc;
+  padding: 1.5cqh 1cqw;
+  line-height: 1.45;
+}
+
+.paxcomm-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.9cqw;
+}
+
+.paxcomm-modal-btn {
+  min-width: 7.2cqw;
+  height: 5.4cqh;
+  border-radius: 0.3cqw;
+  border: 0.08cqw solid #11161d;
+  background: linear-gradient(180deg, #2d343e 0%, #1c222a 100%);
+  color: #f1f5f9;
+  font-size: 1.22cqw;
+  cursor: pointer;
+}
+
+.paxcomm-modal-btn.primary {
+  border-color: rgba(120, 200, 255, 0.35);
+}
+
+/* 综合维护子页 */
+.paxcomm-maint-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 1.5cqw;
+}
+
+.paxcomm-maint-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.08cqw solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.3cqw;
+  padding: 1.2cqh 1.4cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.paxcomm-maint-title {
+  font-size: 1.22cqw;
+  font-weight: 600;
+  color: #f1f5f9;
+  padding-bottom: 0.6cqh;
+  border-bottom: 0.08cqw solid rgba(255, 255, 255, 0.12);
+}
+
+.paxcomm-maint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqh;
+  font-size: 1.08cqw;
+  color: #cbd5e1;
+}
+
+.paxcomm-maint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35cqh 0;
+  border-bottom: 0.06cqw dashed rgba(255, 255, 255, 0.08);
+}
+
+.paxcomm-maint-row .ok { color: #26ff26; font-weight: 600; }
+.paxcomm-maint-row .bad { color: #ff4747; font-weight: 600; }
