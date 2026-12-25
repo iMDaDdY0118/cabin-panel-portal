@@ -101,9 +101,9 @@
       },
       selectedRoom: 'Door 2 Bar Area',
       rooms: {
-        'Door 2 Bar Area': { scenario: 'TTL', localScenario: null, pct: 43, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
-        'ECO Galley': { scenario: 'Low Dim', localScenario: null, pct: 47, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
-        'YC AFT Galley': { scenario: 'Low Dim', localScenario: null, pct: 47, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
+        'Door 2 Bar Area': { scenario: 'TTL', localScenario: null, pct: 68, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
+        'ECO Galley': { scenario: 'Low Dim', mode: 'Low Dim', localScenario: null, pct: 47, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
+        'YC AFT Galley': { scenario: 'Low Dim', mode: 'Low Dim', localScenario: null, pct: 47, timerTotal: 0, timerRemain: 0, timerState: 'idle' },
       },
     },
 
@@ -764,10 +764,11 @@
         <text x="92" y="213" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
         ${ycSel ? hlBox(199.5, 79) : ''}
         <rect x="81" y="280" width="22" height="12" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        ${sel === 'Rooms' && state.lights.selectedRoom === 'ECO Galley' ? hlBox(278.5, 15) : ''}
         <rect x="81" y="295" width="22" height="59" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
         ${ycSel ? hlBox(293.5, 62) : ''}
         <rect x="81" y="357" width="22" height="13" fill="${e4}" stroke="#122854" stroke-width="0.9"/>
-        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 4' ? hlBox(355, 17) : ''}
+        ${(sel === 'Entries' && state.lights.selectedEntry === 'Entry 4') || (sel === 'Rooms' && state.lights.selectedRoom === 'YC AFT Galley') ? hlBox(355, 17) : ''}
       `;
     } else if (mode === 'tempZones' || mode === 'statusTemp') {
       // 1:1 对齐实拍 IMG_6476：Zone 1 顶齐 1 号门 (56)，Zone 2 下半含 2 号门，Zone 5 底齐 3 号门顶 (281)，Zone 7 底齐 4 号门底 (370)
@@ -1298,9 +1299,9 @@
                         ? formatMMSS(r.timerRemain)
                         : 'End';
                     const rightContent =
-                      name === 'Door 2 Bar Area' || (r.timerTotal > 0 && (r.timerState === 'running' || r.timerState === 'held'))
-                        ? `<div class="list-item-right top-align"><span data-light-room-status="${escapeHtml(name)}">${stText}</span></div>`
-                        : `<div class="list-item-right"><span>${r.pct}%</span><span class="light-swatch" style="background:#f5f2d0;"></span></div>`;
+                      name === 'Door 2 Bar Area'
+                        ? `<div class="list-item-col" style="align-items:flex-end;"><span data-light-room-status="${escapeHtml(name)}">${stText}</span><span class="list-item-sub">${r.pct}%</span></div>`
+                        : `<div class="list-item-right"><span>${r.pct}%</span><span class="light-swatch" style="background:${r.pct >= 90 ? '#ffef35' : r.pct >= 55 ? '#ece892' : '#e6d99a'};"></span></div>`;
                     return `<button class="a350-btn list-item-btn ${act}" data-select-room="${name}" type="button">
                       <div class="list-item-col"><span>${name}</span><span class="list-item-sub">${escapeHtml(r.scenario)}</span></div>
                       ${rightContent}
@@ -1314,41 +1315,63 @@
         </div>
       `;
       const cur = L.rooms[L.selectedRoom];
-      const hasActiveTimer = cur.timerTotal > 0 && (cur.timerState === 'running' || cur.timerState === 'held');
-      const fillPct = cur.timerTotal > 0 ? Math.max(0, Math.min(100, ((cur.timerTotal - cur.timerRemain) / cur.timerTotal) * 100)) : 100;
-      const fillCls = cur.timerState === 'running' ? 'running' : cur.timerState === 'held' ? 'held' : '';
-      const remStr = cur.timerTotal > 0 ? formatMMSS(cur.timerRemain) : '00:10';
-      const totStr = cur.timerTotal > 0 ? formatMMSS(cur.timerTotal) : '00:10';
-      rightPanel = `
-        <div class="a350-panel" style="width:36%;align-self:flex-start;">
-          <div class="a350-panel-head">Local Adjustment</div>
-          <div class="a350-panel-body" style="gap:0.95cqh;padding:1.0cqh 1.0cqw 1.4cqh;">
-            <div style="display:flex;align-items:flex-end;gap:0.8cqw;">
-              <div style="flex:1;height:3.5cqh;background:#d6e6f8;color:#0f172a;padding:0 0.55cqw;font-size:1.02cqw;font-weight:700;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" data-local-scenario-display="room">${escapeHtml(cur.localScenario || 'None')}</div>
-              <button class="a350-btn sq-btn no-notch" data-action="open-local-scenario" type="button">Select</button>
-              <div style="width:4.2cqw;"></div>
-            </div>
-            <div>
-              <div style="font-size:1.05cqw;font-weight:600;color:#e6f0ff;margin-bottom:0.45cqh;">Entire Scenario: ${escapeHtml(L.entireScenario)}</div>
-              <div class="light-timer-track"><div class="light-timer-fill ${fillCls}" data-light-timer-fill="active" style="width:${fillPct.toFixed(1)}%;"></div></div>
-              <div style="display:flex;justify-content:space-between;font-size:0.95cqw;color:#dbeafe;margin-top:0.35cqh;"><span data-light-timer-rem="active">${remStr}</span><span data-light-timer-total="active">${totStr}</span></div>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(4, 5.35cqw);justify-content:space-between;gap:0.5cqw;">
-              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="hold" ${hasActiveTimer ? '' : 'disabled'} type="button">Hold</button>
-              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="recov" ${hasActiveTimer ? '' : 'disabled'} type="button">Recov</button>
-              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="skip" ${hasActiveTimer ? '' : 'disabled'} type="button">Skip<br/>to End</button>
-              <button class="a350-btn sq-btn no-notch light-ctrl-btn" data-light-ctrl="repeat" ${hasActiveTimer ? '' : 'disabled'} type="button">Repeat</button>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.6cqh;">
-              <div style="display:flex;flex-direction:column;gap:0.85cqh;">
-                <button class="a350-btn sq-btn" data-room-bright="100" type="button">Bright</button>
-                <button class="a350-btn sq-btn" data-room-bright="0" type="button">Off</button>
+      if (L.selectedRoom === 'Door 2 Bar Area') {
+        const hasActiveTimer = cur.timerTotal > 0 && (cur.timerState === 'running' || cur.timerState === 'held');
+        const fillPct = cur.timerTotal > 0 ? Math.max(0, Math.min(100, ((cur.timerTotal - cur.timerRemain) / cur.timerTotal) * 100)) : 100;
+        const fillCls = cur.timerState === 'running' ? 'running' : cur.timerState === 'held' ? 'held' : '';
+        const remStr = cur.timerTotal > 0 ? formatMMSS(cur.timerRemain) : '00:10';
+        const totStr = cur.timerTotal > 0 ? formatMMSS(cur.timerTotal) : '00:10';
+        rightPanel = `
+          <div class="a350-panel" style="width:36%;align-self:flex-start;">
+            <div class="a350-panel-head">Local Adjustment</div>
+            <div class="a350-panel-body" style="gap:0.95cqh;padding:1.0cqh 1.0cqw 1.4cqh;">
+              <div style="display:flex;align-items:flex-end;gap:0.8cqw;">
+                <div style="flex:1;height:3.5cqh;background:#d6e6f8;color:#0f172a;padding:0 0.55cqw;font-size:1.02cqw;font-weight:700;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" data-local-scenario-display="room">${escapeHtml(cur.localScenario || 'None')}</div>
+                <button class="a350-btn sq-btn no-notch" data-action="open-local-scenario" type="button">Select</button>
+                <div style="width:4.2cqw;"></div>
               </div>
-              ${renderGaugeBox(`${cur.pct} %`, cur.pct, '', 'data-room-step="5"', 'data-room-step="-5"')}
+              <div>
+                <div style="font-size:1.05cqw;font-weight:600;color:#e6f0ff;margin-bottom:0.45cqh;">Entire Scenario: ${escapeHtml(L.entireScenario)}</div>
+                <div class="light-timer-track"><div class="light-timer-fill ${fillCls}" data-light-timer-fill="active" style="width:${fillPct.toFixed(1)}%;"></div></div>
+                <div style="display:flex;justify-content:space-between;font-size:0.95cqw;color:#dbeafe;margin-top:0.35cqh;"><span data-light-timer-rem="active">${remStr}</span><span data-light-timer-total="active">${totStr}</span></div>
+              </div>
+              <div style="height:6.5cqh;"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.6cqh;">
+                <div style="display:flex;flex-direction:column;gap:0.85cqh;">
+                  <button class="a350-btn sq-btn" data-room-bright="100" type="button">Bright</button>
+                  <button class="a350-btn sq-btn" data-room-bright="0" type="button">Off</button>
+                </div>
+                ${renderGaugeBox(`${cur.pct} %`, cur.pct, '', 'data-room-step="5"', 'data-room-step="-5"')}
+              </div>
             </div>
           </div>
-        </div>
-      `;
+        `;
+      } else {
+        const curMode = cur.mode || cur.scenario || 'Low Dim';
+        rightPanel = `
+          <div class="a350-panel" style="width:36%;align-self:flex-start;">
+            <div class="a350-panel-head">Local Adjustment</div>
+            <div class="a350-panel-body" style="padding:1.4cqh 1.4cqw 2.0cqh;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;padding-right:2.6cqw;">
+                <div style="display:flex;flex-direction:column;gap:1.2cqh;">
+                  ${['Bright', 'Medium\nDim', 'Low\nDim']
+                    .map((m) => {
+                      const key = m.replace('\n', ' ');
+                      return `<button class="a350-btn sq-btn ${curMode === key ? 'active' : ''}" data-room-mode="${key}" type="button">${m.replace('\n', '<br/>')}</button>`;
+                    })
+                    .join('')}
+                </div>
+                <div class="entry-vbar-wrap">
+                  <div style="font-size:1.08cqw;font-weight:700;color:#e8f2ff;">${cur.pct} %</div>
+                  <div class="entry-vbar-track">
+                    <div class="entry-vbar-fill" style="height:${cur.pct}%;background:${cur.pct >= 90 ? '#ffef35' : cur.pct >= 55 ? '#ece892' : '#e6d388'};"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
     }
 
     const body = `
@@ -2029,13 +2052,13 @@
       if (state.ifeUnlocked) {
         const monumentOrder = ['IFE HEADEND', 'CONNECTIVITY', 'RCC PRIM', 'RCC SEC', 'FCRC'];
         body = `
-          <div style="display:grid;grid-template-columns:repeat(2, 32%);column-gap:9.5%;row-gap:3.0cqh;align-content:start;width:100%;margin-top:2.6cqh;">
+          <div style="display:grid;grid-template-columns:repeat(2, 23.5%);column-gap:7.2%;row-gap:2.5cqh;align-content:start;width:100%;margin-top:2.2cqh;margin-left:-0.9cqw;">
             ${monumentOrder
               .map(
                 (name) => `
               <div class="a350-panel">
                 <div class="a350-panel-head">${name}</div>
-                <div class="a350-panel-body" style="padding:1.0cqh 0.9cqw 1.15cqh;align-items:flex-start;">
+                <div class="a350-panel-body" style="padding:0.85cqh 0.7cqw 0.95cqh;align-items:flex-start;">
                   <button class="a350-btn sq-btn ${I.monuments[name] ? 'active' : ''}" data-ife-monument="${name}" type="button">Power</button>
                 </div>
               </div>
@@ -3705,6 +3728,17 @@
         return;
       }
       if (btn.dataset.selectRoom) { state.lights.selectedRoom = btn.dataset.selectRoom; render(); return; }
+      if (btn.dataset.roomMode) {
+        const pctMap = { Bright: 100, 'Medium Dim': 65, 'Low Dim': 47 };
+        const r = state.lights.rooms[state.lights.selectedRoom];
+        if (r) {
+          r.mode = btn.dataset.roomMode;
+          r.scenario = btn.dataset.roomMode;
+          r.pct = pctMap[btn.dataset.roomMode] !== undefined ? pctMap[btn.dataset.roomMode] : 47;
+        }
+        render();
+        return;
+      }
       if (btn.dataset.roomBright !== undefined) { state.lights.rooms[state.lights.selectedRoom].pct = Number(btn.dataset.roomBright); render(); return; }
       if (btn.dataset.roomStep) {
         const r = state.lights.rooms[state.lights.selectedRoom];

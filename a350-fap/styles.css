@@ -208,13 +208,12 @@ html, body {
   position: absolute;
   left: 3.1%;
   right: 3.1%;
-  top: 79.2%;
+  top: 78.8%;
   height: 6.2%;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   gap: 5.0cqw;
-  padding-bottom: 0.5cqw;
 }
 
 .mid-hw-key {
