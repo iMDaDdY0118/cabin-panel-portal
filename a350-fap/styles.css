@@ -1917,30 +1917,42 @@ html, body {
 .q-key.wide { flex: 1.45; }
 .q-key.space { flex: 7.4; }
 
-/* 色轮 (Edit Templ) */
+/* 色轮 (Edit Templ 1:1 IMG_6592: 12点黄绿→2点黄→3点红→5点品红→7点蓝→9点青) */
 .color-wheel-disc {
-  width: 15cqw;
-  height: 15cqw;
+  width: 15.8cqw;
+  height: 15.8cqw;
   border-radius: 50%;
-  border: 2px solid #cbdcf7;
+  border: 1.5px solid #dbe9fb;
   background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 68%),
-    conic-gradient(#ff2a2a, #ffea2a, #2aff4b, #2affff, #2a4bff, #ff2aea, #ff2a2a);
+    radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.58) 28%, rgba(255, 255, 255, 0) 74%),
+    conic-gradient(from 0deg, #6cff26 0deg, #ffee18 52deg, #ff301c 96deg, #ea22ff 148deg, #1b3eff 218deg, #24eaff 286deg, #6cff26 360deg);
   position: relative;
   flex-shrink: 0;
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: inset 0 0 6px rgba(8, 22, 54, 0.35), 0 2px 6px rgba(4, 14, 42, 0.38);
 }
 .color-wheel-cross {
   position: absolute;
-  left: 58%;
-  top: 44%;
-  width: 1.2cqw;
-  height: 1.2cqw;
+  width: 1.4cqw;
+  height: 1.4cqw;
   transform: translate(-50%, -50%);
-  color: #0f172a;
-  font-weight: 900;
-  font-size: 1.3cqw;
+  color: #0b1730;
+  font-weight: 800;
+  font-size: 1.35cqw;
   line-height: 1;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+}
+.lpa-result-swatch {
+  width: 4.4cqw;
+  height: 4.4cqw;
+  border: 1.5px solid #cbdcf7;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.08s linear;
 }
 
 /* ==================== 告警横幅 & 轻提示 & 熄屏/锁屏 ==================== */

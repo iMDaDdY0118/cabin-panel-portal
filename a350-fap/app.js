@@ -276,8 +276,74 @@
       dropdownOpen: false,
       tab: 'Assignment',
       autoTab: 'Passenger Signs',
-      selectedRow: 0,
-      filterText: '',
+      modifiedCount: 0,
+      dirty: false,
+      filter: { areaType: null, controlMode: null, controlState: null, template: null, lightGroup: null, dayNight: null },
+      assignPage: 0,
+      assignMulti: false,
+      assignSelected: [0],
+      modPage: 0,
+      modSelected: 0,
+      livePlay: false,
+      autoPage: 0,
+      autoMulti: false,
+      autoSelected: [0],
+      templates: [
+        { id: 'F4000-100%', name: 'F4000-100%', kind: 'Discrete', y: 510, ca: 89, cb: 201, fadeSec: 5.0, usage: 79 },
+        { id: 'F4000-50%', name: 'F4000-50%', kind: 'Discrete', y: 459, ca: 89, cb: 201, fadeSec: 5.0, usage: 7 },
+        { id: 'F4000-10%', name: 'F4000-10%', kind: 'Discrete', y: 340, ca: 89, cb: 201, fadeSec: 5.0, usage: 2 },
+        { id: 'F4000-2,5%', name: 'F4000-2,5%', kind: 'Discrete', y: 240, ca: 89, cb: 201, fadeSec: 5.0, usage: 6 },
+        { id: 'F4000-off', name: 'F4000-off', kind: 'Discrete', y: 0, ca: 89, cb: 201, fadeSec: 5.0, usage: 46 },
+        { id: 'CopiDim', name: 'CopiDim', kind: 'Discrete', y: 240, ca: 89, cb: 201, fadeSec: 1.0, usage: 0 },
+        { id: 'Emergency', name: 'Emergency', kind: 'Discrete', y: 510, ca: 89, cb: 201, fadeSec: 2.0, usage: 45 },
+        { id: 'CL - Closed', name: 'CL - Closed', kind: 'Discrete', y: 485, ca: 58, cb: 232, fadeSec: 1.0, usage: 18 },
+        { id: 'Lav 53 Day', name: 'Lav 53 Day', kind: 'Scenario', y: 510, ca: 89, cb: 201, fadeSec: 2.1, usage: 1 },
+        { id: 'Lav 53 Night', name: 'Lav 53 Night', kind: 'Scenario', y: 340, ca: 89, cb: 201, fadeSec: 2.1, usage: 1 },
+        { id: 'Lav 54 Day', name: 'Lav 54 Day', kind: 'Scenario', y: 510, ca: 89, cb: 201, fadeSec: 2.1, usage: 1 },
+        { id: 'Lav 54 Night', name: 'Lav 54 Night', kind: 'Scenario', y: 340, ca: 89, cb: 201, fadeSec: 2.1, usage: 1 },
+      ],
+      assignments: [
+        { id: 0, areaType: 'Zones', areaName: 'First Class', mode: 'Scenario Control', stateName: 'Bright', group: 'Light Group 1', dayNight: 'Day', templateId: 'F4000-100%' },
+        { id: 1, areaType: 'Zones', areaName: 'First Class', mode: 'Scenario Control', stateName: 'OFF', group: 'Light Group 1', dayNight: 'Day', templateId: 'F4000-off' },
+        { id: 2, areaType: 'Zones', areaName: 'First Class', mode: 'Scenario Control', stateName: 'Excessive Altitude State', group: 'Light Group 1', dayNight: 'Day', templateId: 'Emergency' },
+        { id: 3, areaType: 'Zones', areaName: 'First Class', mode: 'Scenario Control', stateName: 'Low Air Flow', group: 'Light Group 1', dayNight: 'Day', templateId: null, customY: 510, colDisabled: true, fadeSec: 20.001 },
+        { id: 4, areaType: 'Zones', areaName: 'First Class', mode: 'Scenario Control', stateName: 'Smoke', group: 'Light Group 1', dayNight: 'Day', templateId: null, customY: 510, colDisabled: true, fadeSec: 20.001 },
+        { id: 5, areaType: 'Zones', areaName: 'First Class', mode: 'Scenario Control', stateName: 'Main On', group: '', dayNight: 'Day', labelOnly: 'BRT' },
+        { id: 6, areaType: 'Lavatory', areaName: 'Lav 84', mode: 'Lavatory Control', stateName: 'Door Closed & Unlocked', group: 'Light Group 3', dayNight: 'Day', templateId: 'CL - Closed' },
+        { id: 7, areaType: 'Lavatory', areaName: 'Lav 84', mode: 'Lavatory Control', stateName: 'Door Closed & Unlocked', group: 'Light Group 3', dayNight: 'Night', templateId: 'CL - Closed' },
+        { id: 8, areaType: 'Lavatory', areaName: 'Lav 84', mode: 'Lavatory Control', stateName: 'Maintenance', group: 'Light Group 3', dayNight: 'Day', templateId: 'F4000-100%' },
+        { id: 9, areaType: 'Lavatory', areaName: 'Lav 84', mode: 'Lavatory Control', stateName: 'Hundred Percent Switch', group: 'Light Group 3', dayNight: 'Day', templateId: 'F4000-100%' },
+        { id: 10, areaType: 'Lavatory', areaName: 'Lav 84', mode: 'Lavatory Control', stateName: 'Excessive Altitude State', group: 'Light Group 3', dayNight: 'Night', templateId: 'Emergency' },
+        { id: 11, areaType: 'Lavatory', areaName: 'Lav 84', mode: 'Lavatory Control', stateName: 'Smoke', group: 'Light Group 3', dayNight: 'Night', templateId: 'Emergency' },
+      ],
+      autoDimming: {
+        'Passenger Signs': [
+          { group: 'Zones', name: 'First Class', minLevel: 40, threshold: 30 },
+          { group: 'Zones', name: 'Premium Economy', minLevel: 40, threshold: 30 },
+          { group: 'Zones', name: 'Economy Class', minLevel: 40, threshold: 30 },
+          { group: 'Zones', name: 'Business Class', minLevel: 40, threshold: 30 },
+          { group: 'Rooms', name: 'Entry 1', minLevel: 0, threshold: 0 },
+          { group: 'Rooms', name: 'FCRC', minLevel: 5, threshold: 0 },
+          { group: 'Rooms', name: 'CCRC', minLevel: 5, threshold: 0 },
+          { group: 'Rooms', name: 'Entry 2', minLevel: 0, threshold: 0 },
+          { group: 'Rooms', name: 'Entry 3', minLevel: 0, threshold: 0 },
+          { group: 'Rooms', name: 'Entry 4', minLevel: 0, threshold: 0 },
+        ],
+        'Decor Lights': [],
+        'Reading Lights': [
+          { group: 'Zones', name: 'First Class', minLevel: 85, threshold: 30, hysteresis: 10, fadeSec: 120 },
+          { group: 'Zones', name: 'Business Class', minLevel: 85, threshold: 30, hysteresis: 10, fadeSec: 120 },
+          { group: 'Zones', name: 'Premium Economy', minLevel: 92, threshold: 30, hysteresis: 10, fadeSec: 120 },
+          { group: 'Zones', name: 'Economy Class', minLevel: 92, threshold: 30, hysteresis: 10, fadeSec: 120 },
+          { group: 'Rooms', name: 'Entry 1', minLevel: 80, threshold: 0, hysteresis: 0, fadeSec: 120 },
+          { group: 'Rooms', name: 'Entry 2', minLevel: 80, threshold: 0, hysteresis: 0, fadeSec: 120 },
+          { group: 'Rooms', name: 'Entry 3', minLevel: 80, threshold: 0, hysteresis: 0, fadeSec: 120 },
+          { group: 'Rooms', name: 'Entry 4', minLevel: 80, threshold: 0, hysteresis: 0, fadeSec: 120 },
+          { group: 'Rooms', name: 'FCRC', minLevel: 30, threshold: 0, hysteresis: 0, fadeSec: 120 },
+          { group: 'Rooms', name: 'CCRC', minLevel: 30, threshold: 0, hysteresis: 0, fadeSec: 120 },
+          { group: 'Rooms', name: 'YC AFT Galley', minLevel: 0, threshold: 0, hysteresis: 0, fadeSec: 120 },
+        ],
+      },
     },
 
     // MENU 模式状态
@@ -2512,14 +2578,12 @@
       <div class="sb-band-head" style="margin-top:2.2cqh;">OBRM Information</div>
       <div class="sb-band">
         <div class="sb-band-body" style="font-size:1.02cqw;line-height:1.5;">
-          <strong>Repository:</strong>${state.configUnlocked ? '<br/>ADX2B16877A0008' : ''}
+          <strong>Repository:</strong>
         </div>
       </div>
     `;
-    return renderConfigGate('Software Loading', sb, () => {
-      const body = renderSummaryBox('Software Loading', 'OBRM Ready · Active Software Package: A350-CIDS-V4.2<br/>Status: Verified', { isInfo: true, showRail: false, style: 'width:48%;height:17cqh;margin:auto;' });
-      return wrapPage('Software Loading', '', sb, body, false);
-    });
+    // SW Load 为未知维护密码（非 350/433），输入任何密码均提示错误
+    return wrapPage('Software Loading', '', sb, '', false, '', '', renderAuthBox('unknown', 'Authentication', '', 'auth-lcd-center'));
   }
 
   function buildVideoLoadingSpinnerSvg() {
@@ -2610,9 +2674,125 @@
     });
   }
 
+  // ==================== Lights P&A 色轮 / 色块 / 筛选引擎 (1:1 IMG_6576–6600) ====================
+  function lpaFormatFade(sec) {
+    const total = Math.max(0, Number(sec) || 0);
+    const mins = Math.floor(total / 60);
+    const rem = total - mins * 60;
+    const whole = Math.floor(rem);
+    const ms = Math.round((rem - whole) * 1000);
+    return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
+  }
+
+  function lpaLumHex(y) {
+    const v = Math.round(Math.max(0, Math.min(255, (Math.max(0, Math.min(510, y)) / 510) * 255)));
+    const h = v.toString(16).padStart(2, '0');
+    return `#${h}${h}${h}`;
+  }
+
+  function lpaCaCbToDisk(ca, cb) {
+    let nx = (cb - 180) / 128;
+    let ny = (ca - 108) / 128;
+    const r = Math.hypot(nx, ny);
+    if (r > 0.96) {
+      nx = (nx / r) * 0.96;
+      ny = (ny / r) * 0.96;
+    }
+    return { nx, ny, r: Math.min(1, r) };
+  }
+
+  function lpaDiskToCaCb(nx, ny) {
+    const r = Math.hypot(nx, ny);
+    let cx = nx;
+    let cy = ny;
+    if (r > 0.96) {
+      cx = (nx / r) * 0.96;
+      cy = (ny / r) * 0.96;
+    }
+    const cb = Math.round(Math.max(0, Math.min(255, 180 + cx * 128)));
+    const ca = Math.round(Math.max(0, Math.min(255, 108 + cy * 128)));
+    return { ca, cb };
+  }
+
+  function lpaCaCbToRgb(ca, cb) {
+    const { nx, ny, r } = lpaCaCbToDisk(ca, cb);
+    // 角度与 IMG_6592 色轮严格一致：0°(12点)=黄绿(#6cff26)，52°=黄，96°=红，148°=品红，218°=蓝，286°=青
+    let deg = (Math.atan2(nx, -ny) * 180) / Math.PI;
+    if (deg < 0) deg += 360;
+    const stops = [
+      { a: 0, rgb: [108, 255, 38] },
+      { a: 52, rgb: [255, 238, 24] },
+      { a: 96, rgb: [255, 48, 28] },
+      { a: 148, rgb: [234, 34, 255] },
+      { a: 218, rgb: [27, 62, 255] },
+      { a: 286, rgb: [36, 234, 255] },
+      { a: 360, rgb: [108, 255, 38] },
+    ];
+    let c0 = stops[0];
+    let c1 = stops[1];
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (deg >= stops[i].a && deg <= stops[i + 1].a) {
+        c0 = stops[i];
+        c1 = stops[i + 1];
+        break;
+      }
+    }
+    const t = c1.a === c0.a ? 0 : (deg - c0.a) / (c1.a - c0.a);
+    const sat = Math.min(1, Math.pow(r, 0.85));
+    const out = [0, 1, 2].map((i) => {
+      const pure = c0.rgb[i] + (c1.rgb[i] - c0.rgb[i]) * t;
+      return Math.round(255 * (1 - sat) + pure * sat);
+    });
+    return out;
+  }
+
+  function lpaRgbToHex(rgb) {
+    return '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  }
+
+  function lpaColHex(ca, cb) {
+    return lpaRgbToHex(lpaCaCbToRgb(ca, cb));
+  }
+
+  function lpaResultHex(y, ca, cb) {
+    if (y <= 0) return '#080a0e';
+    const scale = 0.16 + 0.84 * (Math.min(510, y) / 510);
+    return lpaRgbToHex(lpaCaCbToRgb(ca, cb).map((v) => v * scale));
+  }
+
+  function getLpaTemplate(id) {
+    return state.lightsPA.templates.find((t) => t.id === id) || state.lightsPA.templates[0];
+  }
+
+  function getFilteredLpaAssignments() {
+    const F = state.lightsPA.filter;
+    return state.lightsPA.assignments.filter((row) => {
+      if (F.areaType && row.areaType !== F.areaType) return false;
+      if (F.controlMode && row.mode !== F.controlMode) return false;
+      if (F.controlState && row.stateName !== F.controlState) return false;
+      if (F.template && row.templateId !== F.template) return false;
+      if (F.lightGroup && row.group !== F.lightGroup) return false;
+      if (F.dayNight && row.dayNight !== F.dayNight) return false;
+      return true;
+    });
+  }
+
+  function getLpaFilterSummary() {
+    const F = state.lightsPA.filter;
+    const parts = [];
+    if (F.areaType) parts.push(F.areaType);
+    if (F.controlMode) parts.push(F.controlMode);
+    if (F.controlState) parts.push(F.controlState);
+    if (F.template) parts.push(F.template);
+    if (F.lightGroup) parts.push(F.lightGroup);
+    if (F.dayNight) parts.push(F.dayNight);
+    return parts.join(' / ');
+  }
+
   function renderLightsPAPage() {
     const LP = state.lightsPA;
     const isCabin = LP.subpage === 'Cabin Illumination';
+    const countStr = String(LP.modifiedCount).padStart(3, '0');
     const sb = state.configUnlocked && !isInFlightRestricted('lightsPA')
       ? `<div class="sb-dropdown-wrap">
            <div class="sb-dropdown-btn">
@@ -2632,8 +2812,8 @@
          <div class="sb-band" style="margin-top:0.8cqh;">
            <div class="sb-band-subhead">Changed Layout</div>
            <div class="sb-band-body" style="flex-direction:row;align-items:center;justify-content:space-between;gap:0.4cqw;">
-             <div style="font-size:0.98cqw;font-weight:700;line-height:1.3;">Layout 1<br/>Modified Count 000</div>
-             <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.7cqh;" disabled type="button">Save<br/>All</button>
+             <div style="font-size:0.98cqw;font-weight:700;line-height:1.3;">Layout 1<br/>Modified Count ${countStr}</div>
+             <button class="a350-btn sq-btn-sm no-notch" style="width:5.1cqw;height:6.7cqh;" data-action="lpa-save-all" ${LP.dirty ? '' : 'disabled'} type="button">Save<br/>All</button>
            </div>
          </div>`
       : '';
@@ -2643,63 +2823,150 @@
         const tabs = ['Assignment', 'Modification']
           .map((t) => `<button class="cids-tab ${LP.tab === t ? 'active' : ''}" data-lpa-tab="${t}" type="button">${t}</button>`)
           .join('');
+        const filteredAssign = getFilteredLpaAssignments();
+        const filterSummary = getLpaFilterSummary();
         const headerFilter = `
           <div style="display:flex;align-items:flex-end;gap:0.75cqw;padding-bottom:0.55cqh;">
             <div>
               <div style="font-size:0.98cqw;color:#dbeafe;margin-bottom:0.35cqh;">Filter Settings</div>
-              <div style="width:17cqw;height:3.2cqh;background:#d6e6f8;"></div>
+              <div style="width:17cqw;height:3.2cqh;background:#d6e6f8;color:#0f172a;padding:0 0.45cqw;font-size:0.94cqw;font-weight:700;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${escapeHtml(filterSummary)}</div>
             </div>
             <button class="a350-btn sq-btn-sm no-notch" style="height:6.0cqh;" data-action="open-lpa-filter" type="button">Edit<br/>Filter</button>
-            <div style="font-size:0.96cqw;line-height:1.5;color:#dbeafe;">${LP.tab === 'Assignment' ? '446 displayed<br/>446 total' : '106 displayed<br/>106 total'}</div>
+            <div style="font-size:0.96cqw;line-height:1.5;color:#dbeafe;">${LP.tab === 'Assignment' ? `${filteredAssign.length} displayed<br/>${LP.assignments.length} total` : `${LP.templates.length} displayed<br/>${LP.templates.length} total`}</div>
           </div>
         `;
-        const mkSwatch = (lum, col) => `
+        const mkSwatch = (lum, col, colDisabled = false) => `
           <div style="display:inline-flex;gap:0.5cqw;align-items:flex-start;">
-            <div style="text-align:center;"><div style="font-size:0.92cqw;font-weight:700;margin-bottom:0.25cqh;">Lum</div><div style="width:2.3cqw;height:3.0cqh;background:${lum};border:1px solid #163060;"></div></div>
-            <div style="text-align:center;"><div style="font-size:0.92cqw;font-weight:700;margin-bottom:0.25cqh;">Col</div><div style="width:2.3cqw;height:3.0cqh;background:${col};border:1px solid #163060;display:flex;align-items:center;justify-content:center;font-weight:800;color:#ffdd44;">${col === '#14171f' ? '×' : ''}</div></div>
+            <div style="text-align:center;"><div style="font-size:0.9cqw;font-weight:700;margin-bottom:0.22cqh;">Lum</div><div style="width:2.3cqw;height:2.9cqh;background:${lum};border:1px solid #163060;"></div></div>
+            <div style="text-align:center;"><div style="font-size:0.9cqw;font-weight:700;margin-bottom:0.22cqh;">Col</div><div style="width:2.3cqw;height:2.9cqh;background:${colDisabled ? '#14171f' : col};border:1px solid #163060;display:flex;align-items:center;justify-content:center;font-weight:800;color:#ffdd44;">${colDisabled ? '×' : ''}</div></div>
           </div>
         `;
-        const tableHtml =
-          LP.tab === 'Assignment'
-            ? `<table class="a350-table" style="flex:1;">
-                 <thead><tr><th style="width:28%;">Area</th><th style="width:28%;">Control State</th><th>Assignment/<br/>Adjustment</th></tr></thead>
-                 <tbody>
-                   <tr class="selected"><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Bright</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#ffffff', '#f5f2d0')}<div><strong>Fade-time</strong>&nbsp;&nbsp;F4000-100%<br/>00:05.000 min</div></div></td></tr>
-                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>OFF</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#161412', '#f5f2d0')}<div><strong>Fade-time</strong>&nbsp;&nbsp;F4000-off<br/>00:05.000 min</div></div></td></tr>
-                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Excessive Altitude State</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#ffffff', '#f5f2d0')}<div><strong>Fade-time</strong>&nbsp;&nbsp;Emergency<br/>00:02.000 min</div></div></td></tr>
-                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Low Air Flow</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#ffffff', '#14171f')}<div><strong>Fade-time</strong><br/>00:20.001 min</div></div></td></tr>
-                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Smoke</strong><br/>Light Group 1</td><td><div style="display:flex;gap:0.8cqw;">${mkSwatch('#ffffff', '#14171f')}<div><strong>Fade-time</strong><br/>00:20.001 min</div></div></td></tr>
-                   <tr><td><strong>Zones</strong><br/>First Class<br/><span style="font-size:0.92cqw;">Scenario Control</span></td><td><strong>Main On</strong></td><td><div style="padding-left:6cqw;"><strong>BRT</strong></div></td></tr>
-                 </tbody>
-               </table>`
-            : `<table class="a350-table" style="flex:1;">
-                 <thead><tr><th style="width:30%;">Template</th><th style="width:46%;">Values</th><th style="width:24%;">Usage</th></tr></thead>
-                 <tbody>
-                   <tr class="selected"><td>F4000-100% (Discrete)</td><td>Lum Y 510 · Ca 89 / Cb 201 · 00:05.000 min</td><td>79 assignments</td></tr>
-                   <tr><td>F4000-50% (Discrete)</td><td>Lum Y 459 · Ca 89 / Cb 201 · 00:05.000 min</td><td>7 assignments</td></tr>
-                   <tr><td>F4000-10% (Discrete)</td><td>Lum Y 340 · Ca 89 / Cb 201 · 00:05.000 min</td><td>2 assignments</td></tr>
-                   <tr><td>F4000-2,5% (Discrete)</td><td>Lum Y 240 · Ca 89 / Cb 201 · 00:05.000 min</td><td>6 assignments</td></tr>
-                   <tr><td>F4000-off (Discrete)</td><td>Lum Y 0 · Ca 89 / Cb 201 · 00:05.000 min</td><td>46 assignments</td></tr>
-                   <tr><td>&nbsp;</td><td></td><td></td></tr>
-                 </tbody>
-               </table>`;
-        const footerBtns =
-          LP.tab === 'Assignment'
-            ? `<button class="a350-btn sq-btn no-notch" data-action="open-lpa-filter" type="button">Edit</button>
-               <div style="margin-left:auto;display:flex;align-items:center;gap:0.65cqw;">
-                 <div style="font-size:0.98cqw;text-align:right;line-height:1.3;">1 selected<br/>446 total</div>
-                 <button class="a350-btn sq-btn no-notch" disabled type="button">Desel<br/>All</button>
-                 <button class="a350-btn sq-btn no-notch" type="button">Multi<br/>Select</button>
-               </div>`
-            : `<button class="a350-btn sq-btn no-notch" data-action="open-lpa-templ" type="button">Edit<br/>Templ</button>
-               <button class="a350-btn sq-btn no-notch" data-action="open-lpa-usage" type="button">Usage<br/>Detail</button>
-               <button class="a350-btn sq-btn no-notch" disabled type="button">Live<br/>Play</button>`;
+
+        const pageSize = 6;
+        let tableHtml = '';
+        let scrollRailHtml = '';
+        let footerBtns = '';
+
+        if (LP.tab === 'Assignment') {
+          const maxPage = Math.max(0, Math.ceil(filteredAssign.length / pageSize) - 1);
+          if (LP.assignPage > maxPage) LP.assignPage = maxPage;
+          const start = LP.assignPage * pageSize;
+          const slice = filteredAssign.slice(start, start + pageSize);
+          const emptyCount = Math.max(0, pageSize - slice.length);
+          const selCount = LP.assignSelected.filter((id) => filteredAssign.some((r) => r.id === id)).length;
+
+          tableHtml = `
+            <table class="a350-table" style="flex:1;">
+              <thead><tr><th style="width:28%;">Area</th><th style="width:28%;">Control State</th><th>Assignment/<br/>Adjustment</th></tr></thead>
+              <tbody>
+                ${slice
+                  .map((r) => {
+                    const isSel = LP.assignSelected.includes(r.id);
+                    let rightCell = '';
+                    if (r.labelOnly) {
+                      rightCell = `<div style="padding-left:6cqw;"><strong>${escapeHtml(r.labelOnly)}</strong></div>`;
+                    } else if (r.templateId) {
+                      const t = getLpaTemplate(r.templateId);
+                      rightCell = `<div style="display:flex;gap:0.8cqw;align-items:center;">${mkSwatch(lpaLumHex(t.y), lpaColHex(t.ca, t.cb))}<div><strong>Fade-time</strong>&nbsp;&nbsp;${escapeHtml(t.name)}<br/>${lpaFormatFade(t.fadeSec)} min</div></div>`;
+                    } else {
+                      rightCell = `<div style="display:flex;gap:0.8cqw;align-items:center;">${mkSwatch(lpaLumHex(r.customY || 510), '#14171f', !!r.colDisabled)}<div><strong>Fade-time</strong><br/>${lpaFormatFade(r.fadeSec || 20.001)} min</div></div>`;
+                    }
+                    return `<tr class="clickable ${isSel ? 'selected' : ''}" data-lpa-assign-row="${r.id}">
+                      <td><strong>${escapeHtml(r.areaType === 'Lavatory' ? 'Lav' : r.areaType)}</strong><br/>${escapeHtml(r.areaName)}<br/><span style="font-size:0.9cqw;">${escapeHtml(r.mode)}</span></td>
+                      <td><strong>${escapeHtml(r.stateName)}</strong>${r.group ? `<br/>${escapeHtml(r.group)}` : ''}${r.areaType === 'Lavatory' && r.stateName === 'Door Closed & Unlocked' ? `<br/>${escapeHtml(r.dayNight)}` : ''}</td>
+                      <td>${rightCell}</td>
+                    </tr>`;
+                  })
+                  .join('')}
+                ${Array.from({ length: emptyCount }, () => '<tr class="striped-row-slot"><td>&nbsp;</td><td></td><td></td></tr>').join('')}
+              </tbody>
+            </table>
+          `;
+          scrollRailHtml = renderScrollRail({
+            upAttr: 'data-lpa-assign-page="-1"',
+            downAttr: 'data-lpa-assign-page="1"',
+            upDisabled: LP.assignPage <= 0,
+            downDisabled: LP.assignPage >= maxPage,
+            showThumb: maxPage > 0,
+            thumbTop: maxPage > 0 ? (LP.assignPage / maxPage) * 55 : 0,
+            thumbHeight: 45,
+          });
+          footerBtns = `
+            <button class="a350-btn sq-btn no-notch" data-action="open-lpa-assign-edit" ${selCount === 0 ? 'disabled' : ''} type="button">Edit</button>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:0.65cqw;">
+              <div style="font-size:0.98cqw;text-align:right;line-height:1.3;">${selCount} selected<br/>${filteredAssign.length} total</div>
+              <button class="a350-btn sq-btn no-notch" data-action="lpa-assign-desel" ${selCount === 0 ? 'disabled' : ''} type="button">Desel<br/>All</button>
+              <button class="a350-btn sq-btn ${LP.assignMulti ? 'active' : ''}" data-action="lpa-assign-multi" type="button">Multi<br/>Select</button>
+            </div>
+          `;
+        } else {
+          const maxPage = Math.max(0, Math.ceil(LP.templates.length / pageSize) - 1);
+          if (LP.modPage > maxPage) LP.modPage = maxPage;
+          const start = LP.modPage * pageSize;
+          const slice = LP.templates.slice(start, start + pageSize);
+          const emptyCount = Math.max(0, pageSize - slice.length);
+          const curTempl = LP.templates[LP.modSelected] || LP.templates[0];
+          const isDiscrete = curTempl && curTempl.kind === 'Discrete';
+
+          tableHtml = `
+            <table class="a350-table" style="flex:1;">
+              <thead><tr><th style="width:24%;">Template</th><th style="width:54%;">Values</th><th style="width:22%;">Usage</th></tr></thead>
+              <tbody>
+                ${slice
+                  .map((t, i) => {
+                    const idx = start + i;
+                    const isSel = LP.modSelected === idx;
+                    const valCell =
+                      t.kind === 'Discrete'
+                        ? `<div style="display:flex;align-items:center;gap:0.9cqw;font-size:0.94cqw;">
+                             <div style="display:inline-flex;align-items:flex-end;gap:0.35cqw;">
+                               <div><div style="font-size:0.86cqw;font-weight:700;margin-bottom:0.18cqh;">Lum</div><div style="width:2.2cqw;height:2.7cqh;background:${lpaLumHex(t.y)};border:1px solid #163060;"></div></div>
+                               <div style="line-height:1.25;min-width:3.5cqw;">Y&nbsp;&nbsp;${t.y}</div>
+                             </div>
+                             <div style="display:inline-flex;align-items:flex-end;gap:0.35cqw;">
+                               <div><div style="font-size:0.86cqw;font-weight:700;margin-bottom:0.18cqh;">Col</div><div style="width:2.2cqw;height:2.7cqh;background:${lpaColHex(t.ca, t.cb)};border:1px solid #163060;"></div></div>
+                               <div style="line-height:1.22;min-width:4.5cqw;">Ca&nbsp;${t.ca}<br/>Cb&nbsp;${t.cb}</div>
+                             </div>
+                             <div style="line-height:1.25;"><strong>Fade-time</strong><br/>${lpaFormatFade(t.fadeSec)} min</div>
+                           </div>`
+                        : `<div style="line-height:1.28;font-size:0.95cqw;"><strong>Runtime</strong><br/>${lpaFormatFade(t.fadeSec)} min</div>`;
+                    return `<tr class="clickable ${isSel ? 'selected' : ''}" data-lpa-mod-row="${idx}">
+                      <td><strong>${escapeHtml(t.name)}</strong><br/><span style="font-size:0.9cqw;">${escapeHtml(t.kind)}</span></td>
+                      <td>${valCell}</td>
+                      <td>${t.usage} assignments</td>
+                    </tr>`;
+                  })
+                  .join('')}
+                ${Array.from({ length: emptyCount }, () => '<tr class="striped-row-slot"><td>&nbsp;</td><td></td><td></td></tr>').join('')}
+              </tbody>
+            </table>
+          `;
+          scrollRailHtml = renderScrollRail({
+            upAttr: 'data-lpa-mod-page="-1"',
+            downAttr: 'data-lpa-mod-page="1"',
+            upDisabled: LP.modPage <= 0,
+            downDisabled: LP.modPage >= maxPage,
+            showThumb: maxPage > 0,
+            thumbTop: maxPage > 0 ? (LP.modPage / maxPage) * 55 : 0,
+            thumbHeight: 45,
+          });
+          footerBtns = `
+            <button class="a350-btn sq-btn no-notch" data-action="open-lpa-templ" type="button">Edit<br/>Templ</button>
+            <button class="a350-btn sq-btn no-notch" data-action="open-lpa-usage" type="button">Usage<br/>Detail</button>
+            <button class="a350-btn sq-btn ${LP.livePlay ? 'active' : ''}" data-action="lpa-live-play" ${isDiscrete ? '' : 'disabled'} type="button">Live<br/>Play</button>
+            <div style="margin-left:auto;display:flex;gap:0.65cqw;">
+              <button class="a350-btn sq-btn no-notch" data-lpa-mod-step="-1" ${LP.modSelected <= 0 ? 'disabled' : ''} type="button">${svgSingleTri('up')}</button>
+              <button class="a350-btn sq-btn no-notch" data-lpa-mod-step="1" ${LP.modSelected >= LP.templates.length - 1 ? 'disabled' : ''} type="button">${svgSingleTri('down')}</button>
+            </div>
+          `;
+        }
+
         const body = `
           <div class="a350-panel" style="width:97%;height:67cqh;align-self:flex-start;">
             <div style="flex:1;display:flex;min-height:0;overflow:hidden;">
               ${tableHtml}
               <div style="display:flex;padding:4.6cqh 0.45cqw 0.4cqh;">
-                ${renderScrollRail({ showThumb: true, thumbTop: 0, thumbHeight: 12, downDisabled: false })}
+                ${scrollRailHtml}
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:0.75cqw;padding:0.65cqh 0.75cqw 0.75cqh;border-top:1px solid rgba(155,198,252,0.22);">
@@ -2712,39 +2979,59 @@
         const tabs = ['Passenger Signs', 'Decor Lights', 'Reading Lights']
           .map((t) => `<button class="cids-tab compact-tab ${LP.autoTab === t ? 'active' : ''}" data-lpa-autotab="${t}" type="button">${t}</button>`)
           .join('');
+        const list = LP.autoDimming[LP.autoTab] || [];
+        const pageSize = 6;
+        const maxPage = Math.max(0, Math.ceil(list.length / pageSize) - 1);
+        if (LP.autoPage > maxPage) LP.autoPage = maxPage;
+        const start = LP.autoPage * pageSize;
+        const slice = list.slice(start, start + pageSize);
+        const emptyCount = Math.max(0, pageSize - slice.length);
+        const selCount = LP.autoSelected.filter((idx) => idx >= 0 && idx < list.length).length;
+
         const body = `
           <div class="a350-panel" style="width:69%;height:68cqh;align-self:flex-start;margin-top:0.8cqh;">
             <div style="flex:1;display:flex;min-height:0;">
               <table class="a350-table" style="flex:1;">
                 <thead><tr><th style="width:36%;">${LP.autoTab === 'Decor Lights' ? 'Control' : 'Area'}</th><th>Adjustment</th></tr></thead>
                 <tbody>
-                  ${LP.autoTab === 'Decor Lights'
-                    ? Array.from({ length: 6 }, () => '<tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>').join('')
-                    : LP.autoTab === 'Passenger Signs'
-                    ? `<tr class="selected striped-row-slot"><td>Zones / First Class</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
-                       <tr class="striped-row-slot"><td>Zones / Premium Economy</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
-                       <tr class="striped-row-slot"><td>Zones / Economy Class</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
-                       <tr class="striped-row-slot"><td>Zones / Business Class</td><td>Minimum Level: 40 % · Threshold: 30 %</td></tr>
-                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>
-                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>`
-                    : `<tr class="selected striped-row-slot"><td>Zones / First Class</td><td>Minimum Level: 85 % · Threshold: 30 % · Hysteresis: 10 % · Fade-time: 120 s</td></tr>
-                       <tr class="striped-row-slot"><td>Zones / Business Class</td><td>Minimum Level: 85 % · Threshold: 30 % · Hysteresis: 10 % · Fade-time: 120 s</td></tr>
-                       <tr class="striped-row-slot"><td>Zones / Premium Economy</td><td>Minimum Level: 92 % · Threshold: 30 % · Hysteresis: 10 % · Fade-time: 120 s</td></tr>
-                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>
-                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>
-                       <tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>`}
+                  ${slice
+                    .map((item, i) => {
+                      const idx = start + i;
+                      const isSel = LP.autoSelected.includes(idx);
+                      const adjHtml =
+                        LP.autoTab === 'Reading Lights'
+                          ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.15cqh 1.0cqw;">
+                               <span>Minimum Level: ${item.minLevel} %</span><span>Threshold: ${item.threshold} %</span>
+                               <span>Hysteresis: ${item.hysteresis} %</span><span>Fade-time: ${item.fadeSec} s</span>
+                             </div>`
+                          : `Minimum Level: ${item.minLevel} % &nbsp;&nbsp; Threshold: ${item.threshold} %`;
+                      return `<tr class="clickable striped-row-slot ${isSel ? 'selected' : ''}" data-lpa-auto-row="${idx}">
+                        <td><strong>${escapeHtml(item.group)}</strong><br/>${escapeHtml(item.name)}</td>
+                        <td>${adjHtml}</td>
+                      </tr>`;
+                    })
+                    .join('')}
+                  ${Array.from({ length: emptyCount }, () => '<tr class="striped-row-slot"><td>&nbsp;</td><td></td></tr>').join('')}
                 </tbody>
               </table>
               <div style="display:flex;padding:4.6cqh 0.45cqw 0.4cqh;">
-                ${renderScrollRail()}
+                ${renderScrollRail({
+                  upAttr: 'data-lpa-auto-page="-1"',
+                  downAttr: 'data-lpa-auto-page="1"',
+                  upDisabled: LP.autoPage <= 0,
+                  downDisabled: LP.autoPage >= maxPage,
+                  showThumb: maxPage > 0,
+                  thumbTop: maxPage > 0 ? (LP.autoPage / maxPage) * 55 : 0,
+                  thumbHeight: 45,
+                })}
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:0.75cqw;padding:0.7cqh 0.75cqw;border-top:1px solid rgba(155,198,252,0.22);">
-              <button class="a350-btn sq-btn no-notch" type="button">Edit</button>
+              <button class="a350-btn sq-btn no-notch" data-action="open-lpa-auto-edit" ${selCount === 0 ? 'disabled' : ''} type="button">Edit</button>
               <div style="margin-left:auto;display:flex;align-items:center;gap:0.65cqw;">
-                <div style="font-size:0.98cqw;text-align:right;line-height:1.3;">${LP.autoTab === 'Decor Lights' ? '0 selected<br/>0 total' : '1 selected<br/>4 total'}</div>
-                <button class="a350-btn sq-btn no-notch" disabled type="button">Desel<br/>All</button>
-                <button class="a350-btn sq-btn no-notch" type="button">Multi<br/>Select</button>
+                <div style="font-size:0.98cqw;text-align:right;line-height:1.3;">${selCount} selected<br/>${list.length} total</div>
+                <button class="a350-btn sq-btn no-notch" data-action="lpa-auto-desel" ${selCount === 0 ? 'disabled' : ''} type="button">Desel<br/>All</button>
+                <button class="a350-btn sq-btn ${LP.autoMulti ? 'active' : ''}" data-action="lpa-auto-multi" type="button">Multi<br/>Select</button>
               </div>
             </div>
           </div>
@@ -2755,10 +3042,8 @@
   }
 
   function renderTestDiagPage() {
-    return renderConfigGate('Test and Diagnostic >> System State', '', () => {
-      const body = renderSummaryBox('System State', 'CIDS Director 1: PASS<br/>CIDS Director 2: PASS<br/>FAP 1L / 2L Bus: OK', { isInfo: true, showRail: false, style: 'width:48%;height:19cqh;margin:auto;' });
-      return wrapPage('Test and Diagnostic >> System State', '', '', body, false);
-    });
+    // Test Diag (TDF) 为未知维护密码（非 350/433），输入任何密码均提示 TDF >> Information 错误
+    return wrapPage('Test and Diagnostic >> System State', '', '', '', false, '', '', renderAuthBox('unknown', 'Authentication', '', 'auth-lcd-center'));
   }
 
   // ==================== MENU 应用模式 (1:1 IMG_6457 / 6528–6532) ====================
@@ -3160,73 +3445,228 @@
       `;
     } else if (M.type === 'lpaFilter') {
       const filters = [
-        'Filter By Area Type', 'Filter By control mode', 'Filter By control state',
-        'Filter By template', 'Filter By light group', 'Filter By day/night mode',
-        'Aircraft wide/area specific filter',
+        { label: 'Filter By Area Type', key: 'areaType', opts: ['Zones', 'Rooms', 'Lavatory'] },
+        { label: 'Filter By control mode', key: 'controlMode', opts: ['Scenario Control', 'Classic Control', 'Lavatory Control'] },
+        { label: 'Filter By control state', key: 'controlState', opts: ['Bright', 'OFF', 'Low Air Flow', 'Smoke', 'Maintenance', 'Door Closed & Unlocked', 'Excessive Altitude State', 'Hundred Percent Switch'] },
+        { label: 'Filter By template', key: 'template', opts: ['F4000-100%', 'F4000-50%', 'F4000-10%', 'F4000-2,5%', 'F4000-off', 'Emergency', 'CL - Closed'] },
+        { label: 'Filter By light group', key: 'lightGroup', opts: ['Light Group 1', 'Light Group 2', 'Light Group 3', 'Light Group 4', 'Light Group 5', 'Light Group 6'] },
+        { label: 'Filter By day/night mode', key: 'dayNight', opts: ['Day', 'Night'] },
+        { label: 'Aircraft wide/area specific filter', key: null, opts: [] },
       ];
+      const activeCat = filters[M.sel] || filters[0];
+      const draft = M.draft || {};
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:62%;height:76%;">
+        <div class="lcd-modal" style="width:64%;height:78%;">
           <div class="lcd-modal-head">Lights Programming and Adjustment >> ${state.lightsPA.tab} >> Edit Filter Settings</div>
-          <div class="lcd-modal-body" style="display:grid;grid-template-columns:1fr 1.15fr;gap:1.4cqw;padding:1.6cqh 1.8cqw;">
+          <div class="lcd-modal-body" style="display:grid;grid-template-columns:1fr 1.12fr;gap:1.4cqw;padding:1.4cqh 1.6cqw;">
             <div class="a350-panel">
               <div class="a350-panel-head">Filter Selection</div>
-              <div class="a350-panel-body" style="gap:0.65cqh;">
+              <div class="a350-panel-body" style="gap:0.6cqh;">
                 ${filters
-                  .map((f, idx) => `<button class="a350-btn list-item-btn compact-row ${M.sel === idx ? 'active' : ''}" data-filter-cat="${idx}" type="button">${f}</button>`)
+                  .map((f, idx) => {
+                    const picked = f.key && draft[f.key];
+                    return `<button class="a350-btn list-item-btn compact-row ${M.sel === idx ? 'active' : ''}" data-filter-cat="${idx}" type="button">
+                      <div class="list-item-col"><span>${f.label}</span>${picked ? `<span class="list-item-sub">${escapeHtml(picked)}</span>` : ''}</div>
+                    </button>`;
+                  })
                   .join('')}
               </div>
             </div>
             <div class="a350-panel">
-              <div class="a350-panel-head">${filters[M.sel] || 'Filter Details'}</div>
-              <div class="a350-panel-body" style="font-size:1.05cqw;line-height:1.5;">
-                ${M.sel === 0 ? 'Zones (72 Displayed) · First Class · Business Class · Premium Economy · Economy Class'
-                  : M.sel === 1 ? 'Scenario Control (96 Displayed) · Lavatory Control (288 Displayed)'
-                  : M.sel === 4 ? 'Light Group 1 (132 Displayed)<br/>Light Group 2 (64 Displayed)<br/>Light Group 3 (64 Displayed)<br/>Light Group 4 (48 Displayed)<br/>Light Group 5 (32 Displayed)<br/>Light Group 6 (8 Displayed)'
-                  : 'Select a filter category on the left.'}
+              <div class="a350-panel-head">${activeCat.label}</div>
+              <div class="a350-panel-body" style="gap:0.6cqh;overflow-y:auto;">
+                ${activeCat.opts.length
+                  ? activeCat.opts
+                      .map((opt) => {
+                        const isPicked = draft[activeCat.key] === opt;
+                        const cnt = state.lightsPA.assignments.filter((r) => {
+                          if (activeCat.key === 'areaType') return r.areaType === opt;
+                          if (activeCat.key === 'controlMode') return r.mode === opt;
+                          if (activeCat.key === 'controlState') return r.stateName === opt;
+                          if (activeCat.key === 'template') return r.templateId === opt;
+                          if (activeCat.key === 'lightGroup') return r.group === opt;
+                          if (activeCat.key === 'dayNight') return r.dayNight === opt;
+                          return false;
+                        }).length;
+                        return `<button class="a350-btn list-item-btn compact-row ${isPicked ? 'active' : ''}" data-filter-pick="${activeCat.key}|${escapeHtml(opt)}" type="button">
+                          <div class="list-item-col"><span>${escapeHtml(opt)}</span><span class="list-item-sub">${cnt} Displayed</span></div>
+                        </button>`;
+                      })
+                      .join('')
+                  : '<div style="font-size:1.0cqw;color:#dbeafe;padding:0.8cqh 0.4cqw;">All aircraft areas included.</div>'}
+              </div>
+            </div>
+          </div>
+          <div class="lcd-modal-foot">
+            <button class="a350-btn sq-btn no-notch" style="margin-right:auto;" data-action="clear-lpa-filter" type="button">Clear</button>
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
+            <button class="a350-btn sq-btn no-notch" data-action="apply-lpa-filter" type="button">OK</button>
+          </div>
+        </div>
+      `;
+    } else if (M.type === 'lpaAssignEdit') {
+      const discreteTempls = state.lightsPA.templates.filter((t) => t.kind === 'Discrete');
+      el.lcdModalLayer.innerHTML = `
+        <div class="lcd-modal" style="width:62%;height:74%;">
+          <div class="lcd-modal-head">Lights Programming and Adjustment >> Cabin Illumination >> Assignment >> Edit</div>
+          <div class="lcd-modal-body" style="padding:1.2cqh 1.4cqw;gap:0.8cqh;">
+            <div style="font-size:1.02cqw;color:#dbeafe;">Select template to assign (${M.rowIds.length} item${M.rowIds.length > 1 ? 's' : ''} selected):</div>
+            <div class="a350-panel" style="flex:1;overflow:hidden;">
+              <div class="a350-panel-head">Available Templates</div>
+              <div class="a350-panel-body" style="gap:0.55cqh;overflow-y:auto;">
+                ${discreteTempls
+                  .map(
+                    (t) => `<button class="a350-btn list-item-btn compact-row ${M.templateId === t.id ? 'active' : ''}" data-assign-pick-templ="${escapeHtml(t.id)}" type="button">
+                      <div class="list-item-col"><span>${escapeHtml(t.name)}</span><span class="list-item-sub">Fade-time ${lpaFormatFade(t.fadeSec)} min</span></div>
+                      <div class="list-item-right">
+                        <span style="width:2.0cqw;height:2.5cqh;background:${lpaLumHex(t.y)};border:1px solid #163060;display:inline-block;"></span>
+                        <span style="width:2.0cqw;height:2.5cqh;background:${lpaColHex(t.ca, t.cb)};border:1px solid #163060;display:inline-block;"></span>
+                      </div>
+                    </button>`
+                  )
+                  .join('')}
               </div>
             </div>
           </div>
           <div class="lcd-modal-foot">
             <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
-            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">OK</button>
+            <button class="a350-btn sq-btn no-notch" data-action="apply-lpa-assign-edit" type="button">OK</button>
           </div>
         </div>
       `;
     } else if (M.type === 'lpaTempl') {
+      const disk = lpaCaCbToDisk(M.ca, M.cb);
+      const crossLeft = (50 + disk.nx * 50).toFixed(1);
+      const crossTop = (50 + disk.ny * 50).toFixed(1);
+      const resHex = lpaResultHex(M.y, M.ca, M.cb);
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:74%;">
-          <div class="lcd-modal-head">Lights Programming and Adjustment >> Cabin Illumination >> Modification >> F4000-100%</div>
-          <div class="lcd-modal-body">
-            <div style="display:flex;align-items:center;gap:1.5cqw;justify-content:space-around;">
-              ${renderGaugeBox('510', 100, 'white')}
-              <div class="color-wheel-disc"><div class="color-wheel-cross">+</div></div>
-              ${renderGaugeBox('89', 35, 'cyan')}
-              ${renderGaugeBox('201', 75, 'cyan')}
+        <div class="lcd-modal" style="width:76%;height:82%;">
+          <div class="lcd-modal-head">Lights Programming and Adjustment >> Cabin Illumination >> Modification >> ${escapeHtml(M.name)}</div>
+          <div class="lcd-modal-body" style="padding:1.2cqh 1.4cqw;gap:1.4cqh;justify-content:space-between;">
+            <div class="a350-panel" style="width:28%;align-self:flex-start;">
+              <div class="a350-panel-head">Time Adjustment</div>
+              <div class="a350-panel-body" style="padding:0.9cqh 0.9cqw 1.0cqh;gap:0.65cqh;">
+                <div style="font-size:0.96cqw;color:#dbeafe;">Fade-time(min:sec)</div>
+                <div style="display:flex;align-items:flex-start;gap:0.65cqw;">
+                  <div style="display:flex;flex-direction:column;gap:0.7cqh;flex:1;">
+                    <div style="height:3.6cqh;background:#d6e6f8;color:#0f172a;padding:0 0.45cqw;font-size:1.0cqw;font-weight:700;display:flex;align-items:center;" data-templ-fade-val="1">${lpaFormatFade(M.fadeSec)}</div>
+                    <button class="a350-btn sq-btn no-notch" data-templ-fade-reset="1" type="button">Edit</button>
+                  </div>
+                  <div class="v-gauge-btns">
+                    <button class="a350-btn sq-btn no-notch" data-templ-fade="0.5" type="button">${svgSingleTri('up')}</button>
+                    <button class="a350-btn sq-btn no-notch" data-templ-fade="-0.5" ${M.fadeSec <= 0 ? 'disabled' : ''} type="button">${svgSingleTri('down')}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="a350-panel" style="width:100%;">
+              <div class="a350-panel-head">Colour Adjustment</div>
+              <div class="a350-panel-body" style="padding:1.0cqh 1.1cqw 1.2cqh;">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1.0cqw;">
+                  <div>
+                    <div style="font-size:0.98cqw;font-weight:600;color:#dbeafe;margin-bottom:0.6cqh;">Luminance</div>
+                    ${renderGaugeBox(`${M.y}`, (M.y / 510) * 100, 'white', `data-templ-y="15" ${M.y >= 510 ? 'disabled' : ''}`, `data-templ-y="-15" ${M.y <= 0 ? 'disabled' : ''}`)}
+                  </div>
+                  <div style="display:flex;align-items:center;padding-top:1.4cqh;">
+                    <div class="color-wheel-disc" data-color-wheel="1">
+                      <div class="color-wheel-cross" data-color-wheel-cross="1" style="left:${crossLeft}%;top:${crossTop}%;">+</div>
+                    </div>
+                  </div>
+                  <div data-templ-ca-box="1">
+                    <div style="font-size:0.98cqw;font-weight:600;color:#dbeafe;margin-bottom:0.6cqh;">Ca Adjustment</div>
+                    ${renderGaugeBox(`${M.ca}`, (M.ca / 255) * 100, 'cyan', `data-templ-ca="8" ${M.ca >= 255 ? 'disabled' : ''}`, `data-templ-ca="-8" ${M.ca <= 0 ? 'disabled' : ''}`)}
+                  </div>
+                  <div data-templ-cb-box="1">
+                    <div style="font-size:0.98cqw;font-weight:600;color:#dbeafe;margin-bottom:0.6cqh;">Cb Adjustment</div>
+                    ${renderGaugeBox(`${M.cb}`, (M.cb / 255) * 100, 'cyan', `data-templ-cb="8" ${M.cb >= 255 ? 'disabled' : ''}`, `data-templ-cb="-8" ${M.cb <= 0 ? 'disabled' : ''}`)}
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:0.9cqh;">
+                    <div style="font-size:0.98cqw;font-weight:600;color:#dbeafe;">Result</div>
+                    <div class="lpa-result-swatch" data-templ-result="1" style="background:${resHex};"></div>
+                    <button class="a350-btn sq-btn ${M.liveView ? 'active' : ''}" data-action="templ-live-view" type="button">Live<br/>View</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="lcd-modal-foot">
             <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
-            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">OK</button>
+            <button class="a350-btn sq-btn no-notch" data-action="apply-lpa-templ" type="button">OK</button>
           </div>
         </div>
       `;
     } else if (M.type === 'lpaUsage') {
+      const usageRows = [
+        { area: 'Zones<br/><strong>First Class</strong><br/><span style="font-size:0.9cqw;">Scenario Control</span>', st: 'Bright<br/>Light Group 1' },
+        { area: 'Zones<br/><strong>Premium Economy</strong><br/><span style="font-size:0.9cqw;">Scenario Control</span>', st: 'Bright<br/>Light Group 1' },
+        { area: 'Zones<br/><strong>Economy Class</strong><br/><span style="font-size:0.9cqw;">Scenario Control</span>', st: 'Bright<br/>Light Group 1' },
+        { area: 'Rooms<br/><strong>Entry 1</strong><br/><span style="font-size:0.9cqw;">Classic Control</span>', st: 'Bright<br/>Light Group 1' },
+        { area: 'Rooms<br/><strong>Entry 1</strong><br/><span style="font-size:0.9cqw;">Classic Control</span>', st: 'Bright<br/>Light Group 6' },
+        { area: 'Rooms<br/><strong>Entry 2</strong><br/><span style="font-size:0.9cqw;">Scenario Control</span>', st: 'Bright<br/>Light Group 1' },
+        { area: 'Rooms<br/><strong>Entry 3</strong><br/><span style="font-size:0.9cqw;">Classic Control</span>', st: 'Bright<br/>Light Group 1' },
+        { area: 'Rooms<br/><strong>Entry 4</strong><br/><span style="font-size:0.9cqw;">Classic Control</span>', st: 'Bright<br/>Light Group 1' },
+        { area: 'Lav<br/><strong>Lav 83</strong><br/><span style="font-size:0.9cqw;">Lavatory Control</span>', st: 'Hundred Percent Switch<br/>Light Group 3' },
+        { area: 'Lav<br/><strong>Lav 84</strong><br/><span style="font-size:0.9cqw;">Lavatory Control</span>', st: 'Maintenance<br/>Light Group 1' },
+        { area: 'Lav<br/><strong>Lav 84</strong><br/><span style="font-size:0.9cqw;">Lavatory Control</span>', st: 'Hundred Percent Switch<br/>Light Group 1' },
+      ];
+      const pageSize = 7;
+      const maxPage = Math.max(0, Math.ceil(usageRows.length / pageSize) - 1);
+      const pg = Math.max(0, Math.min(maxPage, M.page || 0));
+      const slice = usageRows.slice(pg * pageSize, pg * pageSize + pageSize);
       el.lcdModalLayer.innerHTML = `
-        <div class="lcd-modal" style="width:72%;">
-          <div class="lcd-modal-head">Lights Programming and Adjustment >> Cabin Illumination >> Modification >> Usage Detail</div>
-          <div class="lcd-modal-body">
-            <table class="a350-table">
-              <thead><tr><th>Area</th><th>Control State</th></tr></thead>
+        <div class="lcd-modal" style="width:66%;height:84%;">
+          <div class="lcd-modal-head">Lights Programming and Adjustment >> Cabin Illumination >> Modification >> ${escapeHtml(M.name || '')}</div>
+          <div class="lcd-modal-body" style="flex-direction:row;gap:0.75cqw;padding:1.0cqh 1.2cqw;">
+            <table class="a350-table" style="flex:1;">
+              <thead><tr><th style="width:46%;">Area</th><th>Control State</th></tr></thead>
               <tbody>
-                <tr><td>Zones / First Class / Scenario Control</td><td>Bright / Light Group 1</td></tr>
-                <tr><td>Zones / Premium Economy / Scenario Control</td><td>Bright / Light Group 1</td></tr>
-                <tr><td>Zones / Economy Class / Scenario Control</td><td>Bright / Light Group 1</td></tr>
-                <tr><td>Rooms / Entry 1 / Classic Control</td><td>Bright / Light Group 1</td></tr>
+                ${slice.map((r) => `<tr><td>${r.area}</td><td>${r.st}</td></tr>`).join('')}
               </tbody>
             </table>
+            ${renderScrollRail({
+              upAttr: 'data-usage-page="-1"',
+              downAttr: 'data-usage-page="1"',
+              upDisabled: pg <= 0,
+              downDisabled: pg >= maxPage,
+              showThumb: maxPage > 0,
+              thumbTop: maxPage > 0 ? (pg / maxPage) * 55 : 0,
+              thumbHeight: 45,
+            })}
           </div>
           <div class="lcd-modal-foot">
             <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Close</button>
+          </div>
+        </div>
+      `;
+    } else if (M.type === 'lpaAutoEdit') {
+      const isRead = state.lightsPA.autoTab === 'Reading Lights';
+      el.lcdModalLayer.innerHTML = `
+        <div class="lcd-modal" style="width:${isRead ? '72%' : '48%'};">
+          <div class="lcd-modal-head">Lights Programming and Adjustment >> Auto Dimming >> ${escapeHtml(state.lightsPA.autoTab)} >> Edit</div>
+          <div class="lcd-modal-body" style="padding:1.4cqh 1.4cqw;">
+            <div style="display:flex;justify-content:space-around;gap:1.2cqw;align-items:flex-start;">
+              <div>
+                <div style="font-size:1.0cqw;font-weight:600;margin-bottom:0.6cqh;">Minimum Level</div>
+                ${renderGaugeBox(`${M.minLevel} %`, M.minLevel, 'white', `data-auto-edit="minLevel|5" ${M.minLevel >= 100 ? 'disabled' : ''}`, `data-auto-edit="minLevel|-5" ${M.minLevel <= 0 ? 'disabled' : ''}`)}
+              </div>
+              <div>
+                <div style="font-size:1.0cqw;font-weight:600;margin-bottom:0.6cqh;">Threshold</div>
+                ${renderGaugeBox(`${M.threshold} %`, M.threshold, 'cyan', `data-auto-edit="threshold|5" ${M.threshold >= 100 ? 'disabled' : ''}`, `data-auto-edit="threshold|-5" ${M.threshold <= 0 ? 'disabled' : ''}`)}
+              </div>
+              ${isRead ? `
+                <div>
+                  <div style="font-size:1.0cqw;font-weight:600;margin-bottom:0.6cqh;">Hysteresis</div>
+                  ${renderGaugeBox(`${M.hysteresis} %`, M.hysteresis, 'cyan', `data-auto-edit="hysteresis|5" ${M.hysteresis >= 100 ? 'disabled' : ''}`, `data-auto-edit="hysteresis|-5" ${M.hysteresis <= 0 ? 'disabled' : ''}`)}
+                </div>
+                <div>
+                  <div style="font-size:1.0cqw;font-weight:600;margin-bottom:0.6cqh;">Fade-time</div>
+                  ${renderGaugeBox(`${M.fadeSec} s`, Math.min(100, (M.fadeSec / 240) * 100), 'white', `data-auto-edit="fadeSec|10" ${M.fadeSec >= 240 ? 'disabled' : ''}`, `data-auto-edit="fadeSec|-10" ${M.fadeSec <= 0 ? 'disabled' : ''}`)}
+                </div>` : ''}
+            </div>
+          </div>
+          <div class="lcd-modal-foot">
+            <button class="a350-btn sq-btn no-notch" data-action="close-modal" type="button">Cancel</button>
+            <button class="a350-btn sq-btn no-notch" data-action="apply-lpa-auto-edit" type="button">OK</button>
           </div>
         </div>
       `;
@@ -3565,15 +4005,56 @@
     render();
   }
 
-  // 288 座 Multi Select（支持两点选区如 6A→6L + 滑动拖选）与 Window Dimming 按压变绿/松开恢复
+  // 288 座 Multi Select（支持两点选区如 6A→6L + 滑动拖选）、Window Dimming 按压变绿与 Lights P&A 色轮拖拽
   let draggingSeats = false;
   let didDragSeats = false;
   let dragStartSeat = null;
   let dragLastSeat = null;
   let activeWdimBtn = null;
+  let draggingWheel = null;
+
+  function applyColorWheelPointer(wheelEl, e) {
+    if (!wheelEl || !state.modal || state.modal.type !== 'lpaTempl') return;
+    const rect = wheelEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    const { ca, cb } = lpaDiskToCaCb(nx, ny);
+    state.modal.ca = ca;
+    state.modal.cb = cb;
+    const disk = lpaCaCbToDisk(ca, cb);
+    const cross = wheelEl.querySelector('[data-color-wheel-cross="1"]');
+    if (cross) {
+      cross.style.left = `${(50 + disk.nx * 50).toFixed(1)}%`;
+      cross.style.top = `${(50 + disk.ny * 50).toFixed(1)}%`;
+    }
+    const resEl = document.querySelector('[data-templ-result="1"]');
+    if (resEl) resEl.style.background = lpaResultHex(state.modal.y, ca, cb);
+    const caBox = document.querySelector('[data-templ-ca-box="1"]');
+    if (caBox) {
+      const v = caBox.querySelector('.v-gauge-val');
+      const f = caBox.querySelector('.v-gauge-fill');
+      if (v) v.textContent = String(ca);
+      if (f) f.style.height = `${((ca / 255) * 100).toFixed(1)}%`;
+    }
+    const cbBox = document.querySelector('[data-templ-cb-box="1"]');
+    if (cbBox) {
+      const v = cbBox.querySelector('.v-gauge-val');
+      const f = cbBox.querySelector('.v-gauge-fill');
+      if (v) v.textContent = String(cb);
+      if (f) f.style.height = `${((cb / 255) * 100).toFixed(1)}%`;
+    }
+  }
 
   if (el.lcdSurface) {
     el.lcdSurface.addEventListener('pointerdown', (e) => {
+      const wheelEl = e.target.closest('[data-color-wheel="1"]');
+      if (wheelEl && state.modal && state.modal.type === 'lpaTempl') {
+        draggingWheel = wheelEl;
+        playTouchBeep();
+        applyColorWheelPointer(wheelEl, e);
+        return;
+      }
       const pressBtn = e.target.closest('.wdim-btn[data-wdim], .light-ctrl-btn[data-light-ctrl]');
       if (pressBtn && !pressBtn.disabled) {
         activeWdimBtn = pressBtn;
@@ -3586,6 +4067,13 @@
         didDragSeats = false;
         dragStartSeat = seatBtn.dataset.seat;
         dragLastSeat = dragStartSeat;
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (draggingWheel) {
+        applyColorWheelPointer(draggingWheel, e);
+        return;
       }
     });
 
@@ -3604,6 +4092,10 @@
       if (activeWdimBtn) {
         activeWdimBtn.classList.remove('pressing');
         activeWdimBtn = null;
+      }
+      if (draggingWheel) {
+        draggingWheel = null;
+        if (state.modal && state.modal.type === 'lpaTempl') renderModal();
       }
     };
 
@@ -4008,8 +4500,8 @@
       if (btn.dataset.authClear) { state.authBuffer = ''; render(); return; }
       if (btn.dataset.authOk) {
         const target = btn.dataset.authOk;
-        const expected = target === 'config' ? ACCESS_CODE_CONFIG : ACCESS_CODE_OTHER;
-        if (state.authBuffer === expected) {
+        const expected = target === 'unknown' ? null : target === 'config' ? ACCESS_CODE_CONFIG : ACCESS_CODE_OTHER;
+        if (expected && state.authBuffer === expected) {
           state.authBuffer = '';
           if (target === 'ife') state.ifeUnlocked = true;
           else {
@@ -4028,6 +4520,7 @@
             testDiag: 'TDF >> Information',
           };
           state.modal = { type: 'infoError', title: titleMap[state.page] || titleMap[target] || 'Information' };
+          addLog(`认证失败 (${state.page})`);
           render();
         }
         return;
@@ -4096,14 +4589,208 @@
         render();
         return;
       }
+      // Lights P&A 全量交互（Assignment / Modification / Colour Adjustment / Auto Dimming / Filter）
       if (act === 'toggle-lpa-dd') { state.lightsPA.dropdownOpen = !state.lightsPA.dropdownOpen; render(); return; }
       if (btn.dataset.lpaSubpage) { state.lightsPA.subpage = btn.dataset.lpaSubpage; state.lightsPA.dropdownOpen = false; render(); return; }
       if (btn.dataset.lpaTab) { state.lightsPA.tab = btn.dataset.lpaTab; render(); return; }
-      if (btn.dataset.lpaAutotab) { state.lightsPA.autoTab = btn.dataset.lpaAutotab; render(); return; }
-      if (act === 'open-lpa-filter') { state.modal = { type: 'lpaFilter', sel: 0 }; render(); return; }
+      if (btn.dataset.lpaAutotab) {
+        state.lightsPA.autoTab = btn.dataset.lpaAutotab;
+        state.lightsPA.autoPage = 0;
+        const len = (state.lightsPA.autoDimming[state.lightsPA.autoTab] || []).length;
+        state.lightsPA.autoSelected = len > 0 ? [0] : [];
+        render();
+        return;
+      }
+      if (act === 'lpa-save-all') {
+        state.lightsPA.modifiedCount += 1;
+        state.lightsPA.dirty = false;
+        showToast(`Layout 1 Saved (Count ${String(state.lightsPA.modifiedCount).padStart(3, '0')})`);
+        addLog(`Lights P&A Save All -> Count ${String(state.lightsPA.modifiedCount).padStart(3, '0')}`);
+        render();
+        return;
+      }
+      if (btn.dataset.lpaAssignRow !== undefined) {
+        const id = Number(btn.dataset.lpaAssignRow);
+        const LP = state.lightsPA;
+        if (LP.assignMulti) {
+          const i = LP.assignSelected.indexOf(id);
+          if (i >= 0) LP.assignSelected.splice(i, 1);
+          else LP.assignSelected.push(id);
+        } else {
+          LP.assignSelected = [id];
+        }
+        render();
+        return;
+      }
+      if (btn.dataset.lpaAssignPage) { state.lightsPA.assignPage = Math.max(0, state.lightsPA.assignPage + Number(btn.dataset.lpaAssignPage)); render(); return; }
+      if (act === 'lpa-assign-multi') { state.lightsPA.assignMulti = !state.lightsPA.assignMulti; render(); return; }
+      if (act === 'lpa-assign-desel') { state.lightsPA.assignSelected = []; render(); return; }
+      if (act === 'open-lpa-assign-edit') {
+        const filtered = getFilteredLpaAssignments();
+        const rowIds = state.lightsPA.assignSelected.filter((id) => filtered.some((r) => r.id === id));
+        if (!rowIds.length) return;
+        const firstRow = state.lightsPA.assignments.find((r) => r.id === rowIds[0]);
+        state.modal = { type: 'lpaAssignEdit', rowIds, templateId: (firstRow && firstRow.templateId) || 'F4000-100%' };
+        render();
+        return;
+      }
+      if (btn.dataset.assignPickTempl) { state.modal.templateId = btn.dataset.assignPickTempl; render(); return; }
+      if (act === 'apply-lpa-assign-edit') {
+        const M = state.modal;
+        M.rowIds.forEach((id) => {
+          const row = state.lightsPA.assignments.find((r) => r.id === id);
+          if (row) {
+            row.templateId = M.templateId;
+            row.colDisabled = false;
+            delete row.labelOnly;
+          }
+        });
+        state.lightsPA.dirty = true;
+        addLog(`Lights P&A Assignment 指定模板 -> ${M.templateId}`);
+        state.modal = null;
+        render();
+        return;
+      }
+      if (btn.dataset.lpaModRow !== undefined) { state.lightsPA.modSelected = Number(btn.dataset.lpaModRow); render(); return; }
+      if (btn.dataset.lpaModPage) { state.lightsPA.modPage = Math.max(0, state.lightsPA.modPage + Number(btn.dataset.lpaModPage)); render(); return; }
+      if (btn.dataset.lpaModStep) {
+        const LP = state.lightsPA;
+        LP.modSelected = Math.max(0, Math.min(LP.templates.length - 1, LP.modSelected + Number(btn.dataset.lpaModStep)));
+        LP.modPage = Math.floor(LP.modSelected / 6);
+        render();
+        return;
+      }
+      if (act === 'lpa-live-play') {
+        state.lightsPA.livePlay = !state.lightsPA.livePlay;
+        const t = state.lightsPA.templates[state.lightsPA.modSelected];
+        showToast(state.lightsPA.livePlay ? `Live Play: ${t ? t.name : 'Active'}` : 'Live Play Stopped');
+        render();
+        return;
+      }
+      if (act === 'open-lpa-filter') {
+        state.modal = { type: 'lpaFilter', sel: 0, draft: { ...state.lightsPA.filter } };
+        render();
+        return;
+      }
       if (btn.dataset.filterCat !== undefined) { state.modal.sel = Number(btn.dataset.filterCat); render(); return; }
-      if (act === 'open-lpa-templ') { state.modal = { type: 'lpaTempl' }; render(); return; }
-      if (act === 'open-lpa-usage') { state.modal = { type: 'lpaUsage' }; render(); return; }
+      if (btn.dataset.filterPick) {
+        const [k, v] = btn.dataset.filterPick.split('|');
+        state.modal.draft[k] = state.modal.draft[k] === v ? null : v;
+        render();
+        return;
+      }
+      if (act === 'clear-lpa-filter') {
+        state.modal.draft = { areaType: null, controlMode: null, controlState: null, template: null, lightGroup: null, dayNight: null };
+        render();
+        return;
+      }
+      if (act === 'apply-lpa-filter') {
+        state.lightsPA.filter = { ...state.modal.draft };
+        state.lightsPA.assignPage = 0;
+        const filtered = getFilteredLpaAssignments();
+        state.lightsPA.assignSelected = filtered.length ? [filtered[0].id] : [];
+        state.modal = null;
+        render();
+        return;
+      }
+      if (act === 'open-lpa-templ') {
+        const t = state.lightsPA.templates[state.lightsPA.modSelected] || state.lightsPA.templates[0];
+        state.modal = { type: 'lpaTempl', idx: state.lightsPA.modSelected, name: t.name, y: t.y, ca: t.ca, cb: t.cb, fadeSec: t.fadeSec, liveView: false };
+        render();
+        return;
+      }
+      if (btn.dataset.templY) { state.modal.y = Math.max(0, Math.min(510, state.modal.y + Number(btn.dataset.templY))); render(); return; }
+      if (btn.dataset.templCa) { state.modal.ca = Math.max(0, Math.min(255, state.modal.ca + Number(btn.dataset.templCa))); render(); return; }
+      if (btn.dataset.templCb) { state.modal.cb = Math.max(0, Math.min(255, state.modal.cb + Number(btn.dataset.templCb))); render(); return; }
+      if (btn.dataset.templFade) { state.modal.fadeSec = Math.max(0, Math.min(300, Number((state.modal.fadeSec + Number(btn.dataset.templFade)).toFixed(3)))); render(); return; }
+      if (btn.dataset.templFadeReset) { state.modal.fadeSec = state.modal.fadeSec === 5.0 ? 2.0 : 5.0; render(); return; }
+      if (act === 'templ-live-view') {
+        state.modal.liveView = !state.modal.liveView;
+        showToast(state.modal.liveView ? 'Live View Active' : 'Live View Off');
+        render();
+        return;
+      }
+      if (act === 'apply-lpa-templ') {
+        const M = state.modal;
+        const t = state.lightsPA.templates[M.idx];
+        if (t) {
+          t.y = M.y;
+          t.ca = M.ca;
+          t.cb = M.cb;
+          t.fadeSec = M.fadeSec;
+          state.lightsPA.dirty = true;
+          addLog(`修改灯光模板 ${t.name}: Y=${t.y}, Ca=${t.ca}, Cb=${t.cb}, Fade=${lpaFormatFade(t.fadeSec)}`);
+        }
+        state.modal = null;
+        render();
+        return;
+      }
+      if (act === 'open-lpa-usage') {
+        const t = state.lightsPA.templates[state.lightsPA.modSelected];
+        state.modal = { type: 'lpaUsage', name: t ? t.name : '', page: 0 };
+        render();
+        return;
+      }
+      if (btn.dataset.usagePage) { state.modal.page = Math.max(0, (state.modal.page || 0) + Number(btn.dataset.usagePage)); render(); return; }
+      if (btn.dataset.lpaAutoRow !== undefined) {
+        const idx = Number(btn.dataset.lpaAutoRow);
+        const LP = state.lightsPA;
+        if (LP.autoMulti) {
+          const i = LP.autoSelected.indexOf(idx);
+          if (i >= 0) LP.autoSelected.splice(i, 1);
+          else LP.autoSelected.push(idx);
+        } else {
+          LP.autoSelected = [idx];
+        }
+        render();
+        return;
+      }
+      if (btn.dataset.lpaAutoPage) { state.lightsPA.autoPage = Math.max(0, state.lightsPA.autoPage + Number(btn.dataset.lpaAutoPage)); render(); return; }
+      if (act === 'lpa-auto-multi') { state.lightsPA.autoMulti = !state.lightsPA.autoMulti; render(); return; }
+      if (act === 'lpa-auto-desel') { state.lightsPA.autoSelected = []; render(); return; }
+      if (act === 'open-lpa-auto-edit') {
+        const list = state.lightsPA.autoDimming[state.lightsPA.autoTab] || [];
+        const indices = state.lightsPA.autoSelected.filter((i) => i >= 0 && i < list.length);
+        if (!indices.length) return;
+        const first = list[indices[0]];
+        state.modal = {
+          type: 'lpaAutoEdit',
+          indices,
+          minLevel: first.minLevel,
+          threshold: first.threshold,
+          hysteresis: first.hysteresis || 0,
+          fadeSec: first.fadeSec || 120,
+        };
+        render();
+        return;
+      }
+      if (btn.dataset.autoEdit) {
+        const [field, delta] = btn.dataset.autoEdit.split('|');
+        const maxVal = field === 'fadeSec' ? 240 : 100;
+        state.modal[field] = Math.max(0, Math.min(maxVal, state.modal[field] + Number(delta)));
+        render();
+        return;
+      }
+      if (act === 'apply-lpa-auto-edit') {
+        const M = state.modal;
+        const list = state.lightsPA.autoDimming[state.lightsPA.autoTab] || [];
+        M.indices.forEach((i) => {
+          const item = list[i];
+          if (item) {
+            item.minLevel = M.minLevel;
+            item.threshold = M.threshold;
+            if (state.lightsPA.autoTab === 'Reading Lights') {
+              item.hysteresis = M.hysteresis;
+              item.fadeSec = M.fadeSec;
+            }
+          }
+        });
+        state.lightsPA.dirty = true;
+        addLog(`Auto Dimming (${state.lightsPA.autoTab}) 已更新`);
+        state.modal = null;
+        render();
+        return;
+      }
 
       // MENU Actions
       if (act === 'toggle-wifi') { state.menu.wifiOn = !state.menu.wifiOn; render(); return; }
