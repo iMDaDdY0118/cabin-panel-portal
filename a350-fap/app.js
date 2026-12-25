@@ -203,20 +203,20 @@
       },
     },
 
-    // 厨房制冷
+    // 厨房制冷（严格对齐实拍 IMG_6509 / IMG_6510 与 1–4 号门位置关系）
     galley: {
       page: 0,
       selected: 0,
       units: [
-        { name: 'G1F-ACU', on: false, set: 4.0, actual: 12.0, x: 98, y: 52 },
-        { name: 'G1A-ACU', on: true, set: 4.0, actual: 5.0, x: 92, y: 68 },
-        { name: 'G2F-ACU', on: true, set: 4.0, actual: 3.0, x: 92, y: 126 },
-        { name: 'B2A-LH ACU', on: true, set: 4.0, actual: 3.0, x: 92, y: 140 },
-        { name: 'B2A-RH ACU', on: false, set: 4.0, actual: 4.0, x: 92, y: 286 },
-        { name: 'G3A-ACU', on: true, set: 4.0, actual: 3.5, x: 92, y: 356 },
-        { name: 'G4F-ACU', on: true, set: 4.0, actual: 3.5, x: 92, y: 374 },
-        { name: 'G4AR-ACU', on: true, set: 4.0, actual: 3.5, x: 99, y: 390 },
-        { name: 'G4AL-ACU', on: true, set: 4.0, actual: 3.0, x: 85, y: 390 },
+        { name: 'G1F-ACU', on: false, set: 4.0, actual: 12.0, x: 92, y: 51 },
+        { name: 'G1A-ACU', on: true, set: 4.0, actual: 5.0, x: 92, y: 63 },
+        { name: 'G2F-ACU', on: true, set: 4.0, actual: 3.0, x: 92, y: 132 },
+        { name: 'B2A-LH ACU', on: true, set: 4.0, actual: 3.0, x: 92, y: 143 },
+        { name: 'B2A-RH ACU', on: false, set: 4.0, actual: 4.0, x: 92, y: 279 },
+        { name: 'G3A-ACU', on: true, set: 4.0, actual: 3.5, x: 92, y: 290 },
+        { name: 'G4F-ACU', on: true, set: 4.0, actual: 3.5, x: 92, y: 361 },
+        { name: 'G4AL-ACU', on: true, set: 4.0, actual: 3.0, x: 87, y: 389 },
+        { name: 'G4AR-ACU', on: true, set: 4.0, actual: 3.5, x: 97, y: 389 },
       ],
     },
 
@@ -734,33 +734,37 @@
       const e4 = main ? '#ffec2b' : '#2d4c84';
       const cream = main ? '#eff1e0' : '#2d4c84';
       const sel = mode === 'lights' ? state.lights.tab : '';
+      // 1:1 对齐实拍 IMG_6468 / IMG_6470 与 1L–4R 机门对应关系：
+      // Entry 1 位于 1 号门 (54..66)；Door 2 Bar Area 位于 2 号门 (128..141)；
+      // Door 3 横条位于 3 号门 (280..292)；Entry 4 位于 4 号门 (357..370)
       inner = subtleDoors + `
-        <rect x="81" y="54" width="22" height="10" fill="${e1}" stroke="#122854" stroke-width="0.9"/>
-        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 1' ? '<rect x="78" y="52" width="28" height="14" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
-        <rect x="81" y="66" width="22" height="18" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        <text x="92" y="78" text-anchor="middle" font-size="8.5" font-weight="700" fill="#10203e">BC</text>
-        ${sel === 'Zones' && state.lights.selectedZone === 'Business Class' ? '<rect x="78" y="64" width="28" height="22" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
-        <rect x="81" y="86" width="22" height="4.5" fill="${cream}" stroke="#122854" stroke-width="0.8"/>
-        <rect x="81" y="92" width="22" height="10" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        <text x="92" y="100" text-anchor="middle" font-size="7.8" font-weight="700" fill="#10203e">PC</text>
-        ${sel === 'Zones' && state.lights.selectedZone === 'Premium Economy' ? '<rect x="78" y="90" width="28" height="14" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
-        <rect x="81" y="104" width="22" height="19" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        <text x="92" y="116" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
-        <rect x="81" y="126" width="22" height="11" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        ${sel === 'Rooms' && state.lights.selectedRoom === 'Door 2 Bar Area' ? '<rect x="78" y="124" width="28" height="15" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
-        <rect x="81" y="140" width="22" height="52" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        <text x="92" y="151" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
-        <rect x="81" y="194" width="22" height="78" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        <text x="92" y="206" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
-        ${sel === 'Zones' && state.lights.selectedZone === 'Economy Class' ? '<rect x="78" y="102" width="28" height="172" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
-        <rect x="81" y="275" width="22" height="10" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        <rect x="81" y="288" width="22" height="78" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        <rect x="81" y="369" width="22" height="10" fill="${e4}" stroke="#122854" stroke-width="0.9"/>
-        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 4' ? '<rect x="78" y="367" width="28" height="14" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="54" width="22" height="11" fill="${e1}" stroke="#122854" stroke-width="0.9"/>
+        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 1' ? '<rect x="78" y="52" width="28" height="15" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="67" width="22" height="22" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="80" text-anchor="middle" font-size="8.5" font-weight="700" fill="#10203e">BC</text>
+        ${sel === 'Zones' && state.lights.selectedZone === 'Business Class' ? '<rect x="78" y="65" width="28" height="26" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="91" width="22" height="5" fill="${cream}" stroke="#122854" stroke-width="0.8"/>
+        <rect x="81" y="98" width="22" height="10" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="106" text-anchor="middle" font-size="7.8" font-weight="700" fill="#10203e">PC</text>
+        ${sel === 'Zones' && state.lights.selectedZone === 'Premium Economy' ? '<rect x="78" y="96" width="28" height="14" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="110" width="22" height="16" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="121" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
+        <rect x="81" y="128" width="22" height="13" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        ${sel === 'Rooms' && state.lights.selectedRoom === 'Door 2 Bar Area' ? '<rect x="78" y="126" width="28" height="17" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="144" width="22" height="55" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="155" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
+        <rect x="81" y="201" width="22" height="76" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <text x="92" y="213" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
+        <rect x="81" y="280" width="22" height="12" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        <rect x="81" y="295" width="22" height="59" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
+        ${sel === 'Zones' && state.lights.selectedZone === 'Economy Class' ? '<rect x="78" y="108" width="28" height="248" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        <rect x="81" y="357" width="22" height="13" fill="${e4}" stroke="#122854" stroke-width="0.9"/>
+        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 4' ? '<rect x="78" y="355" width="28" height="17" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
       `;
     } else if (mode === 'tempZones' || mode === 'statusTemp') {
-      const yStarts = [62, 108, 152, 196, 240, 284, 329];
-      const hs = [44, 42, 42, 42, 42, 43, 45];
+      // 1:1 对齐实拍 IMG_6476：Zone 1 顶齐 1 号门 (56)，Zone 2 下半含 2 号门，Zone 5 底齐 3 号门顶 (281)，Zone 7 底齐 4 号门底 (370)
+      const yStarts = [56, 105, 150, 194, 238, 282, 326];
+      const hs = [48, 44, 43, 43, 43, 43, 44];
       inner =
         subtleDoors +
         yStarts
@@ -782,30 +786,33 @@
       const galley = state.temp.rooms[2].actualTemp === 0 ? '0' : state.temp.rooms[2].actualTemp.toFixed(1);
       const heaterFault = state.faults.heater;
       const highlightFwd = mode === 'tempEntries' && state.temp.selectedEntry <= 1;
+      // 1:1 对齐实拍 IMG_6478 / IMG_6480：
+      // FCRC 在 1 号门间 (55..78)；2 号门上下缘各一对 (117 / 143)；
+      // 3 号门上缘白点 (266)、下缘橙色 Heater 故障点 (294)；CCRC (322..344)；Aft Galley 在 4 号门间 (353..374)
       inner =
         subtleDoors +
         `
-        <rect x="82" y="60" width="20" height="22" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
-        <text x="92" y="72" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0d2148" data-fuse-room="FCRC">${fcrc}</text>
-        <rect x="84" y="48" width="5" height="5" fill="#ffffff"/><rect x="95" y="48" width="5" height="5" fill="#ffffff"/>
-        <rect x="75" y="76" width="6" height="6" fill="#ffffff" stroke="${highlightFwd ? '#c7eb1f' : 'none'}" stroke-width="1.5"/>
-        <rect x="103" y="76" width="6" height="6" fill="#ffffff" stroke="${highlightFwd ? '#c7eb1f' : 'none'}" stroke-width="1.5"/>
-        <rect x="76" y="114" width="6" height="6" fill="#ffffff"/><rect x="102" y="114" width="6" height="6" fill="#ffffff"/>
-        <rect x="76" y="142" width="6" height="6" fill="#ffffff"/><rect x="102" y="142" width="6" height="6" fill="#ffffff"/>
-        <rect x="76" y="256" width="6" height="6" fill="#ffffff"/><rect x="102" y="256" width="6" height="6" fill="#ffffff"/>
-        <rect x="76" y="280" width="6" height="6" fill="${heaterFault ? '#f29307' : '#ffffff'}"/>
-        <rect x="102" y="280" width="6" height="6" fill="${heaterFault ? '#f29307' : '#ffffff'}"/>
+        <rect x="84" y="47" width="5.5" height="5.5" fill="#ffffff"/><rect x="94.5" y="47" width="5.5" height="5.5" fill="#ffffff"/>
+        <rect x="82" y="55" width="20" height="23" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
+        <text x="92" y="67" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0d2148" data-fuse-room="FCRC">${fcrc}</text>
+        <rect x="75" y="72" width="6" height="6" fill="#ffffff" stroke="${highlightFwd ? '#c7eb1f' : 'none'}" stroke-width="1.5"/>
+        <rect x="103" y="72" width="6" height="6" fill="#ffffff" stroke="${highlightFwd ? '#c7eb1f' : 'none'}" stroke-width="1.5"/>
+        <rect x="76" y="117" width="6" height="6" fill="#ffffff"/><rect x="102" y="117" width="6" height="6" fill="#ffffff"/>
+        <rect x="76" y="143" width="6" height="6" fill="#ffffff"/><rect x="102" y="143" width="6" height="6" fill="#ffffff"/>
+        <rect x="76" y="266" width="6" height="6" fill="#ffffff"/><rect x="102" y="266" width="6" height="6" fill="#ffffff"/>
+        <rect x="76" y="294" width="6" height="6" fill="${heaterFault ? '#f29307' : '#ffffff'}"/>
+        <rect x="102" y="294" width="6" height="6" fill="${heaterFault ? '#f29307' : '#ffffff'}"/>
         ${heaterFault ? `
-          <rect x="16" y="275" width="52" height="14" fill="#f29307"/>
-          <text x="42" y="285" text-anchor="middle" font-size="9.5" font-weight="700" fill="#140b00">Heater</text>
-          <rect x="116" y="275" width="52" height="14" fill="#f29307"/>
-          <text x="142" y="285" text-anchor="middle" font-size="9.5" font-weight="700" fill="#140b00">Heater</text>
+          <rect x="16" y="290" width="52" height="14" fill="#f29307"/>
+          <text x="42" y="300" text-anchor="middle" font-size="9.5" font-weight="700" fill="#140b00">Heater</text>
+          <rect x="116" y="290" width="52" height="14" fill="#f29307"/>
+          <text x="142" y="300" text-anchor="middle" font-size="9.5" font-weight="700" fill="#140b00">Heater</text>
         ` : ''}
-        <rect x="82" y="314" width="20" height="22" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
-        <text x="92" y="326" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0d2148" data-fuse-room="CCRC">${ccrc}</text>
-        <rect x="82" y="346" width="20" height="20" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
-        <text x="92" y="357" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0d2148" data-fuse-room="Aft Galley">${galley}</text>
-        <rect x="75" y="348" width="5" height="5" fill="#ffffff"/><rect x="104" y="348" width="5" height="5" fill="#ffffff"/>
+        <rect x="82" y="322" width="20" height="22" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
+        <text x="92" y="334" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0d2148" data-fuse-room="CCRC">${ccrc}</text>
+        <rect x="82" y="353" width="20" height="21" fill="#c6e5ff" stroke="#183f84" stroke-width="0.9"/>
+        <text x="92" y="365" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0d2148" data-fuse-room="Aft Galley">${galley}</text>
+        <rect x="75" y="354" width="5.5" height="5.5" fill="#ffffff"/><rect x="103.5" y="354" width="5.5" height="5.5" fill="#ffffff"/>
         <text x="92" y="427" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e8f2ff">°C</text>
       `;
     } else if (mode === 'doors' || mode === 'statusDoors') {
@@ -824,16 +831,19 @@
         `;
       }).join('');
     } else if (mode === 'water' || mode === 'statusWater') {
+      // 1:1 对齐实拍 IMG_6468 / IMG_6486 与 1–4 号门对应位置
       const lavs = [
-        { x: 83, y: 46 }, { x: 96, y: 46 },
-        { x: 90, y: 66 },
-        { x: 89, y: 126 }, { x: 89, y: 138 },
-        { x: 77, y: 152 }, { x: 101, y: 152 },
-        { x: 77, y: 264, warn: state.faults.water, tag: 'Lav 53', side: 'L' },
-        { x: 101, y: 264, warn: state.faults.water, tag: 'Lav 54', side: 'R' },
-        { x: 89, y: 280 }, { x: 89, y: 291 },
-        { x: 77, y: 368 }, { x: 88, y: 374 }, { x: 101, y: 368 },
-        { x: 84, y: 394 }, { x: 95, y: 394 },
+        { x: 83, y: 45 }, { x: 96, y: 45 },
+        { x: 91, y: 63 },
+        { x: 89, y: 129 }, { x: 89, y: 139 },
+        { x: 76, y: 150 }, { x: 102, y: 150 },
+        { x: 76, y: 266, warn: state.faults.water, tag: 'Lav 53', side: 'L' },
+        { x: 102, y: 266, warn: state.faults.water, tag: 'Lav 54', side: 'R' },
+        { x: 89, y: 282 }, { x: 89, y: 292 },
+        { x: 101, y: 344 },
+        { x: 89, y: 358 },
+        { x: 81, y: 380 }, { x: 98, y: 380 },
+        { x: 85, y: 392 }, { x: 94, y: 392 },
       ];
       inner =
         subtleDoors +
@@ -854,11 +864,12 @@
           })
           .join('');
     } else if (mode === 'smoke' || mode === 'statusSmoke') {
+      // 1:1 对齐实拍 IMG_6468 / IMG_6489：1 号门上方一对 (37)，2 号门下方一对 (150)，3 号门上方一对 (267)，4R 上方错位一对 (348/342)，4 号门下方一对 (382)
       const pts = [
-        { x: 85, y: 40 }, { x: 94, y: 40 },
-        { x: 78, y: 146 }, { x: 100, y: 146 },
-        { x: 78, y: 266 }, { x: 100, y: 266 },
-        { x: 96, y: 344 }, { x: 103, y: 340 },
+        { x: 85, y: 37 }, { x: 94, y: 37 },
+        { x: 76, y: 150 }, { x: 102, y: 150 },
+        { x: 76, y: 267 }, { x: 102, y: 267 },
+        { x: 93, y: 348 }, { x: 101, y: 342 },
         { x: 82, y: 382, aft: true }, { x: 96, y: 382, aft: true },
       ];
       inner =
@@ -907,23 +918,23 @@
       }
     } else if (mode === 'cabinProg') {
       const b = state.cabinProgBoundaries;
-      const selY = [78, 134, 174][state.cabinProgSelected] || 78;
+      const selY = [74, 132, 172][state.cabinProgSelected] || 74;
       inner =
         subtleDoors +
         `
-        <rect x="81" y="60" width="22" height="314" fill="#d8ecff" stroke="#183f84" stroke-width="0.9"/>
-        <text x="92" y="71" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR 1</text>
-        <line x1="81" y1="77" x2="103" y2="77" stroke="#183f84" stroke-width="0.8"/>
-        <text x="92" y="92" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[0].topSr}</text>
-        <line x1="81" y1="97" x2="103" y2="97" stroke="#183f84" stroke-width="0.8"/>
-        <text x="92" y="106" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[0].botSr}</text>
-        <text x="92" y="149" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[1].topSr}</text>
-        <line x1="81" y1="154" x2="103" y2="154" stroke="#183f84" stroke-width="0.8"/>
-        <text x="92" y="164" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[1].botSr}</text>
-        <text x="92" y="182" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[2].topSr}</text>
-        <line x1="81" y1="187" x2="103" y2="187" stroke="#183f84" stroke-width="0.8"/>
-        <text x="92" y="197" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[2].botSr}</text>
-        <text x="92" y="368" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR 76</text>
+        <rect x="81" y="56" width="22" height="314" fill="#d8ecff" stroke="#183f84" stroke-width="0.9"/>
+        <text x="92" y="67" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR 1</text>
+        <line x1="81" y1="73" x2="103" y2="73" stroke="#183f84" stroke-width="0.8"/>
+        <text x="92" y="88" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[0].topSr}</text>
+        <line x1="81" y1="93" x2="103" y2="93" stroke="#183f84" stroke-width="0.8"/>
+        <text x="92" y="102" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[0].botSr}</text>
+        <text x="92" y="147" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[1].topSr}</text>
+        <line x1="81" y1="152" x2="103" y2="152" stroke="#183f84" stroke-width="0.8"/>
+        <text x="92" y="162" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[1].botSr}</text>
+        <text x="92" y="180" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[2].topSr}</text>
+        <line x1="81" y1="185" x2="103" y2="185" stroke="#183f84" stroke-width="0.8"/>
+        <text x="92" y="195" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR ${b[2].botSr}</text>
+        <text x="92" y="365" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0d234a">SR 76</text>
         <rect x="75" y="${selY}" width="34" height="38" fill="none" stroke="#e4fb72" stroke-width="1.3"/>
       `;
     } else if (mode === 'videoCam') {
