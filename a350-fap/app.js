@@ -742,8 +742,8 @@
         ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 1' ? '<rect x="78" y="52" width="28" height="15" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
         <rect x="81" y="67" width="22" height="22" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
         <text x="92" y="80" text-anchor="middle" font-size="8.5" font-weight="700" fill="#10203e">BC</text>
-        ${sel === 'Zones' && state.lights.selectedZone === 'Business Class' ? '<rect x="78" y="65" width="28" height="26" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
         <rect x="81" y="91" width="22" height="5" fill="${cream}" stroke="#122854" stroke-width="0.8"/>
+        ${sel === 'Zones' && state.lights.selectedZone === 'Business Class' ? '<rect x="78" y="65" width="28" height="33" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
         <rect x="81" y="98" width="22" height="10" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
         <text x="92" y="106" text-anchor="middle" font-size="7.8" font-weight="700" fill="#10203e">PC</text>
         ${sel === 'Zones' && state.lights.selectedZone === 'Premium Economy' ? '<rect x="78" y="96" width="28" height="14" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
