@@ -246,81 +246,96 @@
       <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
         <div class="guide-modal-header">
           <div>
-            <h2 id="guide-modal-title">A320系列（A321系列、A319）FAP 操作说明</h2>
-            <p class="guide-modal-sub">乘务员面板学员快速操作指南（按钮名称与机载屏幕一致）</p>
+            <h2 id="guide-modal-title">A320 系列（A319 / A320 / A321）FAP 操作说明</h2>
+            <p class="guide-modal-sub">乘务员面板学员自学指南（界面与按键名称与机载实机一致）</p>
           </div>
           <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
         </div>
         <div class="guide-modal-body">
           <div class="guide-section">
-            <h3>一、面板布局与基本操作规则</h3>
+            <h3>一、面板组成与基本操作规范</h3>
             <ul>
-              <li><strong>上方 LCD 触摸屏</strong>：左上角 <code>CAUT</code> 在烟雾或撤离告警时亮琥珀色；左下角 <code>Screen Off</code> 熄屏（首页时下方显示 <code>Cabin Ready</code>）；右下角 <code>Cabin Status</code> 随时返回首页；中间 Dock 栏分第 1、2 页（点 <code>◀</code> / <code>▶</code> 切换）。</li>
-              <li><strong>按键亮灯规律</strong>：LCD 触摸键激活时<strong>整键变绿</strong>；底部物理硬按键激活时底色保持深灰，<strong>仅文字变绿</strong>（<code>SCREEN 30sec. LOCK</code> 亮琥珀底光，<code>SMOKE RESET</code> 告警时红灯闪烁）。</li>
-              <li><strong>保护盖</strong>：底部硬按键默认有透明保护盖，<strong>须先点击掀开保护盖</strong>，硬按键才会响应；用完点击上方关闭条合上。</li>
+              <li><strong>上方 LCD 触摸屏</strong>：主显示区用于呈现客舱系统状态与子页面；左上角 <code>CAUT</code> 为注意告警指示键；左下角 <code>Screen Off</code> 用于关闭屏幕显示（首页状态下其下方显示 <code>Cabin Ready</code>）；右下角 <code>Cabin Status</code> 可随时返回主状态页；底栏中间 Dock 导航区分为第 1、2 两页，通过左右箭头 <code>◀</code> / <code>▶</code> 切换。</li>
+              <li><strong>指示灯与亮灯规律</strong>：LCD 触摸按键激活时<strong>整键呈高亮绿色</strong>；底部物理硬按键激活时底色保持深灰，<strong>仅中间丝印文字变为高亮绿色</strong>（<code>SCREEN 30sec. LOCK</code> 激活时亮琥珀色底光，<code>SMOKE RESET</code> 告警时红灯闪烁）。</li>
+              <li><strong>透明防误触保护盖</strong>：底部物理硬按键区默认处于保护盖闭合状态，操作硬按键前<strong>须先点击保护盖将其掀开</strong>；操作完毕后点击上方关闭条合上保护盖。</li>
             </ul>
           </div>
 
           <div class="guide-section">
-            <h3>二、常见任务怎么点</h3>
+            <h3>二、各按键与对应界面作用</h3>
             <div class="guide-item">
-              <h4>1. 开关客舱灯光 / 调亮度 / 开阅读灯</h4>
-              <p>点底部第 1 页 <strong><code>Lights</code></strong> 进入 <code>CABIN LIGHTING</code>：</p>
+              <h4>1. Dock 第 1 页功能按键</h4>
               <ul>
-                <li><strong>顶部总控</strong>：<code>Main On/Off</code>（主照明总开关）、<code>AISLE</code>（走廊灯）、<code>WDO</code>（舷窗灯）、<code>Hand Rail</code>（扶手灯，独立控制）、<code>R/L Set</code>（开启/允许阅读灯，常亮绿）、<code>R/L Reset</code>（瞬时闪绿并关闭 <code>R/L Set</code>）。</li>
-                <li><strong>分区调光</strong>：<code>FWD ENTRY</code>、<code>AFT ENTRY</code>、<code>FWD CABIN</code>、<code>AFT CABIN</code> 各有 <code>BRT</code> / <code>DIM 1</code> / <code>DIM 2</code>。</li>
-                <li><strong>单独关某区灯</strong>：<strong>再次点击该区当前已经亮绿的档位键</strong>，按键变灰即关闭该区灯光。</li>
+                <li><code>Lights</code>：进入 <code>CABIN LIGHTING</code> 界面，用于控制客舱主照明、走廊灯、舷窗灯、扶手灯、阅读灯权限及各区亮度档位。</li>
+                <li><code>Doors/ Slides</code>：进入 <code>DOORS / SLIDES</code> 界面，集中显示全机 8 个舱门及翼上应急出口的开闭与滑梯预位状态。</li>
+                <li><code>Temp.</code>：进入 <code>CABIN TEMPERATURE</code> 界面，用于查看与调节前、后客舱区域目标温度。</li>
+                <li><code>Water/ Waste</code>：进入 <code>WATER / WASTE</code> 界面，查看饮用水箱与污水箱液位，并可复位水系统警告。</li>
+                <li><code>Smoke Detect.</code>：进入 <code>SMOKE DETECTION</code> 界面，查看全机洗手间烟雾探测器状态。</li>
+                <li><code>Seat Setting</code>：进入 <code>SEAT SETTINGS</code> 界面，用于清除旅客呼叫铃、抑制提示音及配置旅客呼叫/阅读灯权限。</li>
+                <li><code>System Info</code>：进入 <code>SYSTEM INFO</code> 界面，切换查看 <code>CIDS Intern.</code>（系统内部信息）与 <code>Ice Prot.</code>（防冰状态）。</li>
               </ul>
             </div>
 
             <div class="guide-item">
-              <h4>2. 调节客舱温度 / 全部重置</h4>
-              <p>点底部第 1 页 <strong><code>Temp.</code></strong> 进入 <code>CABIN TEMPERATURE</code>：</p>
+              <h4>2. Dock 第 2 页功能按键（点击 <code>▶</code> 切换）</h4>
               <ul>
-                <li>在右侧 <code>AREA SELECT</code> 点选 <strong><code>FWD</code></strong> 或 <strong><code>AFT</code></strong>。</li>
-                <li>用温度计旁 <strong><code>▲</code> / <code>▼</code></strong> 以 <code>0.5°C</code> 步进调温（<code>18.0°C</code> – <code>30.0°C</code>）；停手约 2 秒后蓝色液柱平缓过渡。</li>
-                <li>点右下角 <strong><code>Reset</code></strong>，前后客舱统一恢复为驾驶舱设定温度 <code>24.0°C</code>。</li>
+                <li><code>FAP Set-up</code>：进入 <code>FAP SET-UP</code> 界面，用于调节屏幕亮度、扬声器及耳机音量、触摸提示音开关并可恢复默认设置。</li>
+                <li><code>SW Load.</code>：进入 <code>SOFTWARE LOADING</code> 界面，演示机载软件加载进度与槽位信息。</li>
+                <li><code>Cabin Prog.</code> / <code>Layout Select</code> / <code>Level Adjust</code> / <code>CIDS MCDU</code>：对应客舱编程、构型选择、音量/亮度基准微调及 CIDS MCDU 菜单，均属于受密码保护的维修权限页面。</li>
               </ul>
             </div>
 
             <div class="guide-item">
-              <h4>3. 查看水量/污水量 / 复位水系统警告</h4>
-              <p>点底部第 1 页 <strong><code>Water/ Waste</code></strong>：左侧显示 <code>WASTE QUANTITY</code>（污水箱）与 <code>WATER QUANTITY</code>（饮用水箱）液位；点击 <strong><code>Reset Warn.</code></strong>（瞬时闪绿）可复位水系统警告。</p>
-            </div>
-
-            <div class="guide-item">
-              <h4>4. 重置旅客呼叫铃 / 抑制提示音 / 启用阅读灯与呼叫</h4>
-              <p>点底部第 1 页 <strong><code>Seat Setting</code></strong>：</p>
+              <h4>3. 底部物理硬按键（掀开保护盖后响应）</h4>
               <ul>
-                <li>点 <code>CABIN SETTINGS</code> 中的 <strong><code>Call Reset</code></strong>（瞬时闪绿）清除全部旅客呼叫铃。</li>
-                <li>点 <strong><code>Chime Inhibit</code></strong> 抑制呼叫提示音。</li>
-                <li>在 <code>PASSENGER CALL</code> / <code>READING LIGHT</code> 中点 <strong><code>Select</code></strong> 启用对应权限。</li>
-              </ul>
-            </div>
-
-            <div class="guide-item">
-              <h4>5. 查看舱门状态与确认 Cabin Ready</h4>
-              <ul>
-                <li>点 <strong><code>Doors/ Slides</code></strong> 查看 8 个舱门/翼上出口：<strong>绿色</strong>（<code>DOOR CLOSED &amp; ARMED</code>）、<strong>黄色</strong>（<code>SLIDE DISARMED</code>）、<strong>红色</strong>（<code>DOOR OPEN</code>）。该页与首页四栏为纯展示区，不可点击开关门。</li>
-                <li>点右下角 <strong><code>Cabin Status</code></strong> 回到首页，点左下角 <strong><code>Cabin Ready</code></strong>（亮绿）确认客舱准备就绪。</li>
-              </ul>
-            </div>
-
-            <div class="guide-item">
-              <h4>6. 烟雾探测、系统信息与清洁锁屏</h4>
-              <ul>
-                <li><strong><code>Smoke Detect.</code></strong>：查看洗手间烟雾探测器；<strong><code>System Info</code></strong>：点右侧 <code>CIDS Intern.</code> 查看系统告警，<code>Ice Prot.</code> 查看防冰状态。</li>
-                <li><strong>熄屏</strong>：点左下角 <code>Screen Off</code>，轻触屏幕任意处唤醒。</li>
-                <li><strong>30 秒清洁锁屏</strong>：掀开底部保护盖 → 按硬按键 <strong><code>SCREEN 30sec. LOCK</code></strong>（亮琥珀底光），30 秒内锁屏方便擦拭，倒计时结束自动恢复。</li>
+                <li><code>EMER</code>：打开或关闭客舱应急照明，接通时伴随指示灯点亮。</li>
+                <li><code>PED POWER</code>：控制旅客座椅电源通断。</li>
+                <li><code>LIGHTS MAIN ON/OFF</code>：客舱主照明硬件总开关。</li>
+                <li><code>LAV MAINT</code>：洗手间维护功能开关。</li>
+                <li><code>SCREEN 30sec. LOCK</code>：启动 30 秒屏幕清洁锁定，防止擦拭屏幕时产生误触。</li>
+                <li><code>EVAC CMD</code> / <code>EVAC RESET</code>：触发或复位客舱撤离指令及高频撤离警报音。</li>
+                <li><code>SMOKE RESET</code>：复位并消除当前洗手间烟雾告警提示音。</li>
               </ul>
             </div>
           </div>
 
           <div class="guide-section">
-            <h3>三、底部物理硬按键 &amp; Dock 第 2 页</h3>
+            <h3>三、常用项目基本操作方法</h3>
+            <div class="guide-item">
+              <h4>1. 客舱灯光与阅读灯控制</h4>
+              <ul>
+                <li>进入 <code>CABIN LIGHTING</code> 后，顶部总控区可点击 <code>Main On/Off</code>（主照明总开关）、<code>AISLE</code>（走廊灯）、<code>WDO</code>（舷窗灯）、<code>Hand Rail</code>（扶手灯，独立控制）；点击 <code>R/L Set</code> 启用阅读灯（常亮绿），点击 <code>R/L Reset</code> 瞬时闪绿并关闭 <code>R/L Set</code>。</li>
+                <li>分区调光区包含 <code>FWD ENTRY</code>、<code>AFT ENTRY</code>、<code>FWD CABIN</code>、<code>AFT CABIN</code>，各提供 <code>BRT</code> / <code>DIM 1</code> / <code>DIM 2</code> 三档亮度。</li>
+                <li><strong>关闭单个区域灯光</strong>：再次点击该区域当前已点亮绿色的档位按键，按键恢复灰色即表示关闭该区照明。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>2. 客舱温度调节与恢复默认</h4>
+              <ul>
+                <li>进入 <code>CABIN TEMPERATURE</code> 后，在右侧 <code>AREA SELECT</code> 选择 <code>FWD</code>（前舱）或 <code>AFT</code>（后舱）。</li>
+                <li>使用温度计旁的 <code>▲</code> / <code>▼</code> 按键以 <code>0.5°C</code> 为步进调节目标温度（范围 <code>18.0°C</code> – <code>30.0°C</code>）；停止调节约 2 秒后，蓝色液柱及机身实际温度读数将平缓过渡至目标值。</li>
+                <li>点击右下角 <code>Reset</code>，前、后客舱目标温度统一恢复为驾驶舱基准温度 <code>24.0°C</code>。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>3. 水系统、呼叫铃、舱门状态与屏幕锁屏</h4>
+              <ul>
+                <li><strong>水系统警告复位</strong>：进入 <code>WATER / WASTE</code> 查看 <code>WASTE QUANTITY</code>（污水箱）与 <code>WATER QUANTITY</code>（饮用水箱）液位，点击 <code>Reset Warn.</code>（瞬时闪绿）复位水系统警告。</li>
+                <li><strong>旅客呼叫与权限设置</strong>：进入 <code>SEAT SETTINGS</code>，点击 <code>Call Reset</code>（瞬时闪绿）清除全部旅客呼叫铃；点击 <code>Chime Inhibit</code> 抑制呼叫提示音；在 <code>PASSENGER CALL</code> 与 <code>READING LIGHT</code> 中点击 <code>Select</code> 启用对应客舱权限。</li>
+                <li><strong>舱门查看与客舱就绪确认</strong>：进入 <code>DOORS / SLIDES</code> 查看各舱门与翼上出口状态——<strong>绿色</strong>为 <code>DOOR CLOSED &amp; ARMED</code>，<strong>黄色</strong>为 <code>SLIDE DISARMED</code>，<strong>红色</strong>为 <code>DOOR OPEN</code>；返回 <code>CABIN STATUS</code> 首页后，点击左下角 <code>Cabin Ready</code>（亮绿）确认客舱准备就绪。</li>
+                <li><strong>熄屏与清洁锁屏</strong>：点击左下角 <code>Screen Off</code> 可熄灭屏幕，轻触屏幕任意位置即可唤醒；掀开保护盖后按压 <code>SCREEN 30sec. LOCK</code> 进入 30 秒倒计时锁屏，倒计时结束自动解除。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>四、维护权限与操作注意事项</h3>
             <ul>
-              <li><strong>硬按键（掀开保护盖后操作）</strong>：<code>EMER</code>（打开/关闭应急灯光）、<code>PED POWER</code>（座椅供电）、<code>LIGHTS MAIN ON/OFF</code>（主照明硬件开关）、<code>LAV MAINT</code>（洗手间维护）、<code>SCREEN 30sec. LOCK</code>（30 秒锁屏）、<code>EVAC CMD</code>（触发撤离告警）、<code>EVAC RESET</code>（复位撤离告警）、<code>SMOKE RESET</code>（复位烟雾告警）。</li>
-              <li><strong>Dock 第 2 页（点 <code>▶</code> 切换）</strong>：<code>FAP Set-up</code> 可调屏幕亮度、扬声器/耳机音量、触摸音开关及恢复默认；<code>SW Load.</code> 演示软件加载；<code>Cabin Prog.</code> / <code>Layout Select</code> / <code>Level Adjust</code> / <code>CIDS MCDU</code> 为维修权限页面。</li>
+              <li><code>CABIN STATUS</code> 首页四栏与 <code>DOORS / SLIDES</code> 界面中的舱门图形均为纯状态显示区，不支持点击开关舱门。</li>
+              <li><code>CABIN PROGRAMMING</code>、<code>LAYOUT SELECTION</code>、<code>LEVEL ADJUSTMENT</code> 与 <code>CIDS MCDU MENU</code> 仅供维修人员使用，日常客舱勤务无需进入。</li>
+              <li>本说明供数字化面板自学练习使用，实际机上操作应以现行机型手册及运行程序为准。</li>
             </ul>
           </div>
         </div>

@@ -79,22 +79,66 @@
         </div>
         <div class="guide-modal-body">
           <div class="guide-section">
-            <h3>一、三面板分工与差异</h3>
+            <h3>一、面板组成与三面板分工</h3>
             <ul>
-              <li><strong>CSCP (1L) 全舱主控</strong>：默认显示 <code>CABIN SYSTEM CONTROL PANEL</code> 顶层菜单（含 <code>CABIN CONTROLS</code> 与 <code>CABIN MAINTENANCE</code>），主菜单左上角含 <code>EXIT</code>，右下角含 <code>SPECIAL FUNCTIONS</code>；全舱区域可直接控制，无 <code>PANEL OVERRIDE</code>。</li>
-              <li><strong>CACP (2L) 公务舱面板</strong>：直接进入 <code>CABIN CONTROLS MAIN MENU</code>，含右上角 <code>PANEL OVERRIDE</code>（开启后可越权控制全舱并显示 <code>SPECIAL FUNCTIONS</code>）。</li>
-              <li><strong>CACP (5L) 经济舱面板</strong>：直接进入 <code>CABIN CONTROLS MAIN MENU</code>，含右上角 <code>PANEL OVERRIDE</code>（开启后可越权控制全舱并显示 <code>SPECIAL FUNCTIONS</code>）。</li>
-              <li><strong>30 秒自动息屏</strong>：无操作 30 秒后屏幕自动熄灭以防夜间眩光，轻触屏幕任意位置即可唤醒。</li>
+              <li><strong>CSCP (1L) 全舱主控面板</strong>：默认进入 <code>CABIN SYSTEM CONTROL PANEL</code> 顶层菜单（包含 <code>CABIN CONTROLS</code> 与 <code>CABIN MAINTENANCE</code>），主菜单左上角含 <code>EXIT</code> 返回键，右下角含 <code>SPECIAL FUNCTIONS</code>；可直接控制全舱各区域，无需越权开关。</li>
+              <li><strong>CACP (2L) 公务舱区域面板</strong>：直接进入 <code>CABIN CONTROLS MAIN MENU</code>，默认管辖前舱/公务舱区域；右上角提供 <code>PANEL OVERRIDE</code>（越权控制）按键，开启后可跨区控制全舱并显示 <code>SPECIAL FUNCTIONS</code>。</li>
+              <li><strong>CACP (5L) 经济舱区域面板</strong>：直接进入 <code>CABIN CONTROLS MAIN MENU</code>，默认管辖后舱/经济舱区域；同样具备 <code>PANEL OVERRIDE</code> 越权功能。</li>
+              <li><strong>通用导航与自动息屏</strong>：子菜单左上角提供 <code>MAIN MENU</code> 与 <code>PREVIOUS MENU</code> 返回键；连续无操作约 30 秒后屏幕将自动熄灭以防夜间眩光，轻触屏幕任意位置即可唤醒。</li>
             </ul>
           </div>
+
           <div class="guide-section">
-            <h3>二、核心功能操作</h3>
+            <h3>二、各按键与对应界面作用</h3>
+            <div class="guide-item">
+              <h4>1. 主菜单（<code>CABIN CONTROLS MAIN MENU</code>）功能按键</h4>
+              <ul>
+                <li><code>LIGHTING</code>：进入照明子菜单，包含 <code>CABIN LIGHTING</code>（情景照明）、<code>ENTRY WAY &amp; CROSS AISLE</code>（入口与过道灯）及 <code>READING LIGHTS</code>（阅读灯控制）。</li>
+                <li><code>PASSENGER ADDRESS</code>：进入 <code>PA</code> 广播页面，控制客舱广播区域与音量，底栏提供应急备份切换键 <code>CI NORM/ALT</code> 与 <code>PA NORM/ALT</code>。</li>
+                <li><code>SERVICE CALL / CHIME CONTROL</code>：进入服务呼叫与提示音控制菜单，包含区域呼叫复位及区域/单座提示音抑制。</li>
+                <li><code>CABIN DOOR STATUS</code>：集中显示全机各舱门开关状态与滑梯预位状态（纯显示界面）。</li>
+                <li><code>CABIN TEMPERATURE</code>：查看与调节全舱 6 个客舱温区的目标温度。</li>
+                <li><code>DISPLAY CONTROLS</code>：用于调节当前面板屏幕亮度及启动 30 秒面板清洁锁定。</li>
+                <li><code>WATER / WASTE TANK STATUS</code>：进入水/污水子菜单，查看 <code>LAVATORY / WASTE TANK STATUS</code>（污水箱及洗手间状态）与 <code>POTABLE WATER STATUS</code>（饮用水箱液位）。</li>
+                <li><code>SPECIAL FUNCTIONS</code>：控制机外标志灯（<code>LOGO LIGHT</code>）、下舱照明（<code>DOWN LT</code>）及行李架照明（<code>STOWAGE LT</code>）（仅 1L CSCP 或开启 <code>PANEL OVERRIDE</code> 后可见）。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>三、常用项目基本操作方法</h3>
+            <div class="guide-item">
+              <h4>1. 客舱照明情景、入口灯与阅读灯控制</h4>
+              <ul>
+                <li><strong>情景照明（<code>CABIN LIGHTING</code>）</strong>：选择目标区域与照明情景后，点击 <code>START SCENE</code> 启动渐亮/渐暗倒计时；运行期间可点击 <code>HOLD SCENE</code>（按键变绿并暂停）及 <code>RESUME SCENE</code> 恢复过渡。</li>
+                <li><strong>入口与过道灯（<code>ENTRY WAY &amp; CROSS AISLE</code>）</strong>：单独选定任一入口或过道区域时，支持 <code>OFF</code> / <code>DIM</code> / <code>BRIGHT</code> 三档切换；选择全部区域（<code>ALL ENTRY</code>）时，<code>DIM</code> 档位不可选。</li>
+                <li><strong>阅读灯（<code>READING LIGHTS</code>）</strong>：默认处于绿色 <code>NORMAL</code> 状态；点击 <code>ON</code> 或 <code>OFF</code> 执行瞬时全开或全关指令后，按键自动恢复至 <code>NORMAL</code> 状态。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>2. 服务呼叫复位、单座消音与温度调节</h4>
+              <ul>
+                <li><strong>呼叫复位与单座消音</strong>：点击 <code>AREA RESET</code> 清除当前管辖区域内全部座椅及洗手间/休息室呼叫。执行单座提示音抑制时，须<strong>先选择排号再选择座号</strong>，且仅能操作当前面板管辖范围内的座位（开启 <code>PANEL OVERRIDE</code> 后可跨区操作）。</li>
+                <li><strong>温度调节</strong>：进入 <code>CABIN TEMPERATURE</code> 后选定对应温区，以 <code>1°C</code> 为步进增减目标温度（受驾驶舱基准温度 <code>±6°C</code> 及 <code>18°C</code>–<code>29°C</code> 范围限制）；点击 <code>AREA RESET</code> 恢复至驾驶舱基准温度。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>3. 水箱查看、屏幕亮度调节与清洁锁屏</h4>
+              <ul>
+                <li><strong>水箱状态查看</strong>：进入 <code>WATER / WASTE TANK STATUS</code> 后，分别选择污水箱或饮用水箱界面即可查看各分段液位柱状指示。</li>
+                <li><strong>屏幕亮度与锁定</strong>：进入 <code>DISPLAY CONTROLS</code>，点击 <code>DIM</code> / <code>BRIGHT</code> 调节屏幕亮度；点击 <code>PANEL LOCKOUT</code> 后选择 <code>READY</code>，系统启动 30 秒屏幕锁定倒计时以便清洁擦拭。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>四、维护权限与操作注意事项</h3>
             <ul>
-              <li><strong>CABIN LIGHTING</strong>：选定情景后点 <code>START SCENE</code> 开始倒计时；可点 <code>HOLD SCENE</code>（变绿暂停）与 <code>RESUME SCENE</code> 恢复。</li>
-              <li><strong>ENTRY WAY &amp; CROSS AISLE / READING LIGHTS</strong>：单独选择任一入口/过道灯均支持 <code>OFF / DIM / BRIGHT</code>，全部模式（<code>ALL ENTRY</code>）下 <code>DIM</code> 不可选；阅读灯 <code>NORMAL</code> 常绿，点 <code>ON / OFF</code> 瞬时全开或全关后恢复 <code>NORMAL</code>。</li>
-              <li><strong>SERVICE CALL &amp; SEAT CHIME</strong>：<code>AREA RESET</code> 清除当前区域全部座椅与洗手间/休息室呼叫。座椅消音须<strong>先选排号再选座号</strong>，受面板管辖范围限制（开启 <code>PANEL OVERRIDE</code> 可跨区）。</li>
-              <li><strong>CABIN TEMPERATURE</strong>：可查控全舱 6 个温区（步进 1°C，受驾驶舱基准 ±6°C 及 18–29°C 限制），<code>AREA RESET</code> 恢复基准。</li>
-              <li><strong>DISPLAY CONTROLS</strong>：<code>DIM / BRIGHT</code> 调光；<code>PANEL LOCKOUT</code> 点 <code>READY</code> 启动 30 秒清洁锁屏倒计时。</li>
+              <li><code>CABIN MAINTENANCE</code> 菜单仅在 1L CSCP 面板顶层可见，进入前须通过数字键盘输入维护密码并点击 <code>CONTINUE</code> 验证。</li>
+              <li><code>CABIN DOOR STATUS</code> 界面仅用于监控舱门状态，不支持点击改变舱门开关状态。</li>
+              <li>本说明供数字化面板自学练习使用，实际机上操作应以现行机型手册及运行程序为准。</li>
             </ul>
           </div>
         </div>

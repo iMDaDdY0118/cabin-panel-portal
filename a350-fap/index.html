@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="manifest.json" />
   <title>A350 CIDS FAP 乘务员面板 1:1 数字仿真（开发中）</title>
-  <link rel="stylesheet" href="styles.css?v=f233b8a0" />
+  <link rel="stylesheet" href="styles.css?v=cacd164a" />
   <style id="portal-nav-style">
     .floating-controls { justify-content: flex-start; }
     .floating-right-group { margin-left: auto; }
@@ -210,28 +210,94 @@
         <div class="guide-modal-header">
           <div>
             <h2 id="guide-modal-title">A350 CIDS FAP 乘务员面板操作说明</h2>
-            <p class="guide-modal-sub">1L 主面板与 2L 面板 1:1 数字仿真</p>
+            <p class="guide-modal-sub">1L 主面板与 2L 面板学员自学指南（界面与按键名称与机载实机一致）</p>
           </div>
           <button id="btn-close-guide" class="drawer-close" type="button" aria-label="关闭">✕</button>
         </div>
         <div class="guide-modal-body">
-          <div class="guide-grid">
-            <section class="guide-card">
-              <h3>1. 1L 与 2L 面板差异</h3>
-              <p>顶部可随时切换 <strong>1L FAP</strong> 与 <strong>2L FAP</strong>。展开底部导航抽屉后，2L 的 <code>CIDS Configuration</code> 行比 1L 缺少 <code>Layout Select</code> 与 <code>SW Load</code> 两项。</p>
-            </section>
-            <section class="guide-card">
-              <h3>2. CIDS 与 MENU 模式</h3>
-              <p>点击屏幕下方中框左侧 <code>CIDS</code> 键或右侧 <code>MENU</code> 键可切换系统模式（含 <code>Crew Wifi</code>、<code>Manuals</code>、<code>Mail</code>、<code>Applications Status</code>）。</p>
-            </section>
-            <section class="guide-card">
-              <h3>3. 三行底部导航抽屉</h3>
-              <p>点击底栏最右侧 <code>⌃⌃</code> 可向上展开完整的 3 行导航菜单（<code>CIDS</code> 第 1/2 行 + <code>CIDS Configuration</code>），选择任意页面自动收起。</p>
-            </section>
-            <section class="guide-card">
-              <h3>4. 保护盖硬键与认证密码</h3>
-              <p>点击底部透明保护盖掀开后可按压硬键：<code>SCREEN 30 sec LOCK</code> 弹出清洁确认后进入 30 秒蓝屏倒计时；<code>EVAC CMD</code> 触发撤离警报。<code>CIDS Configuration</code> 子菜单密码为 <code>350</code>，其他功能（如 <code>IFE Power</code>）密码为 <code>433</code>。</p>
-            </section>
+          <div class="guide-section">
+            <h3>一、面板组成与基本操作规范</h3>
+            <ul>
+              <li><strong>面板切换</strong>：顶部控制栏提供 <code>1L FAP</code> 与 <code>2L FAP</code> 切换。1L 为主控制面板，2L 为辅助控制面板，二者在配置菜单权限上略有差异。</li>
+              <li><strong>中框模式硬键</strong>：屏幕下方中框左侧为 <code>CIDS</code> 硬键，右侧为 <code>MENU</code> 硬键，用于在客舱系统控制（CIDS）与机载应用菜单（MENU）之间切换。</li>
+              <li><strong>三行底部导航抽屉</strong>：点击底栏最右侧展开按钮 <code>⌃⌃</code>，可向上展开完整的 3 行功能导航菜单（<code>CIDS</code> 第 1 行、<code>CIDS</code> 第 2 行与 <code>CIDS Configuration</code> 行），选择任意页面后抽屉自动收起。</li>
+              <li><strong>透明保护盖与硬按键</strong>：底部透明保护盖默认闭合，操作物理硬按键前<strong>须先点击掀开保护盖</strong>；操作完毕后点击关闭条合上保护盖。</li>
+            </ul>
+          </div>
+
+          <div class="guide-section">
+            <h3>二、各按键与对应界面作用</h3>
+            <div class="guide-item">
+              <h4>1. <code>CIDS</code> 第 1 行与第 2 行常用功能键</h4>
+              <ul>
+                <li><code>Cabin Status</code>：客舱综合状态首页，集中展示灯光、舱门、温度、水量及告警总览。</li>
+                <li><code>Lights</code>：客舱照明控制，支持主照明、走廊灯、舷窗灯、阅读灯权限及情景/夜灯模式调节。</li>
+                <li><code>Temp</code>：客舱温度控制，查看并调节各客舱温区目标温度。</li>
+                <li><code>Doors/ Slides</code>：查看全机各舱门开关与滑梯预位状态。</li>
+                <li><code>Water/ Waste</code>：查看饮用水箱与污水箱液位，并可进行水量相关控制。</li>
+                <li><code>Smoke Detect</code>：查看全机洗手间烟雾探测器状态。</li>
+                <li><code>Window Dim</code>：控制具备电子调光功能的客舱舷窗透光度。</li>
+                <li><code>Humi</code>：控制与查看客舱加湿系统工作状态。</li>
+                <li><code>Seat Settng</code>：管理旅客呼叫铃复位、提示音抑制与阅读灯/呼叫权限。</li>
+                <li><code>IFE Power</code>：控制机上娱乐系统（IFE）供电状态（受权限密码保护）。</li>
+                <li><code>Galley Cool</code>：控制厨房制冷系统工作状态。</li>
+                <li><code>System Info</code>：查看 CIDS 系统内部信息及当前告警明细。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>2. <code>CIDS Configuration</code> 行与 <code>MENU</code> 模式应用</h4>
+              <ul>
+                <li><code>CIDS Configuration</code>：包含 <code>FAP Set-up</code>、<code>Level Adjust</code>、<code>Layout Select</code>（仅 1L）、<code>Cabin Prog</code>、<code>SW Load</code>（仅 1L）、<code>Video Set-up</code>、<code>Lights P&amp;A</code> 与 <code>Test Diag</code>，用于系统参数设置与维护诊断。</li>
+                <li><code>MENU</code> 模式：点击中框右侧 <code>MENU</code> 键进入应用菜单，包含 <code>Manuals</code>（电子手册）、<code>Mail</code>（客舱邮件）、<code>Apps Status</code>（应用状态）与 <code>Crew WiFi</code>（机组无线网络）。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>3. 底部物理硬按键（掀开保护盖后响应）</h4>
+              <ul>
+                <li><code>EMER</code>：打开或关闭客舱应急照明，接通时伴随指示灯点亮。</li>
+                <li><code>PED POWER</code> / <code>LIGHTS MAIN ON/OFF</code> / <code>LAV MAINT</code>：分别控制旅客座椅供电、主照明硬件总开关及洗手间维护。</li>
+                <li><code>SCREEN 30 sec LOCK</code>：触发 30 秒清洁锁屏确认提示，确认后进入蓝色 <code>Clean Function</code> 锁屏倒计时界面。</li>
+                <li><code>EVAC CMD</code> / <code>EVAC RESET</code> / <code>SMOKE RESET</code>：分别用于触发撤离警报、复位撤离警报与消除烟雾告警提示音。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>三、常用项目基本操作方法</h3>
+            <div class="guide-item">
+              <h4>1. 页面导航与模式切换</h4>
+              <ul>
+                <li>常用功能可直接点击底栏第 1 行快捷键；如需进入第 2 行或配置功能，点击底栏右侧 <code>⌃⌃</code> 展开三行导航抽屉后选择目标图标。</li>
+                <li>在 <code>MENU</code> 应用界面中，点击中框左侧 <code>CIDS</code> 键可随时返回客舱系统控制模式。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>2. 温度、湿度、电子舷窗与灯光调节</h4>
+              <ul>
+                <li>进入 <code>Temp</code>、<code>Humi</code> 或 <code>Window Dim</code> 后，在列表中选定对应区域，点击右侧 <code>+</code> / <code>−</code> 按键调节目标数值或透光档位。</li>
+                <li>进入 <code>Lights</code> 后，可通过区域按键或快捷情景键切换客舱照明档位与夜灯模式。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>3. 30 秒清洁锁屏与应急处置</h4>
+              <ul>
+                <li><strong>清洁锁屏</strong>：掀开底部保护盖 → 按压 <code>SCREEN 30 sec LOCK</code> → 在确认弹窗中确认后，屏幕进入 30 秒蓝色 <code>Clean Function</code> 倒计时界面，计时结束后自动恢复。</li>
+                <li><strong>撤离与烟雾告警处置</strong>：掀开保护盖后按压 <code>EVAC CMD</code> 启动撤离指令与警报声，按压 <code>EVAC RESET</code> 复位；发生烟雾告警时按压 <code>SMOKE RESET</code> 消除告警提示音。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>四、维护权限与操作注意事项</h3>
+            <ul>
+              <li><strong>1L 与 2L 面板差异</strong>：展开三行导航抽屉后，<code>2L FAP</code> 的 <code>CIDS Configuration</code> 行不包含 <code>Layout Select</code> 与 <code>SW Load</code> 两项。</li>
+              <li><strong>访问密码</strong>：进入 <code>CIDS Configuration</code> 子菜单需输入密码 <code>350</code>；操作 <code>IFE Power</code> 等受控功能需输入密码 <code>433</code>。</li>
+              <li>本说明供数字化面板自学练习使用，实际机上操作应以现行机型手册及运行程序为准。</li>
+            </ul>
           </div>
         </div>
       </div>

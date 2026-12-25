@@ -440,50 +440,72 @@
         <div class="guide-modal-header">
           <div>
             <h2 id="guide-modal-title">ARJ21（C909）FAP &amp; PRAM 操作说明</h2>
-            <p class="guide-modal-sub">前乘务员综合操作面板快速使用指南（开发体验版）</p>
+            <p class="guide-modal-sub">前乘务员综合操作面板学员自学指南（界面与按键名称与机载实机一致）</p>
           </div>
           <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
         </div>
         <div class="guide-modal-body">
           <div class="guide-section">
-            <h3>一、面板布局与基本操作规则</h3>
+            <h3>一、面板组成与基本操作规范</h3>
             <ul>
-              <li><strong>上方 PRAM 广播面板</strong>：4:3 屏幕为<strong>非触摸 LCD 显示屏</strong>，点击屏幕内部无效；下方全部物理按键底层<strong>常亮浅黄色背光</strong>（并非按压才亮），所有操作均靠物理按键完成。</li>
-              <li><strong>下方 FAP 照明与应急面板</strong>：包含旋钮、白色翘板、红色护盖应急开关、水/污水模块及 5 颗黑色方键（右侧 <code>AIR COM. GSE</code> 与 <code>PA MIC</code> 为纯展示接口）。</li>
-              <li><strong>视角切换</strong>：顶部可切换 <code>全景总成</code> / <code>PRAM 广播</code> / <code>FAP 照明控制</code>。</li>
+              <li><strong>视图切换</strong>：顶部控制栏支持在 <code>全景总成</code>、<code>PRAM 广播</code> 与 <code>FAP 照明控制</code> 三种视图之间切换，便于观察整机布局或局部细节。</li>
+              <li><strong>上方 PRAM 广播面板</strong>：4:3 屏幕为<strong>非触摸 LCD 显示屏</strong>，直接点击屏幕内部不产生响应；屏幕下方全部物理按键底层<strong>常亮浅黄色背光</strong>，所有广播与系统菜单操作均须通过下方物理按键完成。</li>
+              <li><strong>下方 FAP 照明与应急面板</strong>：集成旋转调光旋钮、白色翘板开关、红色护盖应急开关、水/污水状态模块及 5 颗自锁式黑色方键（右侧 <code>AIR COM. GSE</code> 与 <code>PA MIC</code> 为机载物理接口展示）。</li>
             </ul>
           </div>
 
           <div class="guide-section">
-            <h3>二、PRAM 物理按键作用 &amp; 音乐/广播播放方法</h3>
+            <h3>二、各按键与对应界面作用</h3>
             <div class="guide-item">
-              <h4>1. 下方 4 列物理按键作用</h4>
+              <h4>1. PRAM 下方物理按键作用</h4>
               <ul>
-                <li><strong>模式键（<code>ANNC</code> / <code>MUSIC</code> / <code>FLIGHT</code>）</strong>：任意页面直达 50 条预录广播、背景音乐或航段广播列表。</li>
-                <li><strong>音量键（<code>VOL +</code> / <code>VOL −</code>）</strong>：任意页面以 <code>10%</code> 步进增减音量（<code>0%</code>–<code>100%</code>）。</li>
-                <li><strong>十字方向键（<code>▲ ▼ ◀ ▶</code>）</strong>：主菜单移动蓝框焦点；列表页上/下选行（<code>▲/▼</code> 长按连滚，<code>ANNC</code> 页按 <code>▶</code> 快翻 5 条）；播放页 <code>▲/▼</code> 切曲、<code>◀</code> 返回列表保持后台播放；设定页 <code>▲/▼</code> 选行、<code>◀/▶</code> 调参数。</li>
-                <li><strong><code>START</code>（同心圆）</strong>：主菜单进入焦点页；列表页开始播放；播放页暂停/继续；设定页恢复默认；系统页执行自检。</li>
-                <li><strong><code>STOP</code>（实心方块）</strong>：播放中停止并返回列表页；未播放时返回主菜单。</li>
+                <li><strong>模式快捷键（<code>ANNC</code> / <code>MUSIC</code> / <code>FLIGHT</code>）</strong>：在任意页面下按压，分别直达 50 条预录广播列表、背景音乐列表或航段广播列表。</li>
+                <li><strong>音量调节键（<code>VOL +</code> / <code>VOL −</code>）</strong>：在任意页面下按压，以 <code>10%</code> 为步进增减输出音量（范围 <code>0%</code> – <code>100%</code>）。</li>
+                <li><strong>十字方向键（<code>▲ ▼ ◀ ▶</code>）</strong>：主菜单界面用于移动蓝色焦点框；列表界面用于上/下选行（<code>▲</code> / <code>▼</code> 长按可连续滚动，<code>ANNC</code> 页面按 <code>▶</code> 可快速翻页 5 条）；播放界面按 <code>▲</code> / <code>▼</code> 切换曲目、按 <code>◀</code> 返回列表并保持后台继续播放；设定界面用于选行及调整参数。</li>
+                <li><strong><code>START</code>（同心圆）</strong>：在主菜单进入焦点页面；在列表界面开始播放；在播放界面暂停或继续；在设定界面恢复默认；在系统界面执行自检。</li>
+                <li><strong><code>STOP</code>（实心方块）</strong>：播放状态下停止播放并返回列表界面；非播放状态下返回主菜单。</li>
               </ul>
             </div>
+
             <div class="guide-item">
-              <h4>2. 播放预录广播（ANNC）与背景音乐（Music）</h4>
+              <h4>2. FAP 面板各控件作用</h4>
               <ul>
-                <li><strong>播放广播</strong>：按 <code>ANNC</code> 键 → 用 <code>▲</code> / <code>▼</code>（或 <code>▶</code> 快翻 5 条）选中条目 → 按 <code>START</code> 播放 → 按 <code>STOP</code> 停止。</li>
-                <li><strong>播放音乐</strong>：按 <code>MUSIC</code> 键 → 用 <code>▲</code> / <code>▼</code> 选 <code>播放全部</code>（三首循环）或单曲（Boarding / Delay / Landing）→ 按 <code>START</code>（或 <code>▶</code>）播放 → 按 <code>STOP</code> 停止。</li>
+                <li><code>CEILING LTS</code> / <code>SIDEWALL LTS</code> 旋钮：分别控制客舱顶灯与侧壁灯亮度，共四档（<code>OFF</code> / <code>DIM 1</code> / <code>DIM 2</code> / <code>BRT</code>）。</li>
+                <li><code>ENTRANCE LTS</code> / <code>GALLEY LTS</code> 白色翘板开关：分别控制登机门区与厨房区域照明，共三档（上方 <code>DIM</code> / 中间 <code>OFF</code> / 下方 <code>BRT</code>）。</li>
+                <li><code>EMER</code> 红色护盖应急开关：两位应急照明开关（上方 <code>ON</code> / 下方 <code>NORMAL</code>）。</li>
+                <li><code>AIR COM. CON.</code>：三位金属拨动开关（<code>GSE</code> / <code>SENSOR</code> / <code>MANUAL</code>），用于空地通信模式选择。</li>
+                <li><code>WATER / WASTE STATUS</code>：右侧 8 格绿色指示灯显示清水箱液位；左下角 <code>PRESS FOR WASTE TEST</code> 用于污水系统测试。</li>
+                <li>竖排 5 颗黑色按键：包含 <code>NO USE</code>（×2 备用空位）、<code>ATT LTS</code>（乘务员工作灯 <code>ON</code>）、<code>PASS PWR</code>（旅客电源，默认 <code>ON</code>）及 <code>READING LT TEST</code>（客舱阅读灯测试）。</li>
               </ul>
             </div>
           </div>
 
           <div class="guide-section">
-            <h3>三、下方 FAP 面板各控件作用</h3>
+            <h3>三、常用项目基本操作方法</h3>
+            <div class="guide-item">
+              <h4>1. 预录广播（ANNC）与背景音乐（MUSIC）播放</h4>
+              <ul>
+                <li><strong>播放预录广播</strong>：按压 <code>ANNC</code> 键进入广播列表 → 使用 <code>▲</code> / <code>▼</code>（或 <code>▶</code> 快翻 5 条）选中目标广播 → 按压 <code>START</code> 开始播放 → 按压 <code>STOP</code> 停止并返回列表。</li>
+                <li><strong>播放背景音乐</strong>：按压 <code>MUSIC</code> 键进入音乐列表 → 使用 <code>▲</code> / <code>▼</code> 选择 <code>播放全部</code>（三首循环）或单曲（Boarding / Delay / Landing）→ 按压 <code>START</code>（或 <code>▶</code>）开始播放 → 按压 <code>STOP</code> 停止。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>2. 客舱照明、应急照明与水系统测试操作</h4>
+              <ul>
+                <li><strong>应急开关操作</strong>：<code>EMER</code> 护盖闭合时完全遮蔽内部金属拨杆；点击红色护盖将其掀开后，可拨动内部开关至 <code>ON</code> 或 <code>NORMAL</code>。当开关处于 <code>ON</code> 位时直接合上护盖，开关将自动复位回 <code>NORMAL</code> 位。</li>
+                <li><strong>污水系统测试</strong>：按压左下角 <code>PRESS FOR WASTE TEST</code>，右侧亮起红色 <code>WASTE INOP</code> 指示灯，约 <strong>2 秒后自动熄灭</strong>。</li>
+                <li><strong>自锁式黑键操作</strong>：竖排 5 颗黑色方键采用半按锁止机构，按压后回弹并保持在约 50% 行程高度，再次按压则回弹恢复至原位。其中 <code>READING LT TEST</code> 按下后仅执行测试触发，按键本身不发光。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>四、操作注意事项</h3>
             <ul>
-              <li><strong><code>CEILING LTS</code> / <code>SIDEWALL LTS</code> 旋钮</strong>：分别控制客舱顶灯与侧壁灯，四档 <code>OFF</code> / <code>DIM 1</code> / <code>DIM 2</code> / <code>BRT</code>。</li>
-              <li><strong><code>ENTRANCE LTS</code> / <code>GALLEY LTS</code> 白色翘板</strong>：分别控制登机门区与厨房照明，三档 <code>DIM</code>（上）/ <code>OFF</code>（中）/ <code>BRT</code>（下）。</li>
-              <li><strong><code>EMER</code> 红色护盖应急开关</strong>：两位开关（上 <code>ON</code> / 下 <code>NORMAL</code>）。合盖时完全遮蔽内部金属拨杆；点击红盖掀开（遮住上方 <code>ON</code>），再拨至 <code>ON</code> 或 <code>NORMAL</code>；<code>ON</code> 位直接合盖会自动复位回 <code>NORMAL</code>。</li>
-              <li><strong><code>AIR COM. CON.</code></strong>：三位金属拨动开关（<code>GSE</code> / <code>SENSOR</code> / <code>MANUAL</code>）。</li>
-              <li><strong><code>WATER / WASTE STATUS</code></strong>：右侧 8 格绿灯显示清水箱液位；按下左下 <code>PRESS FOR WASTE TEST</code> 亮起红色 <code>WASTE INOP</code>，<strong>2 秒后自动熄灭</strong>。</li>
-              <li><strong>竖排 5 颗黑键（半按锁止回弹至约 50% 高度，再按回弹至原位）</strong>：<code>NO USE</code>（×2 备用无功能）、<code>ATT LTS</code>（乘务员工作灯 <code>ON</code>）、<code>PASS PWR</code>（旅客电源，默认 <code>ON</code>）、<code>READING LT TEST</code>（客舱阅读灯测试，半按锁止、不亮灯）。</li>
+              <li>PRAM 显示屏仅用于信息显示，请勿尝试通过触控屏幕内部进行选择。</li>
+              <li><code>NO USE</code> 标注的两颗黑色方键为构型备用键，按压不触发实际客舱功能。</li>
+              <li>本说明供数字化面板自学练习使用，实际机上操作应以现行机型手册及运行程序为准。</li>
             </ul>
           </div>
         </div>

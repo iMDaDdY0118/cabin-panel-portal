@@ -1510,10 +1510,11 @@ html, body {
 }
 
 .guide-dialog {
-  width: min(640px, 100%);
-  max-height: 85vh;
-  background: #16202e;
-  border: 1px solid rgba(104, 178, 245, 0.4);
+  width: min(760px, 95vw);
+  max-height: 86vh;
+  background: #141923;
+  color: #e6ecf5;
+  border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 14px;
   display: flex;
   flex-direction: column;
@@ -1522,16 +1523,26 @@ html, body {
 }
 
 .guide-header {
-  padding: 14px 18px;
-  background: #1d2a3b;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 15px 18px;
+  background: #1a212e;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .guide-header h2 {
+  margin: 0;
   font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.guide-modal-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
 }
 
 .guide-body {
@@ -2261,13 +2272,51 @@ html, body {
 #lcd-canvas:lang(en) .doors-list-body { overflow:auto; }
 
 
-.guide-body { display:block; overscroll-behavior:contain; font-size:14px; }
-.guide-body details { border-bottom:1px solid #384a60; }
-.guide-body summary { padding:12px 0; font-weight:600; color:#eef5ff; cursor:pointer; }
-.guide-body details[open] summary { color:#8ed0ff; }
-.guide-body p { margin:0 0 12px; }
-.guide-body > p:last-child { margin:16px 0 0; color:#a8bfd5; }
-.guide-header { flex:none; }
+.guide-body {
+  display: block;
+  overscroll-behavior: contain;
+  padding: 14px 18px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
+.guide-section { margin-bottom: 16px; }
+.guide-section:last-child { margin-bottom: 0; }
+.guide-section h3 {
+  margin: 0 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #86efac;
+}
+.guide-item {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 10px;
+}
+.guide-item h4 {
+  margin: 0 0 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.guide-item p { margin: 0 0 5px; }
+.guide-body ul { margin: 4px 0 0; padding-left: 18px; }
+.guide-body li { margin-bottom: 4px; }
+.guide-body code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+.guide-header { flex: none; }
 @media (max-width: 680px) {
   .app-shell .portal-nav-left { position:static; margin-bottom:4px; flex-wrap:wrap; }
   .portal-nav-left .pill-btn { padding:5px 8px; font-size:12px; }
