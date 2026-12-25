@@ -1273,8 +1273,8 @@
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.6cqh;">
               <div style="display:flex;flex-direction:column;gap:0.85cqh;">
-                <button class="a350-btn sq-btn" data-zone-bright="100" type="button">Bright</button>
-                <button class="a350-btn sq-btn" data-zone-bright="0" type="button">Off</button>
+                <button class="a350-btn sq-btn ${cur.scenario === 'Bright' ? 'active' : ''}" data-zone-bright="100" type="button">Bright</button>
+                <button class="a350-btn sq-btn ${cur.scenario === 'Off' ? 'active' : ''}" data-zone-bright="0" type="button">Off</button>
               </div>
               ${renderGaugeBox(`${cur.pct} %`, cur.pct, '', 'data-zone-step="5"', 'data-zone-step="-5"')}
             </div>
@@ -1338,8 +1338,8 @@
               <div style="height:6.5cqh;"></div>
               <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.6cqh;">
                 <div style="display:flex;flex-direction:column;gap:0.85cqh;">
-                  <button class="a350-btn sq-btn" data-room-bright="100" type="button">Bright</button>
-                  <button class="a350-btn sq-btn" data-room-bright="0" type="button">Off</button>
+                  <button class="a350-btn sq-btn ${cur.scenario === 'Bright' ? 'active' : ''}" data-room-bright="100" type="button">Bright</button>
+                  <button class="a350-btn sq-btn ${cur.scenario === 'Off' ? 'active' : ''}" data-room-bright="0" type="button">Off</button>
                 </div>
                 ${renderGaugeBox(`${cur.pct} %`, cur.pct, '', 'data-room-step="5"', 'data-room-step="-5"')}
               </div>
@@ -3720,7 +3720,18 @@
         return;
       }
       if (btn.dataset.selectZone) { state.lights.selectedZone = btn.dataset.selectZone; render(); return; }
-      if (btn.dataset.zoneBright !== undefined) { state.lights.zones[state.lights.selectedZone].pct = Number(btn.dataset.zoneBright); render(); return; }
+      if (btn.dataset.zoneBright !== undefined) {
+        const val = Number(btn.dataset.zoneBright);
+        const z = state.lights.zones[state.lights.selectedZone];
+        z.pct = val;
+        z.scenario = val >= 100 ? 'Bright' : 'Off';
+        z.localScenario = null;
+        z.timerTotal = 0;
+        z.timerRemain = 0;
+        z.timerState = 'idle';
+        render();
+        return;
+      }
       if (btn.dataset.zoneStep) {
         const z = state.lights.zones[state.lights.selectedZone];
         z.pct = Math.max(0, Math.min(100, z.pct + Number(btn.dataset.zoneStep)));
@@ -3739,7 +3750,18 @@
         render();
         return;
       }
-      if (btn.dataset.roomBright !== undefined) { state.lights.rooms[state.lights.selectedRoom].pct = Number(btn.dataset.roomBright); render(); return; }
+      if (btn.dataset.roomBright !== undefined) {
+        const val = Number(btn.dataset.roomBright);
+        const r = state.lights.rooms[state.lights.selectedRoom];
+        r.pct = val;
+        r.scenario = val >= 100 ? 'Bright' : 'Off';
+        r.localScenario = null;
+        r.timerTotal = 0;
+        r.timerRemain = 0;
+        r.timerState = 'idle';
+        render();
+        return;
+      }
       if (btn.dataset.roomStep) {
         const r = state.lights.rooms[state.lights.selectedRoom];
         r.pct = Math.max(0, Math.min(100, r.pct + Number(btn.dataset.roomStep)));
