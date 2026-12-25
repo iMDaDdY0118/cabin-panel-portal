@@ -842,17 +842,18 @@ html, body {
   flex-shrink: 0;
 }
 
-/* ==================== A350 标志性 3D 蓝色按键 ==================== */
+/* ==================== A350 标志性 3D 立体倒角按键（1:1 还原左下切角立体凸起建模） ==================== */
 .a350-btn {
   position: relative;
-  border-radius: 0.25cqw;
-  border: 1px solid #0c224e;
-  border-top-color: #8abcf8;
-  border-left-color: #74acf2;
-  background: linear-gradient(180deg, #326cc2 0%, #2457a8 55%, #19458d 100%);
+  border-radius: 0.34cqw;
+  border: 1.4px solid #0b2458;
+  border-top-color: #96cbff;
+  border-left-color: #84beff;
+  background: linear-gradient(180deg, #326cc8 0%, #275eb8 52%, #1f52a8 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 1.5px 3px rgba(0, 0, 0, 0.34);
+    inset 1px 1px 0 rgba(215, 238, 255, 0.38),
+    inset -1.2px -1.2px 0 rgba(7, 22, 58, 0.55),
+    0 1.5px 3px rgba(4, 14, 42, 0.42);
   color: #ffffff;
   font-family: inherit;
   font-size: 1.08cqw;
@@ -866,15 +867,44 @@ html, body {
   justify-content: center;
   text-align: center;
 }
+.a350-btn::after {
+  content: "";
+  position: absolute;
+  left: -1.4px;
+  bottom: -1.4px;
+  width: 0.78cqw;
+  height: 0.78cqw;
+  border-radius: 0 0.28cqw 0 0.24cqw;
+  border: 1.2px solid #092052;
+  background: radial-gradient(circle at 38% 36%, #f0f8ff 0%, #98d0ff 24%, #2d66c8 56%, #14367c 86%, #0b2050 100%);
+  box-shadow:
+    inset 1px 1px 1.2px rgba(235, 248, 255, 0.78),
+    inset -1px -1px 1.2px rgba(6, 18, 50, 0.88),
+    1.3px -1.3px 0 rgba(154, 212, 255, 0.76);
+  pointer-events: none;
+}
+.a350-btn.no-notch::after { display: none; }
 .a350-btn:active:not(:disabled) { transform: translateY(1px); }
 
 .a350-btn.active {
-  background: linear-gradient(180deg, var(--lime-top) 0%, var(--lime-mid) 58%, var(--lime-bot) 100%);
-  border-color: #4f6804;
-  border-top-color: #f4ff9c;
-  border-left-color: #e4fc70;
+  background: linear-gradient(180deg, #98ee20 0%, #84dc14 55%, #71c80c 100%);
+  border-color: #2c5705;
+  border-top-color: #edff9e;
+  border-left-color: #dbff7a;
+  box-shadow:
+    inset 1px 1px 0 rgba(242, 255, 175, 0.55),
+    inset -1.2px -1.2px 0 rgba(36, 74, 4, 0.52),
+    0 1.5px 3px rgba(4, 14, 42, 0.42);
   color: #101706;
   font-weight: 700;
+}
+.a350-btn.active::after {
+  border-top-color: #295205;
+  border-right-color: #295205;
+  box-shadow:
+    inset 1px 1px 1.2px rgba(235, 248, 255, 0.82),
+    inset -1px -1px 1.2px rgba(6, 18, 50, 0.9),
+    1.3px -1.3px 0 rgba(226, 255, 130, 0.82);
 }
 
 .a350-btn:disabled,
@@ -1592,17 +1622,51 @@ html, body {
   position: relative;
   height: 100%;
   width: 100%;
-  border-radius: 0.25cqw;
-  border: 1px solid #0c224e;
-  border-top-color: #8abcf8;
-  border-left-color: #74acf2;
-  background: linear-gradient(180deg, #326cc2 0%, #19458d 100%);
+  border-radius: 0.32cqw;
+  border: 1.3px solid #0b2458;
+  border-top-color: #96cbff;
+  border-left-color: #84beff;
+  background: linear-gradient(180deg, #326cc8 0%, #275eb8 52%, #1f52a8 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(215, 238, 255, 0.36),
+    inset -1px -1px 0 rgba(7, 22, 58, 0.55),
+    0 1px 2.5px rgba(4, 14, 42, 0.4);
   cursor: pointer;
+}
+.seat-cell::after {
+  content: "";
+  position: absolute;
+  left: -1.3px;
+  bottom: -1.3px;
+  width: 0.68cqw;
+  height: 0.68cqw;
+  border-radius: 0 0.24cqw 0 0.22cqw;
+  border: 1.1px solid #092052;
+  background: radial-gradient(circle at 38% 36%, #f0f8ff 0%, #98d0ff 24%, #2d66c8 56%, #14367c 86%, #0b2050 100%);
+  box-shadow:
+    inset 0.9px 0.9px 1px rgba(235, 248, 255, 0.78),
+    inset -0.9px -0.9px 1px rgba(6, 18, 50, 0.88),
+    1.1px -1.1px 0 rgba(154, 212, 255, 0.74);
+  pointer-events: none;
 }
 .seat-cell.inhibited,
 .seat-cell.anchor-sel {
-  background: linear-gradient(180deg, var(--lime-top) 0%, var(--lime-bot) 100%);
-  border-color: #4f6903;
+  background: linear-gradient(180deg, #98ee20 0%, #84dc14 55%, #71c80c 100%);
+  border-color: #2c5705;
+  border-top-color: #edff9e;
+  border-left-color: #dbff7a;
+  box-shadow:
+    inset 1px 1px 0 rgba(242, 255, 175, 0.52),
+    inset -1px -1px 0 rgba(36, 74, 4, 0.5);
+}
+.seat-cell.inhibited::after,
+.seat-cell.anchor-sel::after {
+  border-top-color: #295205;
+  border-right-color: #295205;
+  box-shadow:
+    inset 0.9px 0.9px 1px rgba(235, 248, 255, 0.82),
+    inset -0.9px -0.9px 1px rgba(6, 18, 50, 0.9),
+    1.1px -1.1px 0 rgba(226, 255, 130, 0.82);
 }
 .seat-cell.anchor-sel {
   box-shadow: 0 0 8px rgba(199, 235, 31, 0.75);
