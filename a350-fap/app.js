@@ -734,32 +734,40 @@
       const e4 = main ? '#ffec2b' : '#2d4c84';
       const cream = main ? '#eff1e0' : '#2d4c84';
       const sel = mode === 'lights' ? state.lights.tab : '';
+      const bcSel = sel === 'Zones' && state.lights.selectedZone === 'Business Class';
+      const pcSel = sel === 'Zones' && state.lights.selectedZone === 'Premium Economy';
+      const ycSel = sel === 'Zones' && state.lights.selectedZone === 'Economy Class';
+      const hlBox = (y, h) => `<rect x="78" y="${y}" width="28" height="${h}" fill="none" stroke="#c7eb1f" stroke-width="1.5"/>`;
       // 1:1 对齐实拍 IMG_6468 / IMG_6470 与 1L–4R 机门对应关系：
-      // Entry 1 位于 1 号门 (54..66)；Door 2 Bar Area 位于 2 号门 (128..141)；
+      // Entry 1 位于 1 号门 (54..65)；Door 2 Bar Area 位于 2 号门 (128..141)；
       // Door 3 横条位于 3 号门 (280..292)；Entry 4 位于 4 号门 (357..370)
       inner = subtleDoors + `
         <rect x="81" y="54" width="22" height="11" fill="${e1}" stroke="#122854" stroke-width="0.9"/>
-        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 1' ? '<rect x="78" y="52" width="28" height="15" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 1' ? hlBox(52, 15) : ''}
         <rect x="81" y="67" width="22" height="22" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
         <text x="92" y="80" text-anchor="middle" font-size="8.5" font-weight="700" fill="#10203e">BC</text>
+        ${bcSel ? hlBox(65.5, 25) : ''}
         <rect x="81" y="91" width="22" height="5" fill="${cream}" stroke="#122854" stroke-width="0.8"/>
-        ${sel === 'Zones' && state.lights.selectedZone === 'Business Class' ? '<rect x="78" y="65" width="28" height="33" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        ${bcSel ? hlBox(89.8, 7.4) : ''}
         <rect x="81" y="98" width="22" height="10" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
         <text x="92" y="106" text-anchor="middle" font-size="7.8" font-weight="700" fill="#10203e">PC</text>
-        ${sel === 'Zones' && state.lights.selectedZone === 'Premium Economy' ? '<rect x="78" y="96" width="28" height="14" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        ${pcSel ? hlBox(96.5, 13) : ''}
         <rect x="81" y="110" width="22" height="16" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
         <text x="92" y="121" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
+        ${ycSel ? hlBox(108.5, 19) : ''}
         <rect x="81" y="128" width="22" height="13" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        ${sel === 'Rooms' && state.lights.selectedRoom === 'Door 2 Bar Area' ? '<rect x="78" y="126" width="28" height="17" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        ${sel === 'Rooms' && state.lights.selectedRoom === 'Door 2 Bar Area' ? hlBox(126.5, 16) : ''}
         <rect x="81" y="144" width="22" height="55" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
         <text x="92" y="155" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
+        ${ycSel ? hlBox(142.5, 58) : ''}
         <rect x="81" y="201" width="22" height="76" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
         <text x="92" y="213" text-anchor="middle" font-size="8.2" font-weight="700" fill="#10203e">YC</text>
+        ${ycSel ? hlBox(199.5, 79) : ''}
         <rect x="81" y="280" width="22" height="12" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
         <rect x="81" y="295" width="22" height="59" fill="${cream}" stroke="#122854" stroke-width="0.9"/>
-        ${sel === 'Zones' && state.lights.selectedZone === 'Economy Class' ? '<rect x="78" y="108" width="28" height="248" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        ${ycSel ? hlBox(293.5, 62) : ''}
         <rect x="81" y="357" width="22" height="13" fill="${e4}" stroke="#122854" stroke-width="0.9"/>
-        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 4' ? '<rect x="78" y="355" width="28" height="17" fill="none" stroke="#c7eb1f" stroke-width="1.6"/>' : ''}
+        ${sel === 'Entries' && state.lights.selectedEntry === 'Entry 4' ? hlBox(355, 17) : ''}
       `;
     } else if (mode === 'tempZones' || mode === 'statusTemp') {
       // 1:1 对齐实拍 IMG_6476：Zone 1 顶齐 1 号门 (56)，Zone 2 下半含 2 号门，Zone 5 底齐 3 号门顶 (281)，Zone 7 底齐 4 号门底 (370)
