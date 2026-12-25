@@ -194,6 +194,13 @@
       dropdownOpen: false,
       tab: 'Overview', // 'Overview' | 'Forward' | 'Middle' | 'Aft'
       zonePower: { Forward: true, Middle: true, Aft: true, Monuments: true },
+      monuments: {
+        'IFE HEADEND': true,
+        CONNECTIVITY: true,
+        'RCC PRIM': true,
+        'RCC SEC': true,
+        FCRC: true,
+      },
     },
 
     // 厨房制冷
@@ -2001,15 +2008,23 @@
     let shellOverlay = '';
     if (!isSeat) {
       if (state.ifeUnlocked) {
-        body = `<div class="summary-box info" style="width:48%;height:18cqh;margin:auto;">
-             <div class="summary-box-head">IFE Monuments Control</div>
-             <div class="summary-box-content">
-               <div class="summary-box-body" style="display:flex;align-items:center;justify-content:space-between;">
-                 <span>IFE Monuments Power</span>
-                 <button class="a350-btn sq-btn ${I.zonePower.Monuments ? 'active' : ''}" data-ife-toggle="Monuments" type="button">${I.zonePower.Monuments ? 'On' : 'Off'}</button>
-               </div>
-             </div>
-           </div>`;
+        const monumentOrder = ['IFE HEADEND', 'CONNECTIVITY', 'RCC PRIM', 'RCC SEC', 'FCRC'];
+        body = `
+          <div style="display:grid;grid-template-columns:repeat(2, 32%);column-gap:9.5%;row-gap:3.0cqh;align-content:start;width:100%;margin-top:2.6cqh;">
+            ${monumentOrder
+              .map(
+                (name) => `
+              <div class="a350-panel">
+                <div class="a350-panel-head">${name}</div>
+                <div class="a350-panel-body" style="padding:1.0cqh 0.9cqw 1.15cqh;align-items:flex-start;">
+                  <button class="a350-btn sq-btn ${I.monuments[name] ? 'active' : ''}" data-ife-monument="${name}" type="button">Power</button>
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
       } else {
         shellOverlay = renderAuthBox('ife', 'Authentication', '', 'auth-lcd-center');
       }
@@ -3880,6 +3895,13 @@
       if (btn.dataset.ifeToggle) {
         const k = btn.dataset.ifeToggle;
         state.ife.zonePower[k] = !state.ife.zonePower[k];
+        render();
+        return;
+      }
+      if (btn.dataset.ifeMonument) {
+        const k = btn.dataset.ifeMonument;
+        state.ife.monuments[k] = !state.ife.monuments[k];
+        addLog(`IFE Monuments ${k} Power -> ${state.ife.monuments[k] ? 'ON' : 'OFF'}`);
         render();
         return;
       }
