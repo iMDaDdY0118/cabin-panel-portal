@@ -866,18 +866,6 @@ html, body {
   justify-content: center;
   text-align: center;
 }
-.a350-btn::after {
-  content: "";
-  position: absolute;
-  left: 0.24cqw;
-  bottom: 0.24cqw;
-  width: 0.34cqw;
-  height: 0.34cqw;
-  border: 1px solid rgba(255, 255, 255, 0.58);
-  background: rgba(255, 255, 255, 0.22);
-  pointer-events: none;
-}
-.a350-btn.no-notch::after { display: none; }
 .a350-btn:active:not(:disabled) { transform: translateY(1px); }
 
 .a350-btn.active {
@@ -887,10 +875,6 @@ html, body {
   border-left-color: #e4fc70;
   color: #101706;
   font-weight: 700;
-}
-.a350-btn.active::after {
-  border-color: rgba(16, 23, 6, 0.55);
-  background: rgba(16, 23, 6, 0.16);
 }
 
 .a350-btn:disabled,
@@ -1615,16 +1599,6 @@ html, body {
   background: linear-gradient(180deg, #326cc2 0%, #19458d 100%);
   cursor: pointer;
 }
-.seat-cell::after {
-  content: "";
-  position: absolute;
-  left: 0.22cqw;
-  bottom: 0.22cqw;
-  width: 0.3cqw;
-  height: 0.3cqw;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background: rgba(255, 255, 255, 0.2);
-}
 .seat-cell.inhibited,
 .seat-cell.anchor-sel {
   background: linear-gradient(180deg, var(--lime-top) 0%, var(--lime-bot) 100%);
@@ -1650,10 +1624,6 @@ html, body {
 @keyframes seatHaloSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-.seat-cell.inhibited::after,
-.seat-cell.anchor-sel::after {
-  border-color: rgba(16, 23, 6, 0.55);
 }
 
 .wdim-btn:active,
