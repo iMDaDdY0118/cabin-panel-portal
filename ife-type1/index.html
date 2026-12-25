@@ -63,7 +63,7 @@
         <div class="guide-modal-header">
           <div>
             <h2 id="guide-modal-title">Panasonic eX3 客舱娱乐系统（CMT）操作说明</h2>
-            <p class="guide-modal-sub">乘务员操作终端学员自学指南（界面与按键名称与机载实机一致）</p>
+            <p class="guide-modal-sub">乘务员客舱服务与旅客座椅故障处置自学指南（界面与按键名称与机载实机一致）</p>
           </div>
           <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
         </div>
@@ -71,75 +71,86 @@
           <div class="guide-section">
             <h3>一、面板组成与基本操作规范</h3>
             <ul>
-              <li><strong>屏幕虚拟键盘输入规则</strong>：本终端严格遵循实机交互逻辑，所有文本与数字输入<strong>仅支持通过屏幕弹出的虚拟键盘完成</strong>，电脑物理键盘及手机/平板系统自带软键盘均不响应。</li>
-              <li><strong>开机登录与开航流程</strong>：初始界面为 <code>ENTER PASSWORD</code>，输入密码 <code>cea330</code>（不区分大小写）后点击 <code>LOGIN</code> 或虚拟键盘 <code>ENTER</code> 进入 <code>OPEN FLIGHT</code>；选择预设航段或手动输入航班号与始发/目的三字码后点击 <code>OPEN FLIGHT</code>，等待约 3 秒进入主界面。</li>
-              <li><strong>顶部状态栏与底栏主标签</strong>：顶部左侧在有背景音乐或广播播放时显示迷你播放器（支持音量调节与 <code>STOP</code>），中部显示航迹、高度与剩余时间，右侧 4 个圆形快捷按键依次为维护界面（扳手）、锁屏退回密码页（锁）、当前页英文帮助（<code>?</code>）及快捷任务板（网格）。底部主导航栏分为 <code>PA</code>、<code>SYSTEM</code>、<code>MESSAGES</code>、<code>SEATS</code> 与 <code>CONNECTIVITY</code>，存在待处理告警或任务时对应标签右上角显示红色数字角标。</li>
+              <li><strong>屏幕虚拟键盘输入规则</strong>：本终端严格遵循实机交互规范，所有口令、航班号及座位号输入<strong>仅支持通过屏幕弹出的虚拟键盘完成</strong>，电脑物理键盘与手机/平板自带软键盘均不响应，可避免移动设备系统键盘遮挡画面或误输入。</li>
+              <li><strong>航前开机登录与开航（<code>OPEN FLIGHT</code>）</strong>：初始界面为 <code>ENTER PASSWORD</code>，输入口令 <code>cea330</code>（不区分大小写）后点击 <code>LOGIN</code> 或虚拟键盘 <code>ENTER</code> 进入开航设置页；直接选择预设航段，或手动填写 <code>FLIGHT NUMBER</code>、<code>ORIGIN</code> 与 <code>DESTINATION</code> 三字码后点击右侧 <code>OPEN FLIGHT</code>，等待约 3 秒系统初始化并进入主界面。</li>
+              <li><strong>顶部状态栏与安全锁屏</strong>：顶部左侧在播放登机音乐或广播时变为迷你播放器（提供音量加减与 <code>STOP</code>）；中部显示航线、当前高度与剩余飞行时间；右侧 4 枚圆钮依次为维护入口（扳手，属机务权限）、锁屏（锁，离开面板时点击可退回口令页防旅客误触）、英文帮助（<code>?</code>）及快捷任务板（网格）。</li>
+              <li><strong>底栏五大主标签与红色角标</strong>：底部主导航为 <code>PA</code>、<code>SYSTEM</code>、<code>MESSAGES</code>、<code>SEATS</code> 与 <code>CONNECTIVITY</code>。当 <code>SYSTEM</code> 存在故障提示或 <code>SEATS</code> 存在未响应呼唤铃/进行中的座椅重置时，对应标签右上角会显示红色数字角标，提示乘务员及时查看处置。</li>
             </ul>
           </div>
 
           <div class="guide-section">
             <h3>二、各按键与对应界面作用</h3>
             <div class="guide-item">
-              <h4>1. <code>PA</code>（广播与影音播控）</h4>
+              <h4>1. <code>PA</code>（登机音乐、客舱广播与头顶屏播控）</h4>
               <ul>
-                <li><code>BOARDING MUSIC</code>：选择并播放登机背景音乐。</li>
-                <li><code>AUDIO PA</code>：按语种与广播队列播放预录音频广播。</li>
-                <li><code>VIDEO PA</code>：选择并播放客舱视频广播。</li>
-                <li><code>OVERHEAD VIDEO</code>：管理并分配头顶公共屏幕播放节目（默认播放 <code>1.0 Map</code>）。</li>
+                <li><code>BOARDING MUSIC</code>：迎客与下客阶段播放背景音乐，支持曲目选择及随时通过顶部迷你播放器调整音量或停止。</li>
+                <li><code>AUDIO PA</code>：按语种播放预录客舱广播（如欢迎词、餐食服务、下降准备等），支持单条播报或队列连续播报。</li>
+                <li><code>VIDEO PA</code>：播放安全须知或客舱专题视频广播。</li>
+                <li><code>OVERHEAD VIDEO</code>：管理客舱头顶公共屏幕播放节目（默认播放 <code>1.0 Map</code> 航图），支持节目预览与区域分配。</li>
               </ul>
             </div>
 
             <div class="guide-item">
-              <h4>2. <code>SYSTEM</code>（系统控制与监控）</h4>
+              <h4>2. <code>SYSTEM</code>（头顶屏、服务总控与客舱供电）</h4>
               <ul>
-                <li><code>MONITOR CONTROL</code>：控制全舱头顶显示器总开关及单个屏幕状态（<code>ON</code> / <code>OFF</code> / <code>DISABLED</code>）。</li>
-                <li><code>SERVICE CONTROL</code>：分别控制两舱各项机上娱乐服务开关。</li>
-                <li><code>SYSTEM STATUS</code>：查看系统运行状态、故障告警与操作日志。</li>
-                <li><code>PED POWER</code>：按区域或座位控制便携式电子设备供电。</li>
-                <li><code>MAP PREVIEW</code>：预览机载航图显示画面。</li>
+                <li><code>MONITOR CONTROL</code>：控制全舱头顶公共屏幕的总开关，并可对单个出现异常的头顶屏执行开启、关闭、禁用或恢复启用。</li>
+                <li><code>SERVICE CONTROL</code>：按公务舱、经济舱分别开关点播娱乐、音频、航图等客舱服务权限。</li>
+                <li><code>PED POWER</code>：按区域或单座通断旅客座椅交流电源/USB 供电，用于特定飞行阶段管控或单座充电口复位。</li>
+                <li><code>MAP PREVIEW</code> / <code>SYSTEM STATUS</code>：预览实时航图；当 <code>SYSTEM</code> 亮起红角标时进入 <code>SYSTEM STATUS</code> 查看告警详情（如打印机缺纸/故障或链路状态）。</li>
               </ul>
             </div>
 
             <div class="guide-item">
-              <h4>3. <code>MESSAGES</code>、<code>SEATS</code> 与 <code>CONNECTIVITY</code></h4>
+              <h4>3. <code>SEATS</code>（旅客座椅故障处置与个性化服务）</h4>
               <ul>
-                <li><code>MESSAGES</code>：包含 <code>PASSENGER MESSAGES</code>（向全舱或指定座位发送文字通知，支持预设模板与 <code>&lt;&lt;Custom Message&gt;&gt;</code> 自定义内容）与 <code>CREW LOG</code>（机组工作日志）。</li>
-                <li><code>SEATS</code>：包含 <code>SEAT RESET</code>（座椅屏幕快速/完全重置）、<code>PSS</code>（旅客呼唤铃处理）、<code>SEND MEDIA</code>（定向媒体推送）、<code>PARENTAL BLOCK</code>（内容分级屏蔽）与 <code>SEAT CONTROLS</code>（座椅设备单项控制）。</li>
-                <li><code>CONNECTIVITY</code>：查看机组与旅客终端连接状态并控制客舱 <code>WI-FI</code> 开关。</li>
+                <li><code>SEAT RESET</code>：旅客反映屏幕卡死、黑屏、花屏或无声时的首选处置入口，支持单座、多座或整舱重启。</li>
+                <li><code>PSS</code>：集中显示并消除旅客按压的呼唤铃请求。</li>
+                <li><code>SEAT CONTROLS</code>：针对单个座位或区域精准调节阅读灯、屏幕背光、PED 供电、耳机音量及屏幕亮度。</li>
+                <li><code>SEND MEDIA</code> / <code>PARENTAL BLOCK</code>：向指定座位推送媒体内容，或应家长要求对儿童座位屏蔽限制级影片。</li>
+              </ul>
+            </div>
+
+            <div class="guide-item">
+              <h4>4. <code>MESSAGES</code> 与 <code>CONNECTIVITY</code></h4>
+              <ul>
+                <li><code>PASSENGER MESSAGES</code> / <code>CREW LOG</code>：在夜间休息等不便广播时段，向全舱或指定座位屏幕发送文字通知（支持预设模板与 <code>&lt;&lt;Custom Message&gt;&gt;</code>）；<code>CREW LOG</code> 用于记录乘务交接日志。</li>
+                <li><code>CONNECTIVITY</code>：查看机组与旅客终端接入数量，并可一键开启或关闭客舱 <code>WI-FI</code> 服务。</li>
               </ul>
             </div>
           </div>
 
           <div class="guide-section">
-            <h3>三、常用项目基本操作方法</h3>
+            <h3>三、乘务员常用项目与场景操作方法</h3>
             <div class="guide-item">
-              <h4>1. 登机音乐、音频/视频广播与头顶视频控制</h4>
+              <h4>1. 登机音乐与安全须知 / 客舱广播流程</h4>
               <ul>
-                <li><strong>登机音乐与音视频广播</strong>：进入 <code>BOARDING MUSIC</code> 或 <code>VIDEO PA</code> 选中条目后点击 <code>PLAY</code>；进入 <code>AUDIO PA</code> 先在右侧 <code>LANGUAGE(S)</code> 选择语种（默认 <code>CMN</code>），在左侧将条目加入队列后点击 <code>PLAY NEXT</code> 或 <code>PLAY ALL</code>。</li>
-                <li><strong>头顶视频预览与分配（<code>OVERHEAD VIDEO</code>）</strong>：选中视频条目后可点击 <code>PREVIEW</code> 打开大尺寸预览窗（提供快退、播放、快进与 <code>CT VOLUME</code> 音量调节，点击 <code>CLOSE</code> 关闭）；或点击 <code>ASSIGN</code> 在 <code>SELECT A ZONE</code> 弹窗中确认 <code>Economy</code> 后点击 <code>OK</code> 分配播放，点击右侧 <code>STOP</code> 停止播放。</li>
+                <li><strong>登机音乐</strong>：进入 <code>PA</code> → <code>BOARDING MUSIC</code> → 选中曲目后点击 <code>PLAY</code>；关舱门前可通过顶部迷你播放器点击 <code>STOP</code> 停止音乐。</li>
+                <li><strong>预录音频广播</strong>：进入 <code>PA</code> → <code>AUDIO PA</code> → 先在右侧 <code>LANGUAGE(S)</code> 勾选所需语种（默认 <code>CMN</code>）→ 在左侧选取广播条目加入队列 → 点击 <code>PLAY NEXT</code>（播一条）或 <code>PLAY ALL</code>（按序连播）。</li>
+                <li><strong>头顶视频预览与分配</strong>：进入 <code>PA</code> → <code>OVERHEAD VIDEO</code>，选中节目后先点击 <code>PREVIEW</code> 打开大尺寸预览窗，通过快退/播放/快进及 <code>CT VOLUME</code> 核对画面与声音无误后点击 <code>CLOSE</code>；再点击 <code>ASSIGN</code> → 在 <code>SELECT A ZONE</code> 中确认勾选 <code>Economy</code> → 点击 <code>OK</code> 下发播放；播毕或需切回航图时点击右侧 <code>STOP</code>。</li>
               </ul>
             </div>
 
             <div class="guide-item">
-              <h4>2. 头顶屏幕单屏控制（<code>MONITOR CONTROL</code>）</h4>
+              <h4>2. 头顶屏异常处置（<code>MONITOR CONTROL</code>）</h4>
               <ul>
-                <li>可通过顶部总开关统一控制头顶显示器，也可在客舱分布图中点击单个显示器图标进行操作：当前为 <code>ON</code> 时弹出 <code>DISABLE</code> 与 <code>OFF</code> 选项；当前为 <code>OFF</code> 时弹出 <code>DISABLE</code> 与 <code>ON</code> 选项；当前为 <code>DISABLED</code> 时须先选择 <code>ENABLE</code> 恢复启用后方可开关。</li>
+                <li>当某块头顶屏幕显示异常、闪烁或无法同步时，进入 <code>SYSTEM</code> → <code>MONITOR CONTROL</code>，在客舱分布图中点击对应屏幕图标：若当前为 <code>ON</code>，弹窗提供 <code>DISABLE</code> 与 <code>OFF</code>；若当前为 <code>OFF</code>，弹窗提供 <code>DISABLE</code> 与 <code>ON</code>；若该屏已被设为 <code>DISABLED</code>，须先点击 <code>ENABLE</code> 恢复启用后方可重新开启。</li>
               </ul>
             </div>
 
             <div class="guide-item">
-              <h4>3. 座椅重置（<code>SEAT RESET</code>）、呼唤铃处理与座椅控制</h4>
+              <h4>3. 旅客座椅屏幕重启与个性化调节（高频操作）</h4>
               <ul>
-                <li><strong>座椅重置</strong>：进入 <code>SEATS</code> → <code>SEAT RESET</code>，点击 <code>ENTER SEAT NUMBER(S)</code> 通过虚拟键盘输入座位号，或点击右侧飞机图标在选座图中点选座位/整舱；点击 <code>RESET</code> 选择 <code>QUICK</code>（约 180 秒）或 <code>FULL</code>（约 300 秒）并确认。重置期间 <code>SEATS</code> 与 <code>SEAT RESET</code> 标签显示当前进行中的任务计数角标，完成后该条目自动从列表移除；若对正在重置中的座位重复发起重置，系统将弹出 <code>ALERT</code> 提示。</li>
-                <li><strong>呼唤铃与座椅控制</strong>：在 <code>PSS</code> 页面点击单条呼唤右侧 <code>DISMISS</code> 或右下角 <code>DISMISS ALL</code> 消除呼叫。在 <code>SEAT CONTROLS</code> 页面选定区域或座位后，操作 <code>Reading Light</code>（<code>TOGGLE</code>）、<code>Backlight</code>（<code>TURN OFF</code> / <code>TURN ON</code>）或 <code>PED Power</code>（<code>DISABLE</code> / <code>ENABLE</code>）时，对应按键将显示 1 秒绿色勾选确认标识后恢复原状态。</li>
+                <li><strong>座椅屏幕重置（<code>SEAT RESET</code>）</strong>：进入 <code>SEATS</code> → <code>SEAT RESET</code>，点击 <code>ENTER SEAT NUMBER(S)</code> 通过虚拟键盘输入座号（或点击右侧飞机图标在选座图中点选单座/整舱）→ 点击 <code>RESET</code> → 轻度卡顿优先选择 <code>QUICK</code>（约 180 秒，仅重启终端软件），深度故障选择 <code>FULL</code>（约 300 秒，完全断电重启）并确认。重置期间 <code>SEATS</code> 与 <code>SEAT RESET</code> 标签会显示进行中的任务计数角标，完成后记录自动清除；若对正在重置中的座位重复提交，系统将弹出 <code>ALERT</code> 提示。</li>
+                <li><strong>呼唤铃与座椅单项控制</strong>：在 <code>PSS</code> 页面响应旅客后点击单条右侧 <code>DISMISS</code> 或右下角 <code>DISMISS ALL</code> 消除呼叫。旅客反映夜间屏幕刺眼、阅读灯不亮或充电口异常时，进入 <code>SEAT CONTROLS</code> 选定 <code>ZONE</code> 或 <code>SEAT</code> 后，点击 <code>Reading Light</code>（<code>TOGGLE</code>）、<code>Backlight</code>（<code>TURN OFF</code> / <code>TURN ON</code>）或 <code>PED Power</code>（<code>DISABLE</code> / <code>ENABLE</code>），对应按键将显示 1 秒绿色勾选确认标识后恢复原状态。</li>
               </ul>
             </div>
           </div>
 
           <div class="guide-section">
-            <h3>四、操作注意事项</h3>
+            <h3>四、维护权限简化说明与操作注意事项</h3>
             <ul>
-              <li>点击顶部锁屏图标将立即清空当前认证状态并返回密码登录页，在登录页状态下其余快捷按钮均不可跳过认证。</li>
+              <li>顶部工具栏扳手图标对应的维护与硬件诊断界面属机务维护权限，日常客舱勤务无需进入。</li>
+              <li>操作完成后或乘务员离开工作位时，应点击顶栏锁屏图标退回口令页面，防止非授权人员操作。</li>
               <li>本说明供数字化面板自学练习使用，实际机上操作应以现行机型手册及运行程序为准。</li>
             </ul>
           </div>

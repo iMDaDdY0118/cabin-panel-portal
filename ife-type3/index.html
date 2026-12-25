@@ -95,7 +95,7 @@
         <div class="guide-modal-header">
           <div>
             <h2 id="guide-modal-title">Thales i5000（A33J）客舱娱乐控制终端操作说明</h2>
-            <p class="guide-modal-sub">乘务员控制面板学员自学指南（界面与按键名称与机载实机一致）</p>
+            <p class="guide-modal-sub">乘务员客舱广播、娱乐启停与座椅故障重置自学指南（界面与按键名称与机载实机一致）</p>
           </div>
           <button id="btn-close-guide" class="guide-close-btn" type="button" aria-label="关闭">✕</button>
         </div>
@@ -103,58 +103,58 @@
           <div class="guide-section">
             <h3>一、面板组成与基本操作规范</h3>
             <ul>
-              <li><strong>右侧电源控制区</strong>：面板右侧设有 <code>VCI MAIN POWER</code>、<code>PAX SYS</code> 与 <code>PED POWER</code> 物理电源按键，正常运行状态下应均呈绿色 <code>ON</code>。</li>
-              <li><strong>开机登录流程</strong>：在初始欢迎界面点击 <code>Entertainment</code>，通过虚拟数字键盘输入密码 <code>330</code> 后点击 <code>OK</code> 进入主界面。</li>
-              <li><strong>主导航与底部状态栏</strong>：左侧主导航栏包含 <code>Flight Info</code>、<code>ENT Services</code>、<code>Cabin Services</code>、<code>Applications</code>、<code>System</code> 及底部 <code>Logout</code>；底栏包含 <code>Help</code>（英文帮助）、音频状态色块图例及 <code>MSG</code> 消息入口。</li>
+              <li><strong>右侧电源控制区</strong>：面板右侧设有 <code>VCI MAIN POWER</code>（系统主电源）、<code>PAX SYS</code>（旅客娱乐系统）与 <code>PED POWER</code>（座椅电源）物理开关。航前准备时应核对三者均处于绿色 <code>ON</code> 状态。</li>
+              <li><strong>开机登录与离岗退出</strong>：在欢迎界面点击 <code>Entertainment</code>，使用虚拟数字键盘输入口令 <code>330</code> 并按 <code>OK</code> 进入主界面；乘务员离开工作位时点击左下角 <code>Logout</code> 退出登录以防误触。</li>
+              <li><strong>主导航与底部状态栏</strong>：左侧主导航栏包含 <code>Flight Info</code>、<code>ENT Services</code>、<code>Cabin Services</code>、<code>Applications</code> 与 <code>System</code>；底栏提供 <code>Help</code>（英文帮助）、播控状态色块图例及 <code>MSG</code> 消息查看入口。</li>
             </ul>
           </div>
 
           <div class="guide-section">
             <h3>二、各按键与对应界面作用</h3>
             <div class="guide-item">
-              <h4>1. 左侧主导航菜单</h4>
+              <h4>1. 乘务员高频功能菜单</h4>
               <ul>
-                <li><code>Flight Info</code>：查看当前航班基本信息与航段状态。</li>
-                <li><code>ENT Services</code>：控制客舱娱乐自选服务，包含 <code>On-Demand</code>（点播）、<code>Map</code>（航图）及底部 <code>All Services</code> 一键总控。</li>
-                <li><code>Cabin Services</code>：客舱音视频广播与屏幕服务总入口，包含 <code>PRAM</code>、<code>Video Announcement</code>、<code>Boarding Music</code>、<code>Overhead Video</code>、<code>Map control</code> 与 <code>Overhead Control</code>。</li>
-                <li><code>Applications</code>：查看机载扩展应用列表与运行状态。</li>
-                <li><code>System</code>：进入系统管理菜单，包含 <code>Seat Control</code>（座椅故障重置）与 <code>Comm Stat - Head End</code>（前端通信状态）。</li>
-                <li><code>Logout</code>：注销当前登录并返回初始界面。</li>
+                <li><code>Cabin Services</code>：客舱音视频播控与公共屏幕总入口，包含 <code>Boarding Music</code>（登机音乐）、<code>PRAM</code>（预录广播）、<code>Video Announcement</code>（安全须知等视频广播）、<code>Overhead Video</code>、<code>Map control</code> 与 <code>Overhead Control</code>。</li>
+                <li><code>ENT Services</code>：旅客自选娱乐总开关，包含 <code>On-Demand</code>（视频点播）、<code>Map</code>（航图）及底部 <code>All Services</code> 一键全开/全关。</li>
+                <li><code>System</code> → <code>Seat Control</code>：查看全舱座椅通信状态并对故障座椅执行部件级复位（同菜单下的 <code>Comm Stat - Head End</code> 属机务通信状态查看）。</li>
+                <li><code>Flight Info</code> / <code>Applications</code>：查看当前航班基本信息及机载扩展应用状态。</li>
               </ul>
             </div>
           </div>
 
           <div class="guide-section">
-            <h3>三、常用项目基本操作方法</h3>
+            <h3>三、乘务员常用项目与场景操作方法</h3>
             <div class="guide-item">
-              <h4>1. 登机音乐与预录广播（<code>PRAM</code>）播放</h4>
+              <h4>1. 登机音乐与预录广播（<code>Boarding Music</code> / <code>PRAM</code>）</h4>
               <ul>
-                <li><strong>登机音乐（<code>Boarding Music</code>）</strong>：进入 <code>Cabin Services</code> → <code>Boarding Music</code>，选择目标曲目后点击左下角绿色播放键 <code>▶</code>（支持暂停与停止），右侧 <code>-</code> / <code>+</code> 按键用于调节客舱音量。</li>
-                <li><strong>预录广播（<code>PRAM</code>）</strong>：进入 <code>Cabin Services</code> → <code>PRAM</code>，可多选广播条目加入右侧 <code>Details</code> 播放队列（再次点击已选条目可取消），点击 <code>▶</code> 按队列顺序播放。</li>
+                <li><strong>登机音乐</strong>：进入 <code>Cabin Services</code> → <code>Boarding Music</code>，翻页选择曲目后点击左下角绿色播放键 <code>▶</code>（支持暂停与停止），使用右侧 <code>-</code> / <code>+</code> 调节客舱音量。</li>
+                <li><strong>预录广播（<code>PRAM</code>）</strong>：进入 <code>Cabin Services</code> → <code>PRAM</code>，可连续点选多条广播加入右侧 <code>Details</code> 队列（再次点击可取消），按 <code>▶</code> 按队列顺序播报。</li>
+                <li><strong>状态颜色判读</strong>：操作时可对照底栏图例确认状态——<strong>浅灰白</strong>（<code>Not Selected</code> 未选中）、<strong>黄色</strong>（<code>Selected</code> 已选中）、<strong>绿色</strong>（<code>Playing</code> 正在播放）、<strong>琥珀色</strong>（<code>Paused</code> 已暂停）。</li>
               </ul>
             </div>
 
             <div class="guide-item">
-              <h4>2. 视频广播（安全须知）与娱乐自选开启</h4>
+              <h4>2. 安全须知视频广播与旅客自选娱乐开启</h4>
               <ul>
-                <li><strong>视频广播（<code>Video Announcement</code>）</strong>：进入 <code>Cabin Services</code> → <code>Video Announcement</code>，在顶部机身示意图中选择广播区域（如 <code>All Classes</code>），在 <code>Source Select</code> 中选定视频源后点击 <code>VA On</code> 开始播放，点击 <code>VA Off</code> 停止播放。</li>
-                <li><strong>开启娱乐自选（<code>ENT Services</code>）</strong>：点击左侧 <code>ENT Services</code>，可单独点击 <code>On-Demand</code> 或 <code>Map</code> 开关，也可点击底部 <code>All Services</code> 一键开启或关闭全部自选娱乐服务。</li>
+                <li><strong>视频广播（<code>Video Announcement</code>）</strong>：进入 <code>Cabin Services</code> → <code>Video Announcement</code>，先在顶部机身示意图中选定广播区域（如 <code>All Classes</code> 全舱），再在 <code>Source Select</code> 中选定视频源并点击 <code>VA On</code> 开始播放；播毕点击 <code>VA Off</code> 停止。</li>
+                <li><strong>平飞开启娱乐自选（<code>ENT Services</code>）</strong>：完成安全须知或达到平飞阶段后，进入 <code>ENT Services</code>，可单独点击 <code>On-Demand</code> / <code>Map</code> 开关，或直接点击底部 <code>All Services</code> 一键开启全部旅客娱乐服务。</li>
               </ul>
             </div>
 
             <div class="guide-item">
-              <h4>3. 座椅通信故障重置（<code>Seat Control</code>）</h4>
+              <h4>3. 旅客座椅故障识别与重置（<code>System</code> → <code>Seat Control</code>）</h4>
               <ul>
-                <li>进入 <code>System</code> → <code>Seat Control</code>，通过顶部机身缩略图切换客舱区段，点击中间 <code>▲</code> / <code>▼</code> 翻页查找带有色块框标记的故障座椅（<strong>蓝色</strong>代表 Display 故障、<strong>绿色</strong>代表 PCU 故障、<strong>橙红色</strong>代表 SEB 故障）。</li>
-                <li>点选目标故障座椅后，在右侧 <code>Control Function</code> 下拉菜单中选择对应的复位部件（如 <code>Display/TPCU</code>），点击 <code>Apply</code> 执行重置。</li>
+                <li>当旅客反映座椅屏幕黑屏/死机、手柄失灵或无信号时，进入 <code>System</code> → <code>Seat Control</code>，点击顶部机身缩略图切换对应舱段，使用中间 <code>▲</code> / <code>▼</code> 翻页查找带有彩色边框标记的故障座椅：<strong>蓝色</strong>代表 <code>Display</code>（显示屏故障）、<strong>绿色</strong>代表 <code>PCU</code>（手柄故障）、<strong>橙红色</strong>代表 <code>SEB</code>（座椅电子盒故障）。</li>
+                <li>点选该故障座椅后，在右侧 <code>Control Function</code> 下拉列表中选择对应部件（如 <code>Display/TPCU</code>），点击 <code>Apply</code> 执行重置。</li>
               </ul>
             </div>
           </div>
 
           <div class="guide-section">
-            <h3>四、操作注意事项</h3>
+            <h3>四、维护权限简化说明与操作注意事项</h3>
             <ul>
-              <li>音频播控界面底栏图例含义：浅灰白表示未选中（<code>Not Selected</code>）、黄色表示已选中（<code>Selected</code>）、绿色表示正在播放（<code>Playing</code>）、琥珀色表示已暂停（<code>Paused</code>）。</li>
+              <li><code>System</code> 中的 <code>Comm Stat - Head End</code> 界面主要用于前端通信链路检查，属机务维护参考信息，日常客舱勤务无需操作。</li>
+              <li>播放视频广播前，应确认客舱公共屏幕或座椅娱乐供电处于正常开启状态，避免无画面输出。</li>
               <li>本说明供数字化面板自学练习使用，实际机上操作应以现行机型手册及运行程序为准。</li>
             </ul>
           </div>
